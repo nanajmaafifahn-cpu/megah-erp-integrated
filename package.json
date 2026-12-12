@@ -1,0 +1,15 @@
+{
+  "name": "pt-megah-abadi-erp-fullstack",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Full-Stack ERP Inventory & Warehouse Management PT Megah Abadi (Vercel Serverless Ready)",
+  "scripts": {
+    "start": "node start.js",
+    "build": "cd frontend && npm install && npm run build",
+    "seed:reset": "node database/store.js --reset"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  }
+}
