@@ -27,21 +27,21 @@ export default function SalesPortalOM({ onNotify }) {
       method: 'GET',
       label: 'Stok Barang Jadi (Gudang vs Cabang) & Lot Siap Jual',
       url: `${apiOrigin}/api/integration/fg-stock`,
-      badgeCls: 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]',
+      badgeCls: 'bg-[#D1FAE5] text-[#065F46] border-[#10B981]/40',
     },
     {
       key: 'lot-detail',
       method: 'GET',
       label: 'Cek Barcode Barang & Riwayat SPK',
       url: `${apiOrigin}/api/integration/lot/:serial_number`,
-      badgeCls: 'bg-[#F0FDFA] text-[#0F766E] border-[#CCFBF1]',
+      badgeCls: 'bg-[#CCFBF1] text-[#115E59] border-[#14B8A6]/40',
     },
     {
       key: 'sales-deduct',
       method: 'POST',
       label: 'Potong Stok Terjual & Catat Riwayat (MB51)',
       url: `${apiOrigin}/api/integration/sales-deduct`,
-      badgeCls: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]',
+      badgeCls: 'bg-[#FEF3C7] text-[#92400E] border-[#F59E0B]/50',
       body: SAMPLE_DEDUCT_BODY,
     },
   ];
@@ -63,7 +63,7 @@ export default function SalesPortalOM({ onNotify }) {
       <div className="card-panel flex flex-wrap items-center justify-between gap-2 px-4 py-3">
         <div className="flex items-center gap-2 text-xs">
           <span className="h-2 w-2 rounded-full bg-[#059669]" />
-          <span className="font-mono font-medium text-[#64748B]">megah-erp.vercel.app</span>
+          <span className="font-mono font-medium text-[#475569]">megah-erp.vercel.app</span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -113,14 +113,14 @@ export default function SalesPortalOM({ onNotify }) {
                 <span className="rounded-md border border-[#CCFBF1] bg-[#F0FDFA] px-2 py-0.5 font-mono text-[10px] font-bold text-[#0F766E]">
                   API
                 </span>
-                <h2 className="text-sm font-bold text-[#1E293B]">
+                <h2 className="text-sm font-bold text-[#0F172A]">
                   Endpoint Integrasi Gudang &rarr; Portal Sales
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setShowApiModal(false)}
-                className="rounded-lg p-1.5 text-[#94A3B8] transition hover:bg-[#F4F1EA]/75 hover:text-[#1E293B]"
+                className="rounded-lg p-1.5 text-[#475569] transition hover:bg-[#F4F1EA]/75 hover:text-[#0F172A]"
                 aria-label="Tutup"
               >
                 <X className="h-4 w-4" />
@@ -140,7 +140,7 @@ export default function SalesPortalOM({ onNotify }) {
                       >
                         {ep.method}
                       </span>
-                      <span className="text-xs font-semibold text-[#1E293B]">{ep.label}</span>
+                      <span className="text-xs font-semibold text-[#0F172A]">{ep.label}</span>
                     </div>
                     <button
                       type="button"
@@ -149,8 +149,8 @@ export default function SalesPortalOM({ onNotify }) {
                     >
                       {copiedKey === ep.key ? (
                         <>
-                          <Check className="h-3.5 w-3.5 text-[#047857]" />
-                          <span className="text-[#047857]">Disalin</span>
+                          <Check className="h-3.5 w-3.5 text-[#065F46]" />
+                          <span className="text-[#065F46]">Disalin</span>
                         </>
                       ) : (
                         <>
@@ -161,14 +161,14 @@ export default function SalesPortalOM({ onNotify }) {
                     </button>
                   </div>
 
-                  <div className="overflow-x-auto rounded-lg bg-white px-3 py-2 font-mono text-xs text-[#1E293B] ring-1 ring-[#DFDBD2]">
+                  <div className="overflow-x-auto rounded-lg bg-white px-3 py-2 font-mono text-xs text-[#0F172A] ring-1 ring-[#DFDBD2]">
                     {ep.url}
                   </div>
 
                   {ep.body && (
                     <div className="mt-2.5">
                       <div className="mb-1 flex items-center justify-between">
-                        <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[#64748B]">
+                        <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[#475569]">
                           Contoh JSON Body
                         </span>
                         <button

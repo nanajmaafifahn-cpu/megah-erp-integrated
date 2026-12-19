@@ -137,7 +137,7 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
       <div className="card-panel flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#475569]" />
             <input
               type="text"
               value={search}
@@ -156,7 +156,7 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
                 className={`rounded-lg px-3 py-1.5 font-semibold transition ${
                   category === cat
                     ? 'bg-[#0F766E] text-white'
-                    : 'text-[#64748B] hover:text-[#1E293B]'
+                    : 'text-[#475569] hover:text-[#0F172A]'
                 }`}
               >
                 {cat || 'Semua'}
@@ -188,7 +188,7 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
       <div className="card-panel overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-[#DFDBD2] bg-[#F4F1EA]/75 text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+            <thead className="border-b border-[#DFDBD2] bg-[#F4F1EA] text-xs font-bold uppercase tracking-wide text-[#475569]">
               <tr>
                 <th className="px-5 py-3.5">Kode</th>
                 <th className="px-4 py-3.5">Nama Barang</th>
@@ -203,7 +203,7 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
             <tbody className="divide-y divide-[#DFDBD2]/60">
               {materials.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-5 py-10 text-center text-sm text-[#64748B]">
+                  <td colSpan={8} className="px-5 py-10 text-center text-sm text-[#475569]">
                     {loading ? 'Memuat data...' : 'Tidak ada barang ditemukan'}
                   </td>
                 </tr>
@@ -213,23 +213,23 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
                     <td className="px-5 py-3.5 font-mono text-xs font-semibold text-[#0F766E]">
                       {m.material_code}
                     </td>
-                    <td className="px-4 py-3.5 font-medium text-[#1E293B]">{m.name}</td>
+                    <td className="px-4 py-3.5 font-medium text-[#0F172A]">{m.name}</td>
                     <td className="px-3 py-3.5">
                       <CategoryBadge category={m.category} />
                     </td>
-                    <td className="px-3 py-3.5 text-xs text-[#64748B]">{m.similarity_group}</td>
+                    <td className="px-3 py-3.5 text-xs text-[#475569]">{m.similarity_group}</td>
                     <td className="px-3 py-3.5">
                       <KaratBadge karat={m.karat_spec} />
                     </td>
-                    <td className="px-4 py-3.5 font-mono text-xs text-[#64748B] whitespace-nowrap">
+                    <td className="px-4 py-3.5 font-mono text-xs text-[#475569] whitespace-nowrap">
                       1 {m.alt_uom} = {formatNum(m.conversion_rate, 4)} {m.base_uom}
                     </td>
                     <td className="px-4 py-3.5 text-right font-mono text-xs tabular-nums whitespace-nowrap">
-                      <span className="font-semibold text-[#1E293B]">
+                      <span className="font-semibold text-[#0F172A]">
                         {formatFixed(m.stock_base)} {m.base_uom}
                       </span>
-                      <span className="mx-1.5 text-[#CBD5E1]">|</span>
-                      <span className="text-[#64748B]">
+                      <span className="mx-1.5 text-[#475569]">|</span>
+                      <span className="text-[#475569]">
                         {formatNum(m.stock_alt)} {m.alt_uom}
                       </span>
                     </td>
@@ -239,7 +239,7 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
                         onClick={() => openEdit(m)}
                         className="btn-secondary h-8 px-3 text-xs"
                       >
-                        <Pencil className="h-3.5 w-3.5 text-[#64748B]" />
+                        <Pencil className="h-3.5 w-3.5 text-[#475569]" />
                         <span>Ubah</span>
                       </button>
                     </td>
@@ -262,13 +262,13 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-[#DFDBD2] px-6 py-4">
-              <h3 className="text-sm font-bold text-[#1E293B]">
+              <h3 className="text-sm font-bold text-[#0F172A]">
                 {editingId ? 'Ubah Data Barang' : 'Tambah Barang Baru'}
               </h3>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="rounded-lg p-1.5 text-[#94A3B8] hover:bg-[#F4F1EA]/75 hover:text-[#1E293B]"
+                className="rounded-lg p-1.5 text-[#475569] hover:bg-[#F4F1EA]/75 hover:text-[#0F172A]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -277,7 +277,7 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
             <form onSubmit={handleSubmit} className="space-y-4 p-6">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[#64748B]">Kode Barang</label>
+                  <label className="mb-1 block text-xs font-medium text-[#475569]">Kode Barang</label>
                   <input
                     required
                     value={form.material_code}
@@ -287,7 +287,7 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[#64748B]">Kategori</label>
+                  <label className="mb-1 block text-xs font-medium text-[#475569]">Kategori</label>
                   <select
                     value={form.category}
                     onChange={(e) => setForm({ ...form, category: e.target.value })}
@@ -301,7 +301,7 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-[#64748B]">Nama Barang</label>
+                <label className="mb-1 block text-xs font-medium text-[#475569]">Nama Barang</label>
                 <input
                   required
                   value={form.name}
@@ -313,7 +313,7 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[#64748B]">Kelompok Barang</label>
+                  <label className="mb-1 block text-xs font-medium text-[#475569]">Kelompok Barang</label>
                   <input
                     required
                     value={form.similarity_group}
@@ -323,7 +323,7 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[#64748B]">Kadar</label>
+                  <label className="mb-1 block text-xs font-medium text-[#475569]">Kadar</label>
                   <input
                     required
                     value={form.karat_spec}
@@ -336,7 +336,7 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[#64748B]">Satuan Utama</label>
+                  <label className="mb-1 block text-xs font-medium text-[#475569]">Satuan Utama</label>
                   <input
                     required
                     value={form.base_uom}
@@ -346,7 +346,7 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[#64748B]">Satuan Alternatif</label>
+                  <label className="mb-1 block text-xs font-medium text-[#475569]">Satuan Alternatif</label>
                   <input
                     required
                     value={form.alt_uom}
@@ -359,7 +359,7 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <div className="mb-1 flex items-center gap-1 text-xs font-medium text-[#64748B]">
+                  <div className="mb-1 flex items-center gap-1 text-xs font-medium text-[#475569]">
                     <span>Rasio Satuan</span>
                     <InfoTip text="1 Satuan Alternatif setara berapa Satuan Utama (contoh: 1 Pcs = 0.5 Carat)." />
                   </div>
@@ -375,7 +375,7 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[#64748B]">Stok Minimum</label>
+                  <label className="mb-1 block text-xs font-medium text-[#475569]">Stok Minimum</label>
                   <input
                     type="number"
                     step="any"
@@ -390,7 +390,7 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
 
               {/* Simulasi Satuan Otomatis */}
               <div className="space-y-1.5 rounded-xl bg-[#F4F1EA]/75 p-3.5 ring-1 ring-[#DFDBD2]">
-                <span className="text-[11px] font-semibold text-[#64748B]">
+                <span className="text-[11px] font-semibold text-[#475569]">
                   Uji Hitung Satuan Otomatis
                 </span>
                 <div className="flex items-center gap-2">
@@ -402,7 +402,7 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
                       onChange={(e) => handleCalcBaseChange(e.target.value)}
                       className="input-field h-9 pr-14 font-mono text-xs"
                     />
-                    <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-[#64748B]">
+                    <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-[#475569]">
                       {form.base_uom || 'Utama'}
                     </span>
                   </div>
@@ -415,7 +415,7 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
                       onChange={(e) => handleCalcAltChange(e.target.value)}
                       className="input-field h-9 pr-14 font-mono text-xs"
                     />
-                    <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-[#64748B]">
+                    <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-[#475569]">
                       {form.alt_uom || 'Alt'}
                     </span>
                   </div>

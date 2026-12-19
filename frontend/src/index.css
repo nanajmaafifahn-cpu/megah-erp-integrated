@@ -6,7 +6,13 @@
   body {
     font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
     background-color: #F2EFE9;
-    color: #1E293B;
+    color: #0F172A;
+  }
+
+  select,
+  select option {
+    color: #0F172A;
+    background-color: #FFFFFF;
   }
 }
 
@@ -36,16 +42,16 @@
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-[#DFDBD2] bg-[#FDFCFA] px-3.5 py-2 text-sm font-medium text-[#1E293B] shadow-xs
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2 text-sm font-semibold text-[#0F172A] shadow-xs
       transition-all duration-150 ease-out
-      hover:border-[#C9C3B6] hover:bg-[#F4F1EA] hover:-translate-y-0.5
-      active:translate-y-0 active:scale-[0.97] active:ring-2 active:ring-[#0F766E]/15
+      hover:border-[#94A3B8] hover:bg-[#F4F1EA] hover:-translate-y-0.5
+      active:translate-y-0 active:scale-[0.97] active:ring-2 active:ring-[#0F766E]/20
       disabled:opacity-50 disabled:pointer-events-none;
   }
 
   .input-field {
-    @apply w-full rounded-xl border border-[#DFDBD2] bg-[#FDFCFA] px-3.5 py-2 text-sm text-[#1E293B] placeholder:text-[#94A3B8]
-      transition-colors focus:border-[#0F766E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15;
+    @apply w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2 text-sm font-medium text-[#0F172A] placeholder:font-normal placeholder:text-slate-500
+      transition-colors focus:border-[#0F766E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20;
   }
 
   .card-panel {
@@ -53,7 +59,7 @@
   }
 
   .step-badge {
-    @apply inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#F0FDFA] font-mono text-xs font-bold text-[#0F766E] ring-1 ring-[#0F766E]/25;
+    @apply inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#CCFBF1] font-mono text-xs font-bold text-[#0F766E] ring-1 ring-[#0F766E]/30;
   }
 }
 
