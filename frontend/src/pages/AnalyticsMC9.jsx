@@ -47,7 +47,7 @@ export default function AnalyticsMC9({ onNotify, refreshKey }) {
         <div className="card-panel p-5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-[#475569]">Kelompok Barang</span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#CCFBF1] text-[#0F766E]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#E8EEF6] text-[#1E3A5F]">
               <Layers className="h-4 w-4" />
             </div>
           </div>
@@ -144,9 +144,9 @@ export default function AnalyticsMC9({ onNotify, refreshKey }) {
                   <span style={{ color: '#334155', fontWeight: 600 }}>{value}</span>
                 )}
               />
-              <Bar dataKey="warehouse_qty_base" name="Stok Gudang" fill="#0D9488" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="warehouse_qty_base" name="Stok Gudang" fill="#1E3A5F" radius={[6, 6, 0, 0]} />
               <Bar dataKey="total_qty_base" name="Total Stok" fill="#64748B" radius={[6, 6, 0, 0]} />
-              <Bar dataKey="forecast_qty_base" name="Perkiraan Kebutuhan" fill="#D97706" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="forecast_qty_base" name="Perkiraan Kebutuhan" fill="#C8922A" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -154,10 +154,10 @@ export default function AnalyticsMC9({ onNotify, refreshKey }) {
 
       {/* High-Contrast Forecast Table */}
       <div className="card-panel overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DFDBD2] px-5 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DCE1E8] px-5 py-4">
           <h2 className="text-sm font-bold text-[#0F172A]">Rekomendasi Pembelian Ulang</h2>
 
-          <div className="inline-flex rounded-xl border border-[#CBD5E1] bg-[#F4F1EA] p-0.5 text-xs">
+          <div className="inline-flex rounded-xl border border-[#CBD5E1] bg-[#EEF0F4] p-0.5 text-xs">
             {[
               { key: '', label: 'Semua' },
               { key: 'PERLU RESTOCK', label: 'Perlu Restock' },
@@ -169,7 +169,7 @@ export default function AnalyticsMC9({ onNotify, refreshKey }) {
                 onClick={() => setStatusFilter(f.key)}
                 className={`rounded-lg px-3 py-1.5 font-semibold transition ${
                   statusFilter === f.key
-                    ? 'bg-[#0F766E] text-white'
+                    ? 'bg-[#0F172A] text-white'
                     : 'text-[#1E293B] hover:bg-white'
                 }`}
               >
@@ -181,7 +181,7 @@ export default function AnalyticsMC9({ onNotify, refreshKey }) {
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-[#DFDBD2] bg-[#F4F1EA] text-xs font-bold uppercase tracking-wide text-[#475569]">
+            <thead className="border-b border-[#DCE1E8] bg-[#EEF0F4] text-xs font-bold uppercase tracking-wide text-[#475569]">
               <tr>
                 <th className="px-5 py-3.5">Kelompok Barang</th>
                 <th className="px-4 py-3.5 text-right">Total Stok</th>
@@ -192,7 +192,7 @@ export default function AnalyticsMC9({ onNotify, refreshKey }) {
                 <th className="px-5 py-3.5 text-center">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#DFDBD2]/70">
+            <tbody className="divide-y divide-[#DCE1E8]/70">
               {filteredGroups.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-5 py-10 text-center text-sm font-medium text-[#475569]">
@@ -201,7 +201,7 @@ export default function AnalyticsMC9({ onNotify, refreshKey }) {
                 </tr>
               ) : (
                 filteredGroups.map((g) => (
-                  <tr key={g.similarity_group} className="transition-colors hover:bg-[#F4F1EA]/60">
+                  <tr key={g.similarity_group} className="transition-colors hover:bg-[#EEF0F4]/60">
                     <td className="px-5 py-3.5 font-semibold text-[#0F172A]">
                       {g.similarity_group}
                     </td>
@@ -214,7 +214,7 @@ export default function AnalyticsMC9({ onNotify, refreshKey }) {
                         {formatNum(g.total_qty_alt)} {g.alt_uom}
                       </span>
                     </td>
-                    <td className="px-3 py-3.5 text-right font-mono text-xs font-semibold tabular-nums text-[#0F766E]">
+                    <td className="px-3 py-3.5 text-right font-mono text-xs font-semibold tabular-nums text-[#1E3A5F]">
                       {formatFixed(g.warehouse_qty_base)} {g.base_uom}
                     </td>
                     <td className="px-3 py-3.5 text-right font-mono text-xs font-medium tabular-nums text-[#475569]">

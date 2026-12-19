@@ -5,7 +5,7 @@
 @layer base {
   body {
     font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: #F2EFE9;
+    background-color: #F3F1EC;
     color: #0F172A;
   }
 
@@ -18,18 +18,18 @@
 
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-4 py-2 text-sm font-semibold text-white shadow-xs
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F172A] px-4 py-2 text-sm font-semibold text-white shadow-xs
       transition-all duration-150 ease-out
-      hover:bg-[#115E59] hover:-translate-y-0.5 hover:shadow-sm
-      active:translate-y-0 active:scale-[0.97] active:ring-2 active:ring-[#0F766E]/30
+      hover:bg-[#1E293B] hover:-translate-y-0.5 hover:shadow-sm
+      active:translate-y-0 active:scale-[0.97] active:ring-2 active:ring-[#0F172A]/30
       disabled:opacity-50 disabled:pointer-events-none;
   }
 
   .btn-accent {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-4 py-2 text-sm font-semibold text-white shadow-xs
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F172A] px-4 py-2 text-sm font-semibold text-white shadow-xs
       transition-all duration-150 ease-out
-      hover:bg-[#115E59] hover:-translate-y-0.5 hover:shadow-sm
-      active:translate-y-0 active:scale-[0.97] active:ring-2 active:ring-[#0F766E]/30
+      hover:bg-[#1E293B] hover:-translate-y-0.5 hover:shadow-sm
+      active:translate-y-0 active:scale-[0.97] active:ring-2 active:ring-[#0F172A]/30
       disabled:opacity-50 disabled:pointer-events-none;
   }
 
@@ -37,29 +37,29 @@
     @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#B45309] px-4 py-2 text-sm font-semibold text-white shadow-xs
       transition-all duration-150 ease-out
       hover:bg-[#92400E] hover:-translate-y-0.5 hover:shadow-sm
-      active:translate-y-0 active:scale-[0.97] active:ring-2 active:ring-[#B45309]/30
+      active:translate-y-0 active:scale-[0.97] active:ring-2 active:ring-[#B45309]/35
       disabled:opacity-50 disabled:pointer-events-none;
   }
 
   .btn-secondary {
     @apply inline-flex items-center justify-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2 text-sm font-semibold text-[#0F172A] shadow-xs
       transition-all duration-150 ease-out
-      hover:border-[#94A3B8] hover:bg-[#F4F1EA] hover:-translate-y-0.5
-      active:translate-y-0 active:scale-[0.97] active:ring-2 active:ring-[#0F766E]/20
+      hover:border-[#94A3B8] hover:bg-[#EEF0F4] hover:-translate-y-0.5
+      active:translate-y-0 active:scale-[0.97] active:ring-2 active:ring-[#0F172A]/15
       disabled:opacity-50 disabled:pointer-events-none;
   }
 
   .input-field {
-    @apply w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2 text-sm font-medium text-[#0F172A] placeholder:font-normal placeholder:text-slate-500
-      transition-colors focus:border-[#0F766E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20;
+    @apply w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2 text-sm font-medium text-[#0F172A] placeholder:font-normal placeholder:text-[#64748B]
+      transition-colors focus:border-[#0F172A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F172A]/15;
   }
 
   .card-panel {
-    @apply rounded-2xl border border-[#DFDBD2] bg-[#FDFCFA] shadow-card;
+    @apply rounded-xl border border-[#DCE1E8] bg-[#FDFCFA] shadow-card;
   }
 
   .step-badge {
-    @apply inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#CCFBF1] font-mono text-xs font-bold text-[#0F766E] ring-1 ring-[#0F766E]/30;
+    @apply inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0F172A] font-mono text-xs font-bold text-[#F3D27A] shadow-xs;
   }
 }
 

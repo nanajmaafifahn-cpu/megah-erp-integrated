@@ -4,8 +4,8 @@ import { api } from '../services/api';
 
 const DEMO_ACCOUNTS = [
   { label: 'Admin', username: 'admin', password: '123' },
-  { label: 'Staff Gudang', username: 'gudang', password: '123' },
-  { label: 'Staff Produksi', username: 'produksi', password: '123' },
+  { label: 'Gudang', username: 'gudang', password: '123' },
+  { label: 'Produksi', username: 'produksi', password: '123' },
 ];
 
 export default function LoginPage({ onLoginSuccess }) {
@@ -36,7 +36,7 @@ export default function LoginPage({ onLoginSuccess }) {
   };
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#14292C] px-4 py-8">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#0B1221] px-4 py-8">
       {/* Subtle Full-Screen Gold Jewelry Background Image */}
       <div
         className="pointer-events-none absolute inset-0 scale-105 bg-cover bg-center"
@@ -44,25 +44,24 @@ export default function LoginPage({ onLoginSuccess }) {
           backgroundImage: "url('/images/jewelry-bg.jpg'), url('/images/diamond-facet.svg')",
         }}
       />
-      {/* Soft Blur + Warm Dark Semi-Transparent Overlay */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#0F2427]/82 via-[#152A2D]/84 to-[#1C2E30]/88 backdrop-blur-[2px]" />
-      {/* Subtle Diamond Facet Pattern Hint */}
-      <div className="diamond-facet-bg pointer-events-none absolute inset-0 opacity-[0.06]" />
+      {/* Midnight Navy Dark Overlay (#0B1221/85) + Soft Blur */}
+      <div className="pointer-events-none absolute inset-0 bg-[#0B1221]/85 backdrop-blur-[2px]" />
+      <div className="diamond-facet-bg pointer-events-none absolute inset-0 opacity-[0.05]" />
 
-      {/* Centered Soft Frosted Login Card */}
+      {/* Centered Frosted Light Card */}
       <div className="relative z-10 w-full max-w-sm">
-        <div className="relative overflow-hidden rounded-2xl border border-amber-200/50 bg-[#FAF8F5]/96 p-8 shadow-xl backdrop-blur-md">
-          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#0F766E] via-[#14B8A6] to-[#B45309]" />
+        <div className="relative overflow-hidden rounded-2xl border border-[#DCE1E8] bg-[#FDFCFA]/95 p-8 shadow-2xl backdrop-blur-md">
+          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#0B1221] via-[#1E3A5F] to-[#E5C068]" />
 
           <div className="mb-7 flex flex-col items-center text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#F59E0B]/50 bg-[#FEF3C7] text-[#92400E] shadow-xs">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#E5C068]/60 bg-[#0B1221] text-[#F3D27A] shadow-sm">
               <Gem className="h-6 w-6" />
             </div>
             <h1 className="mt-3.5 text-lg font-bold tracking-tight text-[#0F172A]">
               PT Megah Abadi
             </h1>
             <p className="mt-0.5 text-xs font-semibold text-[#475569]">
-              ERP Manajemen Persediaan
+              Materials Management ERP
             </p>
           </div>
 
@@ -120,9 +119,9 @@ export default function LoginPage({ onLoginSuccess }) {
           </form>
 
           {/* Quick-Fill Demo Accounts */}
-          <div className="mt-6 border-t border-[#CBD5E1] pt-4">
+          <div className="mt-6 border-t border-[#DCE1E8] pt-4">
             <div className="mb-2.5 text-center text-xs font-semibold text-[#475569]">
-              Isi Cepat Akun Demo
+              Isi Cepat Akun Demo (Pass: 123)
             </div>
             <div className="flex flex-wrap items-center justify-center gap-2">
               {DEMO_ACCOUNTS.map((acc) => {
@@ -132,10 +131,10 @@ export default function LoginPage({ onLoginSuccess }) {
                     key={acc.username}
                     type="button"
                     onClick={() => handleQuickFill(acc)}
-                    className={`rounded-full border px-3 py-1 text-xs font-semibold transition-all duration-150 active:scale-[0.96] ${
+                    className={`rounded-full border px-3.5 py-1 text-xs font-semibold transition-all duration-150 active:scale-[0.96] ${
                       selected
-                        ? 'border-[#0F766E] bg-[#CCFBF1] text-[#0F766E]'
-                        : 'border-[#CBD5E1] bg-white text-[#1E293B] hover:border-[#0F766E] hover:bg-[#F0FDFA] hover:text-[#0F766E]'
+                        ? 'border-[#0F172A] bg-[#0F172A] text-[#F3D27A]'
+                        : 'border-[#CBD5E1] bg-white text-[#0F172A] hover:border-[#0F172A] hover:bg-[#EEF0F4]'
                     }`}
                   >
                     {acc.label}

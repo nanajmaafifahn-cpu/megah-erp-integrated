@@ -147,7 +147,7 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
             />
           </div>
 
-          <div className="inline-flex rounded-xl border border-[#DFDBD2] bg-[#F4F1EA]/75 p-0.5 text-xs">
+          <div className="inline-flex rounded-xl border border-[#DCE1E8] bg-[#EEF0F4]/75 p-0.5 text-xs">
             {['', 'RM', 'SC', 'FG'].map((cat) => (
               <button
                 key={cat || 'ALL'}
@@ -155,7 +155,7 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
                 onClick={() => setCategory(cat)}
                 className={`rounded-lg px-3 py-1.5 font-semibold transition ${
                   category === cat
-                    ? 'bg-[#0F766E] text-white'
+                    ? 'bg-[#0F172A] text-white'
                     : 'text-[#475569] hover:text-[#0F172A]'
                 }`}
               >
@@ -188,7 +188,7 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
       <div className="card-panel overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-[#DFDBD2] bg-[#F4F1EA] text-xs font-bold uppercase tracking-wide text-[#475569]">
+            <thead className="border-b border-[#DCE1E8] bg-[#EEF0F4] text-xs font-bold uppercase tracking-wide text-[#475569]">
               <tr>
                 <th className="px-5 py-3.5">Kode</th>
                 <th className="px-4 py-3.5">Nama Barang</th>
@@ -200,7 +200,7 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
                 <th className="px-5 py-3.5 text-center">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#DFDBD2]/60">
+            <tbody className="divide-y divide-[#DCE1E8]/60">
               {materials.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="px-5 py-10 text-center text-sm text-[#475569]">
@@ -209,8 +209,8 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
                 </tr>
               ) : (
                 materials.map((m) => (
-                  <tr key={m.id} className="transition-colors hover:bg-[#F4F1EA]/75">
-                    <td className="px-5 py-3.5 font-mono text-xs font-semibold text-[#0F766E]">
+                  <tr key={m.id} className="transition-colors hover:bg-[#EEF0F4]/75">
+                    <td className="px-5 py-3.5 font-mono text-xs font-semibold text-[#1E3A5F]">
                       {m.material_code}
                     </td>
                     <td className="px-4 py-3.5 font-medium text-[#0F172A]">{m.name}</td>
@@ -258,17 +258,17 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
           onClick={() => setModalOpen(false)}
         >
           <div
-            className="w-full max-w-lg rounded-2xl border border-[#DFDBD2] bg-[#FDFCFA] shadow-xl"
+            className="w-full max-w-lg rounded-2xl border border-[#DCE1E8] bg-[#FDFCFA] shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-[#DFDBD2] px-6 py-4">
+            <div className="flex items-center justify-between border-b border-[#DCE1E8] px-6 py-4">
               <h3 className="text-sm font-bold text-[#0F172A]">
                 {editingId ? 'Ubah Data Barang' : 'Tambah Barang Baru'}
               </h3>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="rounded-lg p-1.5 text-[#475569] hover:bg-[#F4F1EA]/75 hover:text-[#0F172A]"
+                className="rounded-lg p-1.5 text-[#475569] hover:bg-[#EEF0F4]/75 hover:text-[#0F172A]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -389,7 +389,7 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
               </div>
 
               {/* Simulasi Satuan Otomatis */}
-              <div className="space-y-1.5 rounded-xl bg-[#F4F1EA]/75 p-3.5 ring-1 ring-[#DFDBD2]">
+              <div className="space-y-1.5 rounded-xl bg-[#EEF0F4]/75 p-3.5 ring-1 ring-[#DCE1E8]">
                 <span className="text-[11px] font-semibold text-[#475569]">
                   Uji Hitung Satuan Otomatis
                 </span>
@@ -406,7 +406,7 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
                       {form.base_uom || 'Utama'}
                     </span>
                   </div>
-                  <ArrowLeftRight className="h-4 w-4 shrink-0 text-[#0F766E]" />
+                  <ArrowLeftRight className="h-4 w-4 shrink-0 text-[#1E3A5F]" />
                   <div className="relative flex-1">
                     <input
                       type="number"

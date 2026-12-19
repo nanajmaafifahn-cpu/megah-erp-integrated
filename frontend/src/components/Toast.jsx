@@ -14,8 +14,8 @@ export default function Toast({ toast, onClose }) {
       icon: <AlertCircle className="h-4 w-4 shrink-0 text-[#991B1B]" />,
     },
     info: {
-      wrap: 'border-[#14B8A6]/50 bg-[#CCFBF1] text-[#115E59]',
-      icon: <Info className="h-4 w-4 shrink-0 text-[#115E59]" />,
+      wrap: 'border-[#1E3A5F]/30 bg-[#E8EEF6] text-[#1E3A5F]',
+      icon: <Info className="h-4 w-4 shrink-0 text-[#1E3A5F]" />,
     },
   };
 
@@ -23,7 +23,7 @@ export default function Toast({ toast, onClose }) {
 
   return (
     <div className="no-print fixed bottom-5 right-5 z-50 max-w-sm animate-toast">
-      <div className={`flex items-start gap-2.5 rounded-2xl border px-4 py-3 shadow-md ${cfg.wrap}`}>
+      <div className={`flex items-start gap-2.5 rounded-xl border px-4 py-3 shadow-md ${cfg.wrap}`}>
         <div className="mt-0.5">{cfg.icon}</div>
         <div className="flex-1 text-sm font-semibold leading-snug">{toast.message}</div>
         <button

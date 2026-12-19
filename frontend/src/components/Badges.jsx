@@ -3,7 +3,7 @@ import React from 'react';
 export function CategoryBadge({ category }) {
   const styles = {
     RM: 'bg-[#E2E8F0] text-[#1E293B] border-[#CBD5E1]',
-    SC: 'bg-[#CCFBF1] text-[#0F766E] border-[#14B8A6]/40',
+    SC: 'bg-[#E8EEF6] text-[#1E3A5F] border-[#1E3A5F]/25',
     FG: 'bg-[#FEF3C7] text-[#92400E] border-[#F59E0B]/50',
   };
   return (
@@ -19,11 +19,8 @@ export function CategoryBadge({ category }) {
 
 export function KaratBadge({ karat }) {
   const isGold = /24K|22K|18K|17K|16K|Emas/i.test(karat || '');
-  const isSilver = /Perak|925/i.test(karat || '');
   const cls = isGold
     ? 'bg-[#FEF3C7] text-[#92400E] border-[#F59E0B]/50'
-    : isSilver
-    ? 'bg-[#E2E8F0] text-[#1E293B] border-[#CBD5E1]'
     : 'bg-[#E2E8F0] text-[#1E293B] border-[#CBD5E1]';
   return (
     <span
@@ -39,8 +36,8 @@ export function LotStatusBadge({ status }) {
   const map = {
     SURVEYED_WAREHOUSE: {
       label: 'Di Gudang',
-      cls: 'bg-[#CCFBF1] text-[#115E59] border-[#14B8A6]/40',
-      dot: 'bg-[#0F766E]',
+      cls: 'bg-[#E8EEF6] text-[#1E3A5F] border-[#1E3A5F]/25',
+      dot: 'bg-[#1E3A5F]',
     },
     IN_SPK: {
       label: 'Di Produksi',
@@ -75,7 +72,7 @@ export function LotStatusBadge({ status }) {
 
 export function LocationBadge({ location }) {
   const map = {
-    GUDANG_UTAMA: { label: 'Gudang', cls: 'text-[#115E59] bg-[#CCFBF1] border-[#14B8A6]/35' },
+    GUDANG_UTAMA: { label: 'Gudang', cls: 'text-[#1E3A5F] bg-[#E8EEF6] border-[#1E3A5F]/25' },
     PRODUKSI_SPK: { label: 'Produksi', cls: 'text-[#9A3412] bg-[#FFEDD5] border-[#F97316]/35' },
     CABANG_MARKETING: { label: 'Cabang', cls: 'text-[#065F46] bg-[#D1FAE5] border-[#10B981]/35' },
     VENDOR: { label: 'Pemasok', cls: 'text-[#1E293B] bg-[#E2E8F0] border-[#CBD5E1]' },
@@ -95,7 +92,7 @@ export function LocationBadge({ location }) {
 
 export function MovementTypeBadge({ type }) {
   const map = {
-    GR_PO: { label: 'Masuk PO', cls: 'bg-[#CCFBF1] text-[#115E59] border-[#14B8A6]/40' },
+    GR_PO: { label: 'Masuk PO', cls: 'bg-[#E8EEF6] text-[#1E3A5F] border-[#1E3A5F]/25' },
     GI_SPK: { label: 'Keluar SPK', cls: 'bg-[#FFEDD5] text-[#9A3412] border-[#F97316]/40' },
     GR_FG: { label: 'Hasil FG', cls: 'bg-[#FEF3C7] text-[#92400E] border-[#F59E0B]/50' },
     TRANSFER_MKT: { label: 'Kirim Cabang', cls: 'bg-[#D1FAE5] text-[#065F46] border-[#10B981]/40' },

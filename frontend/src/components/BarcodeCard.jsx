@@ -52,10 +52,10 @@ export default function BarcodeCard({ lot, docNumber, compact = false }) {
   };
 
   return (
-    <div className="printable-barcode rounded-2xl border border-[#DFDBD2] bg-[#FDFCFA] p-5 shadow-xs">
-      <div className="flex items-start justify-between border-b border-[#DFDBD2] pb-3">
+    <div className="printable-barcode rounded-xl border border-[#DCE1E8] bg-[#FDFCFA] p-5 shadow-card">
+      <div className="flex items-start justify-between border-b border-[#DCE1E8] pb-3">
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F766E]">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#92400E]">
             PT Megah Abadi · Label Barcode
           </span>
           <h4 className="mt-1 text-sm font-bold text-[#0F172A]">{lot.material_name}</h4>
@@ -71,7 +71,7 @@ export default function BarcodeCard({ lot, docNumber, compact = false }) {
         <svg ref={svgRef} className="max-w-full" />
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5 rounded-xl bg-[#F4F1EA] p-3 text-xs">
+      <div className="grid grid-cols-2 gap-2.5 rounded-xl bg-[#EEF0F4] p-3 text-xs">
         <div>
           <span className="font-medium text-[#475569]">Satuan Utama</span>
           <p className="mt-0.5 font-mono text-sm font-bold text-[#0F172A] tabular-nums">
