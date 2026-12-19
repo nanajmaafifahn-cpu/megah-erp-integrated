@@ -36,10 +36,23 @@ export default function LoginPage({ onLoginSuccess }) {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#F6F8FA] px-4 py-8">
-      <div className="w-full max-w-sm">
-        <div className="relative overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white p-8 shadow-xs">
-          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#0F766E] via-[#14B8A6] to-[#D97706]" />
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#14292C] px-4 py-8">
+      {/* Subtle Full-Screen Gold Jewelry Background Image */}
+      <div
+        className="pointer-events-none absolute inset-0 scale-105 bg-cover bg-center"
+        style={{
+          backgroundImage: "url('/images/jewelry-bg.jpg'), url('/images/diamond-facet.svg')",
+        }}
+      />
+      {/* Soft Blur + Warm Dark Semi-Transparent Overlay */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#0F2427]/80 via-[#152A2D]/82 to-[#1C2E30]/85 backdrop-blur-[2px]" />
+      {/* Subtle Diamond Facet Pattern Hint */}
+      <div className="diamond-facet-bg pointer-events-none absolute inset-0 opacity-[0.06]" />
+
+      {/* Centered Soft Frosted Login Card */}
+      <div className="relative z-10 w-full max-w-sm">
+        <div className="relative overflow-hidden rounded-2xl border border-amber-200/40 bg-[#FAF8F5]/95 p-8 shadow-xl backdrop-blur-md">
+          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#0F766E] via-[#14B8A6] to-[#B45309]" />
 
           <div className="mb-7 flex flex-col items-center text-center">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#FDE68A] bg-[#FFFBEB] text-[#B45309] shadow-xs">
@@ -73,7 +86,7 @@ export default function LoginPage({ onLoginSuccess }) {
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="Username"
                 aria-label="Username"
-                className="input-field h-11 pl-10"
+                className="input-field h-11 bg-white pl-10"
               />
             </div>
 
@@ -88,12 +101,12 @@ export default function LoginPage({ onLoginSuccess }) {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Password"
                 aria-label="Password"
-                className="input-field h-11 pl-10 pr-10"
+                className="input-field h-11 bg-white pl-10 pr-10"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#94A3B8] transition hover:bg-[#F6F8FA] hover:text-[#1E293B]"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#94A3B8] transition hover:bg-[#F2EFE9] hover:text-[#1E293B]"
                 aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -107,7 +120,7 @@ export default function LoginPage({ onLoginSuccess }) {
           </form>
 
           {/* Quick-Fill Demo Accounts */}
-          <div className="mt-6 border-t border-[#E2E8F0] pt-4">
+          <div className="mt-6 border-t border-[#DFDBD2] pt-4">
             <div className="mb-2.5 text-center text-xs font-medium text-[#64748B]">
               Isi Cepat Akun Demo
             </div>
@@ -122,7 +135,7 @@ export default function LoginPage({ onLoginSuccess }) {
                     className={`rounded-full border px-3 py-1 text-xs font-semibold transition-all duration-150 active:scale-[0.96] ${
                       selected
                         ? 'border-[#0F766E] bg-[#F0FDFA] text-[#0F766E]'
-                        : 'border-[#E2E8F0] bg-[#F6F8FA] text-[#475569] hover:border-[#0F766E]/40 hover:bg-[#F0FDFA] hover:text-[#0F766E]'
+                        : 'border-[#DFDBD2] bg-white/80 text-[#475569] hover:border-[#0F766E]/40 hover:bg-[#F0FDFA] hover:text-[#0F766E]'
                     }`}
                   >
                     {acc.label}

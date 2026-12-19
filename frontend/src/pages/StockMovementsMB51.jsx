@@ -60,7 +60,7 @@ export default function StockMovementsMB51({ onNotify, refreshKey }) {
                 className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all duration-150 active:scale-[0.97] ${
                   movementType === item.key
                     ? 'border-[#0F766E] bg-[#0F766E] text-white shadow-xs'
-                    : 'border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F6F8FA] hover:text-[#1E293B]'
+                    : 'border-[#DFDBD2] bg-white text-[#475569] hover:bg-[#F4F1EA]/75 hover:text-[#1E293B]'
                 }`}
               >
                 {item.label}
@@ -75,7 +75,7 @@ export default function StockMovementsMB51({ onNotify, refreshKey }) {
       <div className="card-panel overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-[#E2E8F0] bg-[#F6F8FA] text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+            <thead className="border-b border-[#DFDBD2] bg-[#F4F1EA]/75 text-xs font-semibold uppercase tracking-wide text-[#64748B]">
               <tr>
                 <th className="px-5 py-3.5">Dokumen</th>
                 <th className="px-3 py-3.5">Waktu</th>
@@ -87,7 +87,7 @@ export default function StockMovementsMB51({ onNotify, refreshKey }) {
                 <th className="px-5 py-3.5">Referensi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8F0]/70">
+            <tbody className="divide-y divide-[#DFDBD2]/60">
               {movements.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="px-5 py-10 text-center text-sm text-[#64748B]">
@@ -96,7 +96,7 @@ export default function StockMovementsMB51({ onNotify, refreshKey }) {
                 </tr>
               ) : (
                 movements.map((mv) => (
-                  <tr key={mv.doc_number} className="transition-colors hover:bg-[#F6F8FA]">
+                  <tr key={mv.doc_number} className="transition-colors hover:bg-[#F4F1EA]/75">
                     <td className="px-5 py-3.5 font-mono text-xs font-semibold text-[#0F766E]">
                       {mv.doc_number}
                     </td>

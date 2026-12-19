@@ -147,7 +147,7 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
             />
           </div>
 
-          <div className="inline-flex rounded-xl border border-[#E2E8F0] bg-[#F6F8FA] p-0.5 text-xs">
+          <div className="inline-flex rounded-xl border border-[#DFDBD2] bg-[#F4F1EA]/75 p-0.5 text-xs">
             {['', 'RM', 'SC', 'FG'].map((cat) => (
               <button
                 key={cat || 'ALL'}
@@ -188,7 +188,7 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
       <div className="card-panel overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-[#E2E8F0] bg-[#F6F8FA] text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+            <thead className="border-b border-[#DFDBD2] bg-[#F4F1EA]/75 text-xs font-semibold uppercase tracking-wide text-[#64748B]">
               <tr>
                 <th className="px-5 py-3.5">Kode</th>
                 <th className="px-4 py-3.5">Nama Barang</th>
@@ -200,7 +200,7 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
                 <th className="px-5 py-3.5 text-center">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8F0]/70">
+            <tbody className="divide-y divide-[#DFDBD2]/60">
               {materials.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="px-5 py-10 text-center text-sm text-[#64748B]">
@@ -209,7 +209,7 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
                 </tr>
               ) : (
                 materials.map((m) => (
-                  <tr key={m.id} className="transition-colors hover:bg-[#F6F8FA]">
+                  <tr key={m.id} className="transition-colors hover:bg-[#F4F1EA]/75">
                     <td className="px-5 py-3.5 font-mono text-xs font-semibold text-[#0F766E]">
                       {m.material_code}
                     </td>
@@ -258,17 +258,17 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
           onClick={() => setModalOpen(false)}
         >
           <div
-            className="w-full max-w-lg rounded-2xl border border-[#E2E8F0] bg-white shadow-xl"
+            className="w-full max-w-lg rounded-2xl border border-[#DFDBD2] bg-[#FDFCFA] shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] px-6 py-4">
+            <div className="flex items-center justify-between border-b border-[#DFDBD2] px-6 py-4">
               <h3 className="text-sm font-bold text-[#1E293B]">
                 {editingId ? 'Ubah Data Barang' : 'Tambah Barang Baru'}
               </h3>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="rounded-lg p-1.5 text-[#94A3B8] hover:bg-[#F6F8FA] hover:text-[#1E293B]"
+                className="rounded-lg p-1.5 text-[#94A3B8] hover:bg-[#F4F1EA]/75 hover:text-[#1E293B]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -389,7 +389,7 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
               </div>
 
               {/* Simulasi Satuan Otomatis */}
-              <div className="space-y-1.5 rounded-xl bg-[#F6F8FA] p-3.5 ring-1 ring-[#E2E8F0]">
+              <div className="space-y-1.5 rounded-xl bg-[#F4F1EA]/75 p-3.5 ring-1 ring-[#DFDBD2]">
                 <span className="text-[11px] font-semibold text-[#64748B]">
                   Uji Hitung Satuan Otomatis
                 </span>

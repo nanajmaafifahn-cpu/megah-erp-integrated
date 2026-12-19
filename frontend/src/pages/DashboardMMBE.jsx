@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import {
   ResponsiveContainer,
   BarChart,
@@ -20,6 +20,7 @@ import {
   PackagePlus,
   Send,
   ClipboardCheck,
+  Calendar,
 } from 'lucide-react';
 import { api, formatNum, formatFixed } from '../services/api';
 import { CategoryBadge, KaratBadge } from '../components/Badges';
@@ -30,12 +31,24 @@ export default function DashboardMMBE({
   refreshKey,
   allowedTcodes = [],
   onQuickNavigate,
+  userName = 'Pengguna',
 }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState('');
   const [location, setLocation] = useState('');
   const [search, setSearch] = useState('');
+
+  const todayFormatted = useMemo(
+    () =>
+      new Intl.DateTimeFormat('id-ID', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      }).format(new Date()),
+    []
+  );
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -64,7 +77,67 @@ export default function DashboardMMBE({
 
   return (
     <div className="space-y-5">
-      {/* 1. Compact Saldo Emas Strip */}
+      {/* 1. Compact Header Banner (~84px) with Jewelry Image & Gradient Overlay */}
+      <div className="relative overflow-hidden rounded-2xl border border-[#14292C]/15 shadow-card">
+        <div
+          className="pointer-events-none absolute inset-0 bg-cover bg-right"
+          style={{
+            backgroundImage: "url('/images/jewelry-bg.jpg'), url('/images/diamond-facet.svg')",
+          }}
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#14292C]/92 via-[#153638]/86 to-[#0F766E]/75" />
+
+        <div className="relative z-10 flex min-h-[84px] flex-wrap items-center justify-between gap-4 px-6 py-4">
+          <div>
+            <h2 className="text-lg font-bold tracking-tight text-[#FAF8F5]">
+              Halo, {userName}
+            </h2>
+            <div className="mt-0.5 inline-flex items-center gap-1.5 text-xs font-medium text-teal-100/85">
+              <Calendar className="h-3.5 w-3.5 text-amber-300/90" />
+              <span>{todayFormatted}</span>
+            </div>
+          </div>
+
+          {(canMigo || canLt01) && (
+            <div className="flex flex-wrap items-center gap-2.5">
+              {canMigo && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => onQuickNavigate?.('MIGO', 'GR')}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#FAF8F5] px-3.5 text-xs font-semibold text-[#14292C] shadow-xs transition-all duration-150 hover:bg-white hover:-translate-y-0.5 active:scale-[0.97]"
+                  >
+                    <PackagePlus className="h-3.5 w-3.5 text-[#0F766E]" />
+                    <span>+ Barang Masuk</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => onQuickNavigate?.('MIGO', 'FAST_SPK')}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#B45309] px-3.5 text-xs font-semibold text-white shadow-xs transition-all duration-150 hover:bg-[#92400E] hover:-translate-y-0.5 active:scale-[0.97]"
+                  >
+                    <Send className="h-3.5 w-3.5" />
+                    <span>Keluarkan ke SPK</span>
+                  </button>
+                </>
+              )}
+
+              {canLt01 && (
+                <button
+                  type="button"
+                  onClick={() => onQuickNavigate?.('LT01', 'WAREHOUSE_UNSURVEYED')}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3.5 text-xs font-semibold text-[#FAF8F5] backdrop-blur-xs transition-all duration-150 hover:bg-white/20 hover:-translate-y-0.5 active:scale-[0.97]"
+                >
+                  <ClipboardCheck className="h-3.5 w-3.5 text-amber-300" />
+                  <span>Cek Opname</span>
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* 2. Compact Saldo Emas Strip */}
       <div className="card-panel flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
         <div className="flex items-center gap-2">
           <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]">
@@ -78,7 +151,7 @@ export default function DashboardMMBE({
           {goldBalances.map((item) => (
             <div
               key={item.karat_spec}
-              className="flex items-center gap-2 rounded-xl border border-[#FDE68A] bg-[#FFFBEB]/60 px-3 py-1.5 text-xs"
+              className="flex items-center gap-2 rounded-xl border border-[#FDE68A] bg-[#FFFBEB]/70 px-3 py-1.5 text-xs"
             >
               <KaratBadge karat={item.karat_spec} />
               <span className="font-mono font-semibold text-[#0F766E] tabular-nums">
@@ -100,44 +173,6 @@ export default function DashboardMMBE({
           )}
         </div>
       </div>
-
-      {/* 2. Role-Aware Quick Actions Row */}
-      {(canMigo || canLt01) && (
-        <div className="flex flex-wrap items-center gap-3">
-          {canMigo && (
-            <>
-              <button
-                type="button"
-                onClick={() => onQuickNavigate?.('MIGO', 'GR')}
-                className="btn-primary h-10 px-4 text-sm"
-              >
-                <PackagePlus className="h-4 w-4" />
-                <span>+ Barang Masuk</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onQuickNavigate?.('MIGO', 'FAST_SPK')}
-                className="btn-gold h-10 px-4 text-sm"
-              >
-                <Send className="h-4 w-4" />
-                <span>Keluarkan ke SPK</span>
-              </button>
-            </>
-          )}
-
-          {canLt01 && (
-            <button
-              type="button"
-              onClick={() => onQuickNavigate?.('LT01', 'WAREHOUSE_UNSURVEYED')}
-              className="btn-secondary h-10 px-4 text-sm text-[#0F766E] hover:border-[#0F766E]/40 hover:bg-[#F0FDFA]"
-            >
-              <ClipboardCheck className="h-4 w-4 text-[#0F766E]" />
-              <span>Cek Opname Gudang</span>
-            </button>
-          )}
-        </div>
-      )}
 
       {/* 3. 4 Clean KPI Cards */}
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
@@ -214,18 +249,19 @@ export default function DashboardMMBE({
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData} margin={{ top: 6, right: 8, left: -12, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#E5E1D8" vertical={false} />
                 <XAxis
                   dataKey="similarity_group"
                   tick={{ fontSize: 12, fill: '#64748B' }}
-                  axisLine={{ stroke: '#E2E8F0' }}
+                  axisLine={{ stroke: '#DFDBD2' }}
                   tickLine={false}
                 />
                 <YAxis tick={{ fontSize: 12, fill: '#64748B' }} axisLine={false} tickLine={false} />
                 <Tooltip
                   contentStyle={{
                     borderRadius: '12px',
-                    border: '1px solid #E2E8F0',
+                    border: '1px solid #DFDBD2',
+                    backgroundColor: '#FDFCFA',
                     fontSize: '12px',
                     color: '#1E293B',
                   }}
@@ -259,7 +295,7 @@ export default function DashboardMMBE({
                       {formatNum(loc.total_qty)} · {pct}%
                     </span>
                   </div>
-                  <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-[#F1F5F9]">
+                  <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-[#ECE8DF]">
                     <div
                       className={`h-full rounded-full transition-all duration-300 ${barColor}`}
                       style={{ width: `${pct}%` }}
@@ -275,9 +311,9 @@ export default function DashboardMMBE({
         </div>
       </div>
 
-      {/* 5. Stock Summary Table (14px readable rows) */}
+      {/* 5. Stock Summary Table */}
       <div className="card-panel overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] px-5 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DFDBD2] px-5 py-4">
           <h2 className="text-sm font-bold text-[#1E293B]">Ringkasan Stok Barang</h2>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -292,7 +328,7 @@ export default function DashboardMMBE({
               />
             </div>
 
-            <div className="inline-flex rounded-xl border border-[#E2E8F0] bg-[#F6F8FA] p-0.5 text-xs">
+            <div className="inline-flex rounded-xl border border-[#DFDBD2] bg-[#F4F1EA] p-0.5 text-xs">
               {['', 'RM', 'SC', 'FG'].map((cat) => (
                 <button
                   key={cat || 'ALL'}
@@ -324,7 +360,7 @@ export default function DashboardMMBE({
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-[#E2E8F0] bg-[#F6F8FA] text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+            <thead className="border-b border-[#DFDBD2] bg-[#F4F1EA]/80 text-xs font-semibold uppercase tracking-wide text-[#64748B]">
               <tr>
                 <th className="px-5 py-3.5">Kode</th>
                 <th className="px-4 py-3.5">Nama Barang</th>
@@ -337,7 +373,7 @@ export default function DashboardMMBE({
                 <th className="px-5 py-3.5 text-center">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8F0]/70">
+            <tbody className="divide-y divide-[#DFDBD2]/60">
               {rows.length === 0 ? (
                 <tr>
                   <td colSpan={9} className="px-5 py-10 text-center text-sm text-[#64748B]">
@@ -346,7 +382,7 @@ export default function DashboardMMBE({
                 </tr>
               ) : (
                 rows.map((item) => (
-                  <tr key={item.id} className="transition-colors hover:bg-[#F6F8FA]">
+                  <tr key={item.id} className="transition-colors hover:bg-[#F4F1EA]/55">
                     <td className="px-5 py-3.5 font-mono text-xs font-semibold text-[#0F766E]">
                       {item.material_code}
                     </td>

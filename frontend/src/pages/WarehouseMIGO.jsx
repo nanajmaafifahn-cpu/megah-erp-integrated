@@ -394,14 +394,14 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
     <div className="space-y-5">
       {/* Tab Bar + Saldo Brankas Strip */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-2xl border border-[#E2E8F0] bg-white p-1 shadow-xs">
+        <div className="inline-flex rounded-2xl border border-[#DFDBD2] bg-[#FDFCFA] p-1 shadow-xs">
           <button
             type="button"
             onClick={() => setActiveTab('FAST_SPK')}
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all duration-150 ${
               activeTab === 'FAST_SPK'
                 ? 'bg-[#0F766E] text-white shadow-xs'
-                : 'text-[#64748B] hover:bg-[#F6F8FA] hover:text-[#1E293B]'
+                : 'text-[#64748B] hover:bg-[#F4F1EA]/75 hover:text-[#1E293B]'
             }`}
           >
             <Send className="h-3.5 w-3.5" />
@@ -425,7 +425,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all duration-150 ${
               activeTab === 'GR'
                 ? 'bg-[#0F766E] text-white shadow-xs'
-                : 'text-[#64748B] hover:bg-[#F6F8FA] hover:text-[#1E293B]'
+                : 'text-[#64748B] hover:bg-[#F4F1EA]/75 hover:text-[#1E293B]'
             }`}
           >
             <PackagePlus className="h-3.5 w-3.5" />
@@ -438,7 +438,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all duration-150 ${
               activeTab === 'GI'
                 ? 'bg-[#0F766E] text-white shadow-xs'
-                : 'text-[#64748B] hover:bg-[#F6F8FA] hover:text-[#1E293B]'
+                : 'text-[#64748B] hover:bg-[#F4F1EA]/75 hover:text-[#1E293B]'
             }`}
           >
             <Store className="h-3.5 w-3.5" />
@@ -540,13 +540,13 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
 
           {/* Step 3: Daftar & Simpan */}
           <div className="card-panel overflow-hidden">
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-3.5">
+            <div className="flex items-center justify-between border-b border-[#DFDBD2] px-5 py-3.5">
               <div className="flex items-center gap-2">
                 <span className="step-badge">3</span>
                 <span className="text-sm font-bold text-[#1E293B]">Daftar &amp; Simpan Pengeluaran</span>
                 <InfoTip text="Periksa jumlah barang lalu klik Simpan Pengeluaran atau tekan Ctrl + Enter." />
               </div>
-              <span className="rounded-full bg-[#F6F8FA] px-2.5 py-0.5 font-mono text-xs font-semibold text-[#64748B]">
+              <span className="rounded-full bg-[#F4F1EA]/75 px-2.5 py-0.5 font-mono text-xs font-semibold text-[#64748B]">
                 {batchCart.length} barang
               </span>
             </div>
@@ -559,7 +559,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="border-b border-[#E2E8F0] bg-[#F6F8FA] text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+                  <thead className="border-b border-[#DFDBD2] bg-[#F4F1EA]/75 text-xs font-semibold uppercase tracking-wide text-[#64748B]">
                     <tr>
                       <th className="px-5 py-3">Kode Lot</th>
                       <th className="px-4 py-3">Nama Barang</th>
@@ -569,7 +569,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
                       <th className="px-5 py-3 text-center">Hapus</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E2E8F0]/70">
+                  <tbody className="divide-y divide-[#DFDBD2]/60">
                     {batchCart.map((item) => {
                       const qBase = Number(item.qty_base);
                       const isOver = !Number.isFinite(qBase) || qBase <= 0 || qBase > Number(item.lot.qty_base);
@@ -646,7 +646,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
               </div>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] bg-[#F6F8FA] px-5 py-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#DFDBD2] bg-[#F4F1EA]/75 px-5 py-3.5">
               <span className="text-xs font-medium text-[#64748B]">
                 Tujuan: <strong className="font-mono text-[#1E293B]">{batchSpk || '-'}</strong>
               </span>
@@ -690,7 +690,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
                 )}
               </div>
 
-              <div className="inline-flex rounded-xl border border-[#E2E8F0] bg-[#F6F8FA] p-1 text-xs">
+              <div className="inline-flex rounded-xl border border-[#DFDBD2] bg-[#F4F1EA]/75 p-1 text-xs">
                 <button
                   type="button"
                   onClick={() => handleReceiptTypeChange('GR_PO')}
@@ -758,7 +758,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
               )}
 
               {activeMaterial && (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#F6F8FA] px-3.5 py-2.5 text-xs ring-1 ring-[#E2E8F0]">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#F4F1EA]/75 px-3.5 py-2.5 text-xs ring-1 ring-[#DFDBD2]">
                   <div className="flex items-center gap-2">
                     <CategoryBadge category={activeMaterial.category} />
                     <KaratBadge karat={activeMaterial.karat_spec} />
@@ -772,7 +772,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
             </div>
 
             {/* Step 2: Jumlah & Satuan Otomatis */}
-            <div className="space-y-3 border-t border-[#E2E8F0] pt-4">
+            <div className="space-y-3 border-t border-[#DFDBD2] pt-4">
               <div className="flex items-center gap-2">
                 <span className="step-badge">2</span>
                 <span className="text-sm font-bold text-[#1E293B]">Jumlah &amp; Satuan Otomatis</span>
@@ -833,7 +833,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
             </div>
 
             {/* Step 3: Simpan */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#DFDBD2] pt-4">
               <div className="flex items-center gap-2">
                 <span className="step-badge">3</span>
                 <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[#475569]">
@@ -915,7 +915,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
                   key={lot.serial_number}
                   type="button"
                   onClick={() => handleSimulateScan(lot.serial_number)}
-                  className="rounded-lg border border-[#E2E8F0] bg-[#F6F8FA] px-2.5 py-1 font-mono text-xs text-[#475569] transition hover:border-[#0F766E]/40 hover:bg-[#F0FDFA] hover:text-[#0F766E]"
+                  className="rounded-lg border border-[#DFDBD2] bg-[#F4F1EA]/75 px-2.5 py-1 font-mono text-xs text-[#475569] transition hover:border-[#0F766E]/40 hover:bg-[#F0FDFA] hover:text-[#0F766E]"
                 >
                   {lot.serial_number}
                 </button>
@@ -941,7 +941,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#F6F8FA] px-4 py-3 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#F4F1EA]/75 px-4 py-3 text-xs">
                   <span className="font-mono text-sm font-semibold text-[#1E293B] tabular-nums">
                     {formatFixed(scannedLot.qty_base)} {scannedLot.base_uom}
                     <span className="mx-1.5 text-[#CBD5E1]">|</span>
@@ -963,7 +963,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
                   </div>
                 )}
 
-                <div className="space-y-2.5 border-t border-[#E2E8F0] pt-3">
+                <div className="space-y-2.5 border-t border-[#DFDBD2] pt-3">
                   <div className="flex items-center gap-2">
                     <span className="step-badge">2</span>
                     <span className="text-sm font-bold text-[#1E293B]">Pilih Tujuan</span>
@@ -976,7 +976,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
                       className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-semibold transition ${
                         targetType === 'MARKETING'
                           ? 'border-[#0F766E] bg-[#F0FDFA] text-[#0F766E]'
-                          : 'border-[#E2E8F0] bg-white text-[#64748B] hover:bg-[#F6F8FA]'
+                          : 'border-[#DFDBD2] bg-white text-[#64748B] hover:bg-[#F4F1EA]/75'
                       }`}
                     >
                       <Store className="h-4 w-4" />
@@ -990,7 +990,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
                       className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-semibold transition disabled:opacity-40 ${
                         targetType === 'SPK'
                           ? 'border-[#B45309] bg-[#FFFBEB] text-[#B45309]'
-                          : 'border-[#E2E8F0] bg-white text-[#64748B] hover:bg-[#F6F8FA]'
+                          : 'border-[#DFDBD2] bg-white text-[#64748B] hover:bg-[#F4F1EA]/75'
                       }`}
                     >
                       <Factory className="h-4 w-4" />
@@ -1027,7 +1027,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
                   )}
                 </div>
 
-                <div className="flex items-center gap-2.5 border-t border-[#E2E8F0] pt-3">
+                <div className="flex items-center gap-2.5 border-t border-[#DFDBD2] pt-3">
                   <span className="step-badge">3</span>
                   <button
                     type="button"

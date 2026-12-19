@@ -115,18 +115,18 @@ export default function AnalyticsMC9({ onNotify, refreshKey }) {
         <div className="h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={allGroups} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#E5E1D8" vertical={false} />
               <XAxis
                 dataKey="similarity_group"
                 tick={{ fontSize: 12, fill: '#64748B' }}
-                axisLine={{ stroke: '#E2E8F0' }}
+                axisLine={{ stroke: '#DFDBD2' }}
                 tickLine={false}
               />
               <YAxis tick={{ fontSize: 12, fill: '#64748B' }} axisLine={false} tickLine={false} />
               <Tooltip
                 contentStyle={{
                   borderRadius: '12px',
-                  border: '1px solid #E2E8F0',
+                  border: '1px solid #DFDBD2', backgroundColor: '#FDFCFA',
                   fontSize: '12px',
                   color: '#1E293B',
                 }}
@@ -142,10 +142,10 @@ export default function AnalyticsMC9({ onNotify, refreshKey }) {
 
       {/* Forecast Table */}
       <div className="card-panel overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] px-5 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DFDBD2] px-5 py-4">
           <h2 className="text-sm font-bold text-[#1E293B]">Rekomendasi Pembelian Ulang</h2>
 
-          <div className="inline-flex rounded-xl border border-[#E2E8F0] bg-[#F6F8FA] p-0.5 text-xs">
+          <div className="inline-flex rounded-xl border border-[#DFDBD2] bg-[#F4F1EA]/75 p-0.5 text-xs">
             {[
               { key: '', label: 'Semua' },
               { key: 'PERLU RESTOCK', label: 'Perlu Restock' },
@@ -169,7 +169,7 @@ export default function AnalyticsMC9({ onNotify, refreshKey }) {
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-[#E2E8F0] bg-[#F6F8FA] text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+            <thead className="border-b border-[#DFDBD2] bg-[#F4F1EA]/75 text-xs font-semibold uppercase tracking-wide text-[#64748B]">
               <tr>
                 <th className="px-5 py-3.5">Kelompok Barang</th>
                 <th className="px-4 py-3.5 text-right">Total Stok</th>
@@ -180,7 +180,7 @@ export default function AnalyticsMC9({ onNotify, refreshKey }) {
                 <th className="px-5 py-3.5 text-center">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8F0]/70">
+            <tbody className="divide-y divide-[#DFDBD2]/60">
               {filteredGroups.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-5 py-10 text-center text-sm text-[#64748B]">
@@ -189,7 +189,7 @@ export default function AnalyticsMC9({ onNotify, refreshKey }) {
                 </tr>
               ) : (
                 filteredGroups.map((g) => (
-                  <tr key={g.similarity_group} className="transition-colors hover:bg-[#F6F8FA]">
+                  <tr key={g.similarity_group} className="transition-colors hover:bg-[#F4F1EA]/75">
                     <td className="px-5 py-3.5 font-semibold text-[#1E293B]">
                       {g.similarity_group}
                     </td>

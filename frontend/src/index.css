@@ -5,7 +5,7 @@
 @layer base {
   body {
     font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: #F6F8FA;
+    background-color: #F2EFE9;
     color: #1E293B;
   }
 }
@@ -36,20 +36,20 @@
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-sm font-medium text-[#1E293B] shadow-xs
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-[#DFDBD2] bg-[#FDFCFA] px-3.5 py-2 text-sm font-medium text-[#1E293B] shadow-xs
       transition-all duration-150 ease-out
-      hover:border-slate-300 hover:bg-[#F6F8FA] hover:-translate-y-0.5
+      hover:border-[#C9C3B6] hover:bg-[#F4F1EA] hover:-translate-y-0.5
       active:translate-y-0 active:scale-[0.97] active:ring-2 active:ring-[#0F766E]/15
       disabled:opacity-50 disabled:pointer-events-none;
   }
 
   .input-field {
-    @apply w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-sm text-[#1E293B] placeholder:text-[#94A3B8]
-      transition-colors focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15;
+    @apply w-full rounded-xl border border-[#DFDBD2] bg-[#FDFCFA] px-3.5 py-2 text-sm text-[#1E293B] placeholder:text-[#94A3B8]
+      transition-colors focus:border-[#0F766E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15;
   }
 
   .card-panel {
-    @apply rounded-2xl border border-[#E2E8F0] bg-white shadow-xs;
+    @apply rounded-2xl border border-[#DFDBD2] bg-[#FDFCFA] shadow-card;
   }
 
   .step-badge {
@@ -59,6 +59,12 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.diamond-facet-bg {
+  background-image: url('/images/diamond-facet.svg');
+  background-size: 132px 132px;
+  background-repeat: repeat;
 }
 
 @keyframes toastSlideUp {

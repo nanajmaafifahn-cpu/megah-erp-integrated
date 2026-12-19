@@ -215,26 +215,20 @@ export default function App() {
   const activeMeta = visibleAllItems.find((i) => i.tcode === activeTcode) || visibleAllItems[0];
 
   const renderPage = () => {
+    const dashboardProps = {
+      onNotify: notify,
+      refreshKey,
+      allowedTcodes,
+      onQuickNavigate: handleQuickNavigate,
+      userName: session.user.full_name,
+    };
+
     if (!allowedTcodes.includes(activeTcode)) {
-      return (
-        <DashboardMMBE
-          onNotify={notify}
-          refreshKey={refreshKey}
-          allowedTcodes={allowedTcodes}
-          onQuickNavigate={handleQuickNavigate}
-        />
-      );
+      return <DashboardMMBE {...dashboardProps} />;
     }
     switch (activeTcode) {
       case 'MMBE':
-        return (
-          <DashboardMMBE
-            onNotify={notify}
-            refreshKey={refreshKey}
-            allowedTcodes={allowedTcodes}
-            onQuickNavigate={handleQuickNavigate}
-          />
-        );
+        return <DashboardMMBE {...dashboardProps} />;
       case 'MM01':
         return <MasterMaterialMM01 onNotify={notify} refreshKey={refreshKey} />;
       case 'MIGO':
@@ -262,38 +256,42 @@ export default function App() {
       case 'OM':
         return <SalesPortalOM onNotify={notify} />;
       default:
-        return (
-          <DashboardMMBE
-            onNotify={notify}
-            refreshKey={refreshKey}
-            allowedTcodes={allowedTcodes}
-            onQuickNavigate={handleQuickNavigate}
-          />
-        );
+        return <DashboardMMBE {...dashboardProps} />;
     }
   };
 
   const rolePillCls =
-    ROLE_PILL_STYLES[session.user.role] || 'bg-[#F6F8FA] text-[#475569] border-[#E2E8F0]';
+    ROLE_PILL_STYLES[session.user.role] || 'bg-[#F4F1EA] text-[#475569] border-[#DFDBD2]';
   const roleLabel = ROLE_LABELS[session.user.role] || session.user.role;
 
   return (
-    <div className="flex min-h-screen bg-[#F6F8FA] text-[#1E293B]">
-      {/* Calm White Left Sidebar */}
-      <aside className="no-print sticky top-0 flex h-screen w-60 shrink-0 flex-col border-r border-[#E2E8F0] bg-white">
-        <div className="flex h-16 items-center gap-2.5 border-b border-[#E2E8F0] px-4">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]">
+    <div className="relative flex min-h-screen bg-gradient-to-br from-[#F2EFE9] via-[#ECEEE9] to-[#E6ECEA] text-[#1E293B]">
+      {/* Muted Deep Teal-Slate Left Sidebar with Subtle Gold Jewelry Bottom Accent */}
+      <aside className="no-print sticky top-0 relative flex h-screen w-60 shrink-0 flex-col overflow-hidden border-r border-[#0E1E20] bg-gradient-to-b from-[#14292C] to-[#1C3438] text-[#E2E8F0]">
+        {/* Very Subtle Gold Jewelry Image Crop at Bottom of Sidebar */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-56 overflow-hidden">
+          <div
+            className="h-full w-full bg-cover bg-right-bottom opacity-[0.14]"
+            style={{ backgroundImage: "url('/images/jewelry-bg.jpg')" }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#14292C]/35 via-[#182F33]/75 to-[#1A3135]" />
+        </div>
+
+        {/* Brand Header */}
+        <div className="relative z-10 flex h-16 items-center gap-2.5 border-b border-white/10 px-4">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-amber-300/30 bg-amber-400/15 text-amber-300">
             <Gem className="h-4.5 w-4.5" />
           </div>
           <div className="min-w-0">
-            <div className="truncate text-sm font-bold tracking-tight text-[#1E293B]">
+            <div className="truncate text-sm font-bold tracking-tight text-[#FAF8F5]">
               Megah Abadi
             </div>
-            <div className="text-[11px] font-medium text-[#64748B]">ERP Gudang</div>
+            <div className="text-[11px] font-medium text-teal-200/70">ERP Gudang</div>
           </div>
         </div>
 
-        <nav className="flex flex-1 flex-col px-3 py-4">
+        {/* Navigation Links */}
+        <nav className="relative z-10 flex flex-1 flex-col px-3 py-4">
           <div className="space-y-1">
             {visibleNavItems.map((item) => {
               const Icon = item.icon;
@@ -306,14 +304,14 @@ export default function App() {
                   title={`${item.title} (${item.tcode})`}
                   className={`group flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left transition-all duration-150 active:scale-[0.98] ${
                     active
-                      ? 'bg-[#F0FDFA] text-[#0F766E] ring-1 ring-[#0F766E]/15'
-                      : 'text-[#475569] hover:bg-[#F6F8FA] hover:text-[#1E293B]'
+                      ? 'border-l-2 border-amber-400 bg-teal-400/15 text-amber-200'
+                      : 'border-l-2 border-transparent text-[#E2E8F0] hover:bg-white/5 hover:text-white'
                   }`}
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
                     <Icon
                       className={`h-4 w-4 shrink-0 ${
-                        active ? 'text-[#0F766E]' : 'text-[#64748B] group-hover:text-[#1E293B]'
+                        active ? 'text-amber-300' : 'text-teal-200/65 group-hover:text-teal-100'
                       }`}
                     />
                     <span className="truncate text-sm font-medium">{item.title}</span>
@@ -321,8 +319,8 @@ export default function App() {
                   <span
                     className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] font-medium ${
                       active
-                        ? 'bg-white text-[#0F766E]'
-                        : 'bg-[#F6F8FA] text-[#94A3B8] group-hover:text-[#64748B]'
+                        ? 'bg-amber-400/15 text-amber-200'
+                        : 'bg-white/5 text-slate-400 group-hover:text-slate-200'
                     }`}
                   >
                     {item.tcode}
@@ -335,11 +333,11 @@ export default function App() {
           {visibleIntegrationItems.length > 0 && (
             <div className="mt-auto pt-4">
               <div className="mb-2 flex items-center gap-2 px-2">
-                <div className="h-px flex-1 bg-[#E2E8F0]" />
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8]">
+                <div className="h-px flex-1 bg-white/10" />
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-teal-200/55">
                   Integrasi
                 </span>
-                <div className="h-px flex-1 bg-[#E2E8F0]" />
+                <div className="h-px flex-1 bg-white/10" />
               </div>
 
               <div className="space-y-1">
@@ -354,14 +352,14 @@ export default function App() {
                       title={`${item.title} (${item.tcode})`}
                       className={`group flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left transition-all duration-150 active:scale-[0.98] ${
                         active
-                          ? 'bg-[#F0FDFA] text-[#0F766E] ring-1 ring-[#0F766E]/15'
-                          : 'text-[#475569] hover:bg-[#F6F8FA] hover:text-[#1E293B]'
+                          ? 'border-l-2 border-amber-400 bg-teal-400/15 text-amber-200'
+                          : 'border-l-2 border-transparent text-[#E2E8F0] hover:bg-white/5 hover:text-white'
                       }`}
                     >
                       <div className="flex min-w-0 items-center gap-2.5">
                         <Icon
                           className={`h-4 w-4 shrink-0 ${
-                            active ? 'text-[#0F766E]' : 'text-[#64748B] group-hover:text-[#1E293B]'
+                            active ? 'text-amber-300' : 'text-teal-200/65 group-hover:text-teal-100'
                           }`}
                         />
                         <span className="truncate text-sm font-medium">{item.title}</span>
@@ -369,8 +367,8 @@ export default function App() {
                       <span
                         className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] font-medium ${
                           active
-                            ? 'bg-white text-[#0F766E]'
-                            : 'bg-[#F6F8FA] text-[#94A3B8] group-hover:text-[#64748B]'
+                            ? 'bg-amber-400/15 text-amber-200'
+                            : 'bg-white/5 text-slate-400 group-hover:text-slate-200'
                         }`}
                       >
                         {item.tcode}
@@ -383,24 +381,27 @@ export default function App() {
           )}
         </nav>
 
-        <div className="flex items-center justify-between border-t border-[#E2E8F0] px-4 py-3 text-xs text-[#64748B]">
+        <div className="relative z-10 flex items-center justify-between border-t border-white/10 px-4 py-3 text-xs text-teal-100/70">
           <span className="inline-flex items-center gap-2">
             <span
-              className={`h-2 w-2 rounded-full ${serverOnline ? 'bg-[#059669]' : 'bg-[#DC2626]'}`}
+              className={`h-2 w-2 rounded-full ${serverOnline ? 'bg-emerald-400' : 'bg-rose-400'}`}
             />
             {serverOnline ? 'Sistem Aktif' : 'Terputus'}
           </span>
-          <span className="font-mono text-[10px] text-[#94A3B8]">MM</span>
+          <span className="font-mono text-[10px] text-amber-200/75">MM</span>
         </div>
       </aside>
 
-      {/* Main Column */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Clean Calm Top Header */}
-        <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-[#E2E8F0] bg-white/95 px-6 backdrop-blur">
+      {/* Main Column on Warm Champagne-to-Sage Canvas */}
+      <div className="relative flex min-w-0 flex-1 flex-col">
+        {/* Ultra-Subtle Geometric Diamond Facet Texture Overlay (5% opacity) */}
+        <div className="diamond-facet-bg pointer-events-none absolute inset-0 opacity-[0.055]" />
+
+        {/* Warm Ivory Top Header */}
+        <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-[#DFDBD2] bg-[#FDFCFA]/90 px-6 backdrop-blur-md">
           <div className="flex items-center gap-2.5">
             <h1 className="text-base font-bold text-[#1E293B]">{activeMeta.title}</h1>
-            <span className="rounded-md border border-[#E2E8F0] bg-[#F6F8FA] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#64748B]">
+            <span className="rounded-md border border-[#DFDBD2] bg-[#F4F1EA] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#64748B]">
               {activeMeta.tcode}
             </span>
           </div>
@@ -419,12 +420,12 @@ export default function App() {
                   onChange={(e) => setTcodeInput(e.target.value)}
                   placeholder="Cari menu atau ketik T-Code (mis. MIGO)..."
                   aria-label="Cari menu atau ketik T-Code"
-                  className="h-9 w-72 rounded-xl border border-[#E2E8F0] bg-[#F6F8FA] pl-9 pr-3 text-xs font-medium text-[#1E293B] placeholder:text-[#94A3B8] transition focus:w-80 focus:border-[#0F766E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15"
+                  className="h-9 w-72 rounded-xl border border-[#DFDBD2] bg-[#F4F1EA]/75 pl-9 pr-3 text-xs font-medium text-[#1E293B] placeholder:text-[#94A3B8] transition focus:w-80 focus:border-[#0F766E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15"
                 />
               </form>
 
               {tcodeFocused && (
-                <div className="absolute right-0 top-11 z-40 w-72 rounded-xl border border-[#E2E8F0] bg-white p-1.5 shadow-lg">
+                <div className="absolute right-0 top-11 z-40 w-72 rounded-xl border border-[#DFDBD2] bg-[#FDFCFA] p-1.5 shadow-lg">
                   {visibleAllItems
                     .filter(
                       (item) =>
@@ -444,7 +445,7 @@ export default function App() {
                         className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs transition hover:bg-[#F0FDFA]"
                       >
                         <span className="font-medium text-[#1E293B]">{item.title}</span>
-                        <span className="rounded bg-[#F6F8FA] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#64748B]">
+                        <span className="rounded bg-[#F4F1EA] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#64748B]">
                           {item.tcode}
                         </span>
                       </button>
@@ -463,7 +464,7 @@ export default function App() {
               <RefreshCw className="h-4 w-4 text-[#64748B]" />
             </button>
 
-            <div className="h-5 w-px bg-[#E2E8F0]" />
+            <div className="h-5 w-px bg-[#DFDBD2]" />
 
             {/* User Name + Pastel Role Badge */}
             <div className="flex items-center gap-2">
@@ -490,7 +491,7 @@ export default function App() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1400px] flex-1 p-6">{renderPage()}</main>
+        <main className="relative z-10 mx-auto w-full max-w-[1400px] flex-1 p-6">{renderPage()}</main>
       </div>
 
       <Toast toast={toast} onClose={() => setToast(null)} />

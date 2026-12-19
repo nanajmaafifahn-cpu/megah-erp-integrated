@@ -105,10 +105,10 @@ export default function SalesPortalOM({ onNotify }) {
           onClick={() => setShowApiModal(false)}
         >
           <div
-            className="w-full max-w-xl rounded-2xl border border-[#E2E8F0] bg-white shadow-xl"
+            className="w-full max-w-xl rounded-2xl border border-[#DFDBD2] bg-[#FDFCFA] shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-4">
+            <div className="flex items-center justify-between border-b border-[#DFDBD2] px-5 py-4">
               <div className="flex items-center gap-2">
                 <span className="rounded-md border border-[#CCFBF1] bg-[#F0FDFA] px-2 py-0.5 font-mono text-[10px] font-bold text-[#0F766E]">
                   API
@@ -120,7 +120,7 @@ export default function SalesPortalOM({ onNotify }) {
               <button
                 type="button"
                 onClick={() => setShowApiModal(false)}
-                className="rounded-lg p-1.5 text-[#94A3B8] transition hover:bg-[#F6F8FA] hover:text-[#1E293B]"
+                className="rounded-lg p-1.5 text-[#94A3B8] transition hover:bg-[#F4F1EA]/75 hover:text-[#1E293B]"
                 aria-label="Tutup"
               >
                 <X className="h-4 w-4" />
@@ -131,7 +131,7 @@ export default function SalesPortalOM({ onNotify }) {
               {endpoints.map((ep) => (
                 <div
                   key={ep.key}
-                  className="rounded-xl border border-[#E2E8F0] bg-[#F6F8FA] p-3.5"
+                  className="rounded-xl border border-[#DFDBD2] bg-[#F4F1EA]/75 p-3.5"
                 >
                   <div className="mb-2 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
@@ -145,7 +145,7 @@ export default function SalesPortalOM({ onNotify }) {
                     <button
                       type="button"
                       onClick={() => handleCopy(ep.key, ep.url)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs font-medium text-[#475569] transition hover:bg-[#F0FDFA] hover:text-[#0F766E]"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#DFDBD2] bg-white px-2.5 py-1 text-xs font-medium text-[#475569] transition hover:bg-[#F0FDFA] hover:text-[#0F766E]"
                     >
                       {copiedKey === ep.key ? (
                         <>
@@ -161,7 +161,7 @@ export default function SalesPortalOM({ onNotify }) {
                     </button>
                   </div>
 
-                  <div className="overflow-x-auto rounded-lg bg-white px-3 py-2 font-mono text-xs text-[#1E293B] ring-1 ring-[#E2E8F0]">
+                  <div className="overflow-x-auto rounded-lg bg-white px-3 py-2 font-mono text-xs text-[#1E293B] ring-1 ring-[#DFDBD2]">
                     {ep.url}
                   </div>
 

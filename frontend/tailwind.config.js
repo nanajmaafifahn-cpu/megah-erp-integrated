@@ -9,9 +9,10 @@ export default {
       },
       colors: {
         calm: {
-          canvas: '#F6F8FA',
-          surface: '#FFFFFF',
-          border: '#E2E8F0',
+          canvas: '#F2EFE9',
+          surface: '#FDFCFA',
+          border: '#DFDBD2',
+          sidebar: '#14292C',
           teal: '#0F766E',
           tealHover: '#115E59',
           tealSoft: '#F0FDFA',
@@ -23,8 +24,8 @@ export default {
         },
       },
       boxShadow: {
-        xs: '0 1px 2px 0 rgba(15, 23, 42, 0.04)',
-        card: '0 1px 2px 0 rgba(15, 23, 42, 0.04), 0 1px 3px 0 rgba(15, 23, 42, 0.03)',
+        xs: '0 1px 2px 0 rgba(20, 41, 44, 0.05)',
+        card: '0 2px 6px -1px rgba(20, 41, 44, 0.05), 0 1px 2px 0 rgba(20, 41, 44, 0.04)',
       },
     },
   },

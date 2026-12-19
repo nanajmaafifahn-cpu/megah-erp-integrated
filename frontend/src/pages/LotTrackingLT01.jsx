@@ -158,14 +158,14 @@ export default function LotTrackingLT01({ onNotify, refreshKey, initialTab, navN
                 className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all duration-150 active:scale-[0.97] ${
                   active
                     ? 'border-[#0F766E] bg-[#0F766E] text-white shadow-xs'
-                    : 'border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F6F8FA] hover:text-[#1E293B]'
+                    : 'border-[#DFDBD2] bg-white text-[#475569] hover:bg-[#F4F1EA]/75 hover:text-[#1E293B]'
                 }`}
               >
                 <span>{tab.label}</span>
                 {tab.count != null && (
                   <span
                     className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] ${
-                      active ? 'bg-white/20 text-white' : 'bg-[#F6F8FA] text-[#64748B]'
+                      active ? 'bg-white/20 text-white' : 'bg-[#F4F1EA]/75 text-[#64748B]'
                     }`}
                   >
                     {tab.count}
@@ -188,7 +188,7 @@ export default function LotTrackingLT01({ onNotify, refreshKey, initialTab, navN
             />
           </div>
 
-          <div className="inline-flex rounded-xl border border-[#E2E8F0] bg-[#F6F8FA] p-0.5 text-xs">
+          <div className="inline-flex rounded-xl border border-[#DFDBD2] bg-[#F4F1EA]/75 p-0.5 text-xs">
             {['', 'RM', 'SC', 'FG'].map((cat) => (
               <button
                 key={cat || 'ALL'}
@@ -209,7 +209,7 @@ export default function LotTrackingLT01({ onNotify, refreshKey, initialTab, navN
       <div className="card-panel overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-[#E2E8F0] bg-[#F6F8FA] text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+            <thead className="border-b border-[#DFDBD2] bg-[#F4F1EA]/75 text-xs font-semibold uppercase tracking-wide text-[#64748B]">
               <tr>
                 <th className="px-5 py-3.5">Kode Lot</th>
                 <th className="px-4 py-3.5">Nama Barang</th>
@@ -220,7 +220,7 @@ export default function LotTrackingLT01({ onNotify, refreshKey, initialTab, navN
                 <th className="px-5 py-3.5 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8F0]/70">
+            <tbody className="divide-y divide-[#DFDBD2]/60">
               {lots.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-5 py-10 text-center text-sm text-[#64748B]">
@@ -317,10 +317,10 @@ export default function LotTrackingLT01({ onNotify, refreshKey, initialTab, navN
           }}
         >
           <div
-            className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-xl"
+            className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[#DFDBD2] bg-[#FDFCFA] shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-4">
+            <div className="flex items-center justify-between border-b border-[#DFDBD2] px-5 py-4">
               <div className="flex items-center gap-2.5">
                 <h3 className="text-sm font-bold text-[#1E293B]">Jejak Barang</h3>
                 <span className="rounded-lg bg-[#F0FDFA] px-2 py-0.5 font-mono text-xs font-semibold text-[#0F766E]">
@@ -333,7 +333,7 @@ export default function LotTrackingLT01({ onNotify, refreshKey, initialTab, navN
                   setSelectedSerial(null);
                   setHistoryData(null);
                 }}
-                className="rounded-lg p-1.5 text-[#94A3B8] hover:bg-[#F6F8FA] hover:text-[#1E293B]"
+                className="rounded-lg p-1.5 text-[#94A3B8] hover:bg-[#F4F1EA]/75 hover:text-[#1E293B]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -344,7 +344,7 @@ export default function LotTrackingLT01({ onNotify, refreshKey, initialTab, navN
                 <div className="py-12 text-center text-sm text-[#64748B]">Memuat jejak...</div>
               ) : (
                 <>
-                  <div className="grid grid-cols-5 gap-2 rounded-xl bg-[#F6F8FA] p-3.5 ring-1 ring-[#E2E8F0]">
+                  <div className="grid grid-cols-5 gap-2 rounded-xl bg-[#F4F1EA]/75 p-3.5 ring-1 ring-[#DFDBD2]">
                     {getTraceSteps(historyData).map((step) => (
                       <div key={step.label} className="flex flex-col items-center text-center">
                         <div
@@ -370,7 +370,7 @@ export default function LotTrackingLT01({ onNotify, refreshKey, initialTab, navN
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <BarcodeCard lot={historyData.lot} compact />
 
-                    <div className="space-y-2.5 rounded-xl bg-[#F6F8FA] p-4 text-xs ring-1 ring-[#E2E8F0]">
+                    <div className="space-y-2.5 rounded-xl bg-[#F4F1EA]/75 p-4 text-xs ring-1 ring-[#DFDBD2]">
                       <div className="flex items-center justify-between">
                         <span className="text-[#64748B]">Lokasi</span>
                         <LocationBadge location={historyData.lot.location} />
@@ -384,7 +384,7 @@ export default function LotTrackingLT01({ onNotify, refreshKey, initialTab, navN
                         <SurveyStatusBadge status={historyData.lot.survey_status} />
                       </div>
                       {historyData.lot.last_surveyed_at && (
-                        <div className="border-t border-[#E2E8F0] pt-2.5 text-xs text-[#64748B]">
+                        <div className="border-t border-[#DFDBD2] pt-2.5 text-xs text-[#64748B]">
                           <div className="font-mono text-[11px]">{historyData.lot.last_surveyed_at}</div>
                           {historyData.lot.survey_notes && (
                             <div className="mt-0.5 font-medium text-[#1E293B]">
@@ -428,7 +428,7 @@ export default function LotTrackingLT01({ onNotify, refreshKey, initialTab, navN
                   )}
 
                   {historyData.poInfo && (
-                    <div className="flex items-center justify-between rounded-xl bg-[#F6F8FA] px-4 py-3 text-xs ring-1 ring-[#E2E8F0]">
+                    <div className="flex items-center justify-between rounded-xl bg-[#F4F1EA]/75 px-4 py-3 text-xs ring-1 ring-[#DFDBD2]">
                       <span className="inline-flex items-center gap-2 font-medium text-[#1E293B]">
                         <Package className="h-4 w-4 text-[#0F766E]" />
                         {historyData.poInfo.po_number} · {historyData.poInfo.vendor_name}
@@ -443,7 +443,7 @@ export default function LotTrackingLT01({ onNotify, refreshKey, initialTab, navN
                     {historyData.movements.map((mv) => (
                       <div
                         key={mv.doc_number}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 text-xs"
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DFDBD2] bg-white px-4 py-3 text-xs"
                       >
                         <div className="flex items-center gap-2">
                           <MovementTypeBadge type={mv.movement_type} />
