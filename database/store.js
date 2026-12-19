@@ -16,6 +16,378 @@ function nowSql(date = new Date()) {
   return `${y}-${m}-${d} ${hh}:${mm}:${ss}`;
 }
 
+function dateOffsetYmd(daysDelta) {
+  const d = new Date();
+  d.setDate(d.getDate() + daysDelta);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function buildSalesSeedDefaults() {
+  const sales_branches = [
+    { id: 'HO', name: 'Head Office' },
+    { id: 'TP', name: 'Toko Pusat' },
+    { id: 'CB', name: 'Cabang Bandung' },
+    { id: 'CS', name: 'Cabang Surabaya' },
+    { id: 'EV', name: 'Exhibition Event' },
+  ];
+
+  const sales_pricelists = [
+    {
+      id: 'RET',
+      name: 'Harga Retail',
+      tipe: 'Retail',
+      rates: {
+        '24K': 1450000,
+        '22K': 1330000,
+        '18K': 1090000,
+        '17K': 1030000,
+        'Perak 925': 21000,
+        'Non-Logam': 150000,
+      },
+    },
+    {
+      id: 'RES',
+      name: 'Harga Reseller',
+      tipe: 'Reseller',
+      rates: {
+        '24K': 1395000,
+        '22K': 1280000,
+        '18K': 1045000,
+        '17K': 985000,
+        'Perak 925': 18500,
+        'Non-Logam': 135000,
+      },
+    },
+  ];
+
+  const sales_rules = {
+    maxNoApproval: 50000000,
+    maxDisc: 5,
+    creditBlock: true,
+  };
+
+  const customers = [
+    { id: 'C001', name: 'Walk-in Customer', tipe: 'Retail', phone: '-', limit: 0, termin: 0, branch: 'TP' },
+    { id: 'C002', name: 'Toko Mas Sinar Jaya', tipe: 'Reseller', phone: '0812-2233-4410', limit: 250000000, termin: 30, branch: 'HO' },
+    { id: 'C003', name: 'CV Permata Indah', tipe: 'Reseller', phone: '0813-5566-1020', limit: 150000000, termin: 30, branch: 'HO' },
+    { id: 'C004', name: 'Toko Emas Cahaya Baru', tipe: 'Reseller', phone: '0817-4400-9921', limit: 80000000, termin: 14, branch: 'CB' },
+    { id: 'C005', name: 'Ibu Lestari Wulandari', tipe: 'Retail', phone: '0821-7788-3301', limit: 25000000, termin: 7, branch: 'TP' },
+    { id: 'C006', name: 'Bapak Hendra Gunawan', tipe: 'Retail', phone: '0856-1122-8890', limit: 0, termin: 0, branch: 'CS' },
+  ];
+
+  const d10 = dateOffsetYmd(-10);
+  const d6 = dateOffsetYmd(-6);
+  const d3 = dateOffsetYmd(-3);
+  const d1 = dateOffsetYmd(-1);
+  const d0 = dateOffsetYmd(0);
+
+  const sales_orders = [
+    {
+      id: 1,
+      so_number: 'SO-2026-0001',
+      customer_id: 'C002',
+      branch_id: 'HO',
+      pricelist_id: 'RES',
+      order_date: d10,
+      sales_person: 'Staff Sales',
+      status: 'Done',
+      approved_by: 'Manager ERP',
+      notes: 'Pengiriman batch koleksi akhir tahun',
+      lines: [
+        {
+          serial_number: 'MA-FG-20261120-0091',
+          material_id: 9,
+          material_code: 'FG-SOL18-001',
+          material_name: 'Cincin Solitaire Emas 18K',
+          karat_spec: '18K',
+          spk_number: 'SPK-2026-098',
+          qty_base: 18,
+          base_uom: 'Gram',
+          qty_alt: 4,
+          alt_uom: 'Pcs',
+          price_per_gram: 1045000,
+          making_fee: 450000,
+          disc_pct: 2,
+          subtotal: 20197800,
+        },
+      ],
+      total_before_disc: 20610000,
+      total_amount: 20197800,
+      created_at: `${d10} 10:15:00`,
+    },
+    {
+      id: 2,
+      so_number: 'SO-2026-0002',
+      customer_id: 'C003',
+      branch_id: 'CB',
+      pricelist_id: 'RES',
+      order_date: d6,
+      sales_person: 'Staff Sales',
+      status: 'Sales Order',
+      approved_by: 'Manager ERP',
+      notes: 'Pembayaran termin 30 hari',
+      lines: [
+        {
+          serial_number: 'MA-FG-20261122-0092',
+          material_id: 11,
+          material_code: 'FG-GLG18-003',
+          material_name: 'Gelang Bangle Emas 18K',
+          karat_spec: '18K',
+          spk_number: 'SPK-2026-098',
+          qty_base: 28.5,
+          base_uom: 'Gram',
+          qty_alt: 3,
+          alt_uom: 'Pcs',
+          price_per_gram: 1045000,
+          making_fee: 900000,
+          disc_pct: 0,
+          subtotal: 32482500,
+        },
+      ],
+      total_before_disc: 32482500,
+      total_amount: 32482500,
+      created_at: `${d6} 14:20:00`,
+    },
+    {
+      id: 3,
+      so_number: 'SO-2026-0003',
+      customer_id: 'C004',
+      branch_id: 'CB',
+      pricelist_id: 'RES',
+      order_date: d3,
+      sales_person: 'Staff Sales',
+      status: 'Pending Approval',
+      approved_by: '',
+      notes: 'Diskon khusus pameran 6% menunggu persetujuan',
+      lines: [
+        {
+          serial_number: 'MA-FG-20261129-0002',
+          material_id: 9,
+          material_code: 'FG-SOL18-001',
+          material_name: 'Cincin Solitaire Emas 18K',
+          karat_spec: '18K',
+          spk_number: 'SPK-2026-098',
+          qty_base: 54,
+          base_uom: 'Gram',
+          qty_alt: 12,
+          alt_uom: 'Pcs',
+          price_per_gram: 1045000,
+          making_fee: 450000,
+          disc_pct: 6,
+          subtotal: 58120200,
+        },
+      ],
+      total_before_disc: 61830000,
+      total_amount: 58120200,
+      created_at: `${d3} 11:00:00`,
+    },
+    {
+      id: 4,
+      so_number: 'SO-2026-0004',
+      customer_id: 'C005',
+      branch_id: 'TP',
+      pricelist_id: 'RET',
+      order_date: d1,
+      sales_person: 'Staff Sales',
+      status: 'Draft',
+      approved_by: '',
+      notes: 'Penawaran kalung perak 925 untuk hadiah korporat',
+      lines: [
+        {
+          serial_number: 'MA-FG-20261130-0003',
+          material_id: 10,
+          material_code: 'FG-KLG925-002',
+          material_name: 'Kalung Rantai Perak 925',
+          karat_spec: 'Perak 925',
+          spk_number: 'SPK-2026-099',
+          qty_base: 144,
+          base_uom: 'Gram',
+          qty_alt: 12,
+          alt_uom: 'Pcs',
+          price_per_gram: 21000,
+          making_fee: 95000,
+          disc_pct: 0,
+          subtotal: 4164000,
+        },
+      ],
+      total_before_disc: 4164000,
+      total_amount: 4164000,
+      created_at: `${d1} 15:40:00`,
+    },
+  ];
+
+  const cashier_sessions = [
+    {
+      id: 1,
+      session_code: 'SES-TP-2026-0001',
+      branch_id: 'TP',
+      cashier_name: 'Staff Sales',
+      opened_at: `${d3} 09:00:00`,
+      closed_at: `${d3} 17:30:00`,
+      opening_cash: 2000000,
+      sales_total: 10710000,
+      cash_sales: 10710000,
+      counted_cash: 12710000,
+      variance: 0,
+      status: 'Closed',
+    },
+    {
+      id: 2,
+      session_code: 'SES-TP-2026-0002',
+      branch_id: 'TP',
+      cashier_name: 'Staff Sales',
+      opened_at: `${d0} 08:30:00`,
+      closed_at: null,
+      opening_cash: 2000000,
+      sales_total: 2082000,
+      cash_sales: 2082000,
+      counted_cash: null,
+      variance: null,
+      status: 'Open',
+    },
+  ];
+
+  const pos_transactions = [
+    {
+      id: 1,
+      pos_number: 'POS-TP-2026-0001',
+      session_code: 'SES-TP-2026-0001',
+      branch_id: 'TP',
+      customer_id: 'C001',
+      date: d3,
+      method: 'Cash',
+      cashier_name: 'Staff Sales',
+      total: 10710000,
+      lines: [
+        {
+          serial_number: 'MA-FG-20261125-0093',
+          material_id: 9,
+          material_code: 'FG-SOL18-001',
+          material_name: 'Cincin Solitaire Emas 18K',
+          karat_spec: '18K',
+          spk_number: 'SPK-2026-098',
+          qty_base: 9,
+          base_uom: 'Gram',
+          qty_alt: 2,
+          alt_uom: 'Pcs',
+          disc_pct: 0,
+          subtotal: 10710000,
+        },
+      ],
+      created_at: `${d3} 13:15:00`,
+    },
+    {
+      id: 2,
+      pos_number: 'POS-TP-2026-0002',
+      session_code: 'SES-TP-2026-0002',
+      branch_id: 'TP',
+      customer_id: 'C006',
+      date: d0,
+      method: 'Cash',
+      cashier_name: 'Staff Sales',
+      total: 2082000,
+      lines: [
+        {
+          serial_number: 'MA-FG-20261126-0094',
+          material_id: 10,
+          material_code: 'FG-KLG925-002',
+          material_name: 'Kalung Rantai Perak 925',
+          karat_spec: 'Perak 925',
+          spk_number: 'SPK-2026-099',
+          qty_base: 72,
+          base_uom: 'Gram',
+          qty_alt: 6,
+          alt_uom: 'Pcs',
+          disc_pct: 0,
+          subtotal: 2082000,
+        },
+      ],
+      created_at: `${d0} 10:05:00`,
+    },
+  ];
+
+  const invoices_ar = [
+    {
+      id: 1,
+      invoice_number: 'INV-2026-0001',
+      source_type: 'SO',
+      source_doc: 'SO-2026-0001',
+      branch_id: 'HO',
+      customer_id: 'C002',
+      date: d10,
+      due_date: dateOffsetYmd(20),
+      total: 20197800,
+      paid: 20197800,
+      status: 'Paid',
+      lines: sales_orders[0].lines,
+      payments: [{ id: 'PAY-2026-0001', date: d6, amount: 20197800, method: 'Transfer' }],
+      created_at: `${d10} 10:20:00`,
+    },
+    {
+      id: 2,
+      invoice_number: 'INV-2026-0002',
+      source_type: 'SO',
+      source_doc: 'SO-2026-0002',
+      branch_id: 'CB',
+      customer_id: 'C003',
+      date: d6,
+      due_date: dateOffsetYmd(24),
+      total: 32482500,
+      paid: 10000000,
+      status: 'Partial',
+      lines: sales_orders[1].lines,
+      payments: [{ id: 'PAY-2026-0002', date: d3, amount: 10000000, method: 'Transfer' }],
+      created_at: `${d6} 14:25:00`,
+    },
+    {
+      id: 3,
+      invoice_number: 'INV-2026-0003',
+      source_type: 'POS',
+      source_doc: 'POS-TP-2026-0001',
+      branch_id: 'TP',
+      customer_id: 'C001',
+      date: d3,
+      due_date: d3,
+      total: 10710000,
+      paid: 10710000,
+      status: 'Paid',
+      lines: pos_transactions[0].lines,
+      payments: [{ id: 'PAY-2026-0003', date: d3, amount: 10710000, method: 'Cash' }],
+      created_at: `${d3} 13:15:00`,
+    },
+    {
+      id: 4,
+      invoice_number: 'INV-2026-0004',
+      source_type: 'POS',
+      source_doc: 'POS-TP-2026-0002',
+      branch_id: 'TP',
+      customer_id: 'C006',
+      date: d0,
+      due_date: d0,
+      total: 2082000,
+      paid: 2082000,
+      status: 'Paid',
+      lines: pos_transactions[1].lines,
+      payments: [{ id: 'PAY-2026-0004', date: d0, amount: 2082000, method: 'Cash' }],
+      created_at: `${d0} 10:05:00`,
+    },
+  ];
+
+  return {
+    sales_branches,
+    sales_pricelists,
+    sales_rules,
+    customers,
+    sales_orders,
+    cashier_sessions,
+    pos_transactions,
+    invoices_ar,
+  };
+}
+
 function buildSeedState() {
   const createdDefault = '2026-11-20 08:00:00';
 
@@ -23,6 +395,7 @@ function buildSeedState() {
     { id: 1, username: 'admin', password: '123', full_name: 'Manager ERP', role: 'ADMIN', created_at: createdDefault },
     { id: 2, username: 'gudang', password: '123', full_name: 'Staff Gudang', role: 'WAREHOUSE', created_at: createdDefault },
     { id: 3, username: 'produksi', password: '123', full_name: 'Staff PPIC', role: 'PRODUCTION', created_at: createdDefault },
+    { id: 4, username: 'sales', password: '123', full_name: 'Staff Sales', role: 'SALES', created_at: createdDefault },
   ];
 
   const materials = [
@@ -37,6 +410,7 @@ function buildSeedState() {
       alt_uom: 'Batang',
       conversion_rate: 10,
       min_stock: 250,
+      making_fee: 0,
       created_at: createdDefault,
     },
     {
@@ -50,6 +424,7 @@ function buildSeedState() {
       alt_uom: 'Pcs',
       conversion_rate: 10,
       min_stock: 150,
+      making_fee: 0,
       created_at: createdDefault,
     },
     {
@@ -63,6 +438,7 @@ function buildSeedState() {
       alt_uom: 'Batang',
       conversion_rate: 50,
       min_stock: 400,
+      making_fee: 0,
       created_at: createdDefault,
     },
     {
@@ -76,6 +452,7 @@ function buildSeedState() {
       alt_uom: 'Pcs',
       conversion_rate: 0.5,
       min_stock: 80,
+      making_fee: 0,
       created_at: createdDefault,
     },
     {
@@ -89,6 +466,7 @@ function buildSeedState() {
       alt_uom: 'Gram',
       conversion_rate: 1.2,
       min_stock: 200,
+      making_fee: 0,
       created_at: createdDefault,
     },
     {
@@ -102,6 +480,7 @@ function buildSeedState() {
       alt_uom: 'Pcs',
       conversion_rate: 0.05,
       min_stock: 5,
+      making_fee: 0,
       created_at: createdDefault,
     },
     {
@@ -115,6 +494,7 @@ function buildSeedState() {
       alt_uom: 'Pcs',
       conversion_rate: 3.2,
       min_stock: 40,
+      making_fee: 250000,
       created_at: createdDefault,
     },
     {
@@ -128,6 +508,7 @@ function buildSeedState() {
       alt_uom: 'Pcs',
       conversion_rate: 0.85,
       min_stock: 20,
+      making_fee: 150000,
       created_at: createdDefault,
     },
     {
@@ -141,6 +522,7 @@ function buildSeedState() {
       alt_uom: 'Pcs',
       conversion_rate: 4.5,
       min_stock: 25,
+      making_fee: 450000,
       created_at: createdDefault,
     },
     {
@@ -154,6 +536,7 @@ function buildSeedState() {
       alt_uom: 'Pcs',
       conversion_rate: 12.0,
       min_stock: 50,
+      making_fee: 95000,
       created_at: createdDefault,
     },
     {
@@ -167,6 +550,7 @@ function buildSeedState() {
       alt_uom: 'Pcs',
       conversion_rate: 9.5,
       min_stock: 30,
+      making_fee: 900000,
       created_at: createdDefault,
     },
   ];
@@ -276,6 +660,11 @@ function buildSeedState() {
       location: 'CABANG_MARKETING', lot_status: 'READY_TO_SELL', po_number: null, spk_number: 'SPK-2026-098',
       survey_status: 'SURVEYED', last_surveyed_at: '2026-12-01 15:00:00', survey_notes: 'Lolos QC akhir & serah terima cabang', created_at: '2026-12-01 13:15:00',
     },
+    {
+      id: 18, serial_number: 'MA-FG-20261203-0005', material_id: 11, qty_base: 28.5, qty_alt: 3,
+      location: 'CABANG_MARKETING', lot_status: 'READY_TO_SELL', po_number: null, spk_number: 'SPK-2026-098',
+      survey_status: 'SURVEYED', last_surveyed_at: '2026-12-03 16:20:00', survey_notes: 'Display cabang siap jual', created_at: '2026-12-03 15:00:00',
+    },
   ];
 
   const stock_movements = [
@@ -302,7 +691,10 @@ function buildSeedState() {
     { id: 21, doc_number: 'DOC-20261202-0017', movement_type: 'GI_SPK', serial_number: 'MA-RM-20261121-0006', material_id: 1, qty_base: 100, qty_alt: 10, from_location: 'GUDANG_UTAMA', to_location: 'PRODUKSI_SPK', reference_doc: 'SPK-2026-101', shrinkage_gram: 0, created_at: '2026-12-02 09:05:00' },
     { id: 22, doc_number: 'DOC-20261202-0018', movement_type: 'GI_SPK', serial_number: 'MA-SC-20261129-0003', material_id: 7, qty_base: 32, qty_alt: 10, from_location: 'GUDANG_UTAMA', to_location: 'PRODUKSI_SPK', reference_doc: 'SPK-2026-101', shrinkage_gram: 0, created_at: '2026-12-02 09:15:00' },
     { id: 23, doc_number: 'DOC-20261203-0019', movement_type: 'GI_SPK', serial_number: 'MA-RM-20261123-0007', material_id: 3, qty_base: 150, qty_alt: 3, from_location: 'GUDANG_UTAMA', to_location: 'PRODUKSI_SPK', reference_doc: 'SPK-2026-102', shrinkage_gram: 0, created_at: '2026-12-03 10:15:00' },
+    { id: 24, doc_number: 'DOC-20261203-0024', movement_type: 'TRANSFER_MKT', serial_number: 'MA-FG-20261203-0005', material_id: 11, qty_base: 28.5, qty_alt: 3, from_location: 'GUDANG_UTAMA', to_location: 'CABANG_MARKETING', reference_doc: 'SPK-2026-098', shrinkage_gram: 0, created_at: '2026-12-03 15:00:00' },
   ];
+
+  const sales = buildSalesSeedDefaults();
 
   return {
     counters: {
@@ -312,6 +704,10 @@ function buildSeedState() {
       mock_spk_orders: mock_spk_orders.length,
       serial_lots: serial_lots.length,
       stock_movements: stock_movements.length,
+      sales_orders: sales.sales_orders.length,
+      cashier_sessions: sales.cashier_sessions.length,
+      pos_transactions: sales.pos_transactions.length,
+      invoices_ar: sales.invoices_ar.length,
     },
     users,
     materials,
@@ -319,6 +715,7 @@ function buildSeedState() {
     mock_spk_orders,
     serial_lots,
     stock_movements,
+    ...sales,
   };
 }
 
@@ -336,6 +733,53 @@ function persist(state) {
   }
 }
 
+function ensureSalesMigration(state) {
+  let changed = false;
+  const defaults = buildSalesSeedDefaults();
+
+  // Ensure demo sales account exists
+  if (!state.users.some((u) => u.username === 'sales')) {
+    const nextUserId = state.users.reduce((m, u) => Math.max(m, Number(u.id || 0)), 0) + 1;
+    state.users.push({
+      id: nextUserId,
+      username: 'sales',
+      password: '123',
+      full_name: 'Staff Sales',
+      role: 'SALES',
+      created_at: nowSql(),
+    });
+    changed = true;
+  }
+
+  // Ensure making_fee exists on FG materials
+  const feeMap = { 'FG-SOL18-001': 450000, 'FG-KLG925-002': 95000, 'FG-GLG18-003': 900000 };
+  for (const m of state.materials) {
+    if (m.making_fee == null) {
+      m.making_fee = feeMap[m.material_code] ?? (m.category === 'FG' ? 350000 : 0);
+      changed = true;
+    }
+  }
+
+  // Ensure all sales collections exist
+  for (const key of Object.keys(defaults)) {
+    if (!state[key] || (Array.isArray(defaults[key]) && !Array.isArray(state[key]))) {
+      state[key] = defaults[key];
+      changed = true;
+    }
+  }
+
+  if (!state.counters) state.counters = {};
+  for (const tbl of ['sales_orders', 'cashier_sessions', 'pos_transactions', 'invoices_ar']) {
+    if (!state.counters[tbl]) {
+      state.counters[tbl] = (state[tbl] || []).length;
+      changed = true;
+    }
+  }
+
+  if (changed) persist(state);
+  return state;
+}
+
 function loadState() {
   if (cachedState) return cachedState;
 
@@ -344,7 +788,7 @@ function loadState() {
       const raw = fs.readFileSync(STORE_PATH, 'utf8');
       const parsed = JSON.parse(raw);
       if (parsed && Array.isArray(parsed.materials) && parsed.materials.length > 0 && Array.isArray(parsed.users) && parsed.users.length > 0) {
-        cachedState = parsed;
+        cachedState = ensureSalesMigration(parsed);
         return cachedState;
       }
     } catch (err) {

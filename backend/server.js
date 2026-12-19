@@ -10,6 +10,7 @@ const lotRoutes = require('./routes/lotRoutes');
 const movementRoutes = require('./routes/movementRoutes');
 const analyticsRoutes = require('./routes/analyticsRoutes');
 const integrationRoutes = require('./routes/integrationRoutes');
+const salesRoutes = require('./routes/sales');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -54,6 +55,7 @@ app.use('/api/lots', lotRoutes);
 app.use('/api/movements', movementRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/integration', integrationRoutes);
+app.use('/api/sales', salesRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ error: `Endpoint ${req.method} ${req.originalUrl} tidak ditemukan.` });

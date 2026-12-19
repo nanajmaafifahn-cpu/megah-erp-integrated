@@ -12,7 +12,14 @@ import {
   LogOut,
   TrendingUp,
   ShoppingBag,
-  ExternalLink,
+  FileText,
+  ShoppingCart,
+  Users,
+  Clock,
+  Receipt,
+  BarChart3,
+  ChevronDown,
+  ChevronRight,
 } from 'lucide-react';
 import DashboardMMBE from './pages/DashboardMMBE';
 import MasterMaterialMM01 from './pages/MasterMaterialMM01';
@@ -21,38 +28,67 @@ import LotTrackingLT01 from './pages/LotTrackingLT01';
 import StockMovementsMB51 from './pages/StockMovementsMB51';
 import AnalyticsMC9 from './pages/AnalyticsMC9';
 import LoginPage from './pages/LoginPage';
+import SalesDashboard from './modules/sales/SalesDashboard';
+import SalesOrdersPage from './modules/sales/SalesOrdersPage';
+import CustomersPage from './modules/sales/CustomersPage';
+import PosCashierPage from './modules/sales/PosCashierPage';
+import CashierSessionsPage from './modules/sales/CashierSessionsPage';
+import PosTransactionsPage from './modules/sales/PosTransactionsPage';
+import SalesAnalysisPage from './modules/sales/SalesAnalysisPage';
 import Toast from './components/Toast';
 import { api } from './services/api';
 
 const SESSION_STORAGE_KEY = 'erp_megah_abadi_session';
-const SALES_APP_URL = 'https://megah-erp.vercel.app/';
+
+const MM_ITEMS = [
+  { tcode: 'MMBE', title: 'Dashboard', icon: LayoutDashboard, module: 'MM' },
+  { tcode: 'MM01', title: 'Master Material', icon: Boxes, module: 'MM' },
+  { tcode: 'MIGO', title: 'Transactions', icon: ScanBarcode, module: 'MM' },
+  { tcode: 'LT01', title: 'Lot Tracking', icon: ClipboardCheck, module: 'MM' },
+  { tcode: 'MB51', title: 'Stock Movements', icon: History, module: 'MM' },
+  { tcode: 'MC.9', title: 'Stock Forecast', icon: TrendingUp, module: 'MM' },
+];
+
+const SALES_ITEMS = [
+  { tcode: 'SO01', title: 'Dashboard', icon: LayoutDashboard, module: 'SALES' },
+  { tcode: 'VA21', title: 'Quotations', icon: FileText, module: 'SALES' },
+  { tcode: 'VA01', title: 'Sales Orders', icon: ShoppingBag, module: 'SALES' },
+  { tcode: 'XD01', title: 'Customers', icon: Users, module: 'SALES' },
+  { tcode: 'POS1', title: 'POS Cashier', icon: ShoppingCart, module: 'SALES' },
+  { tcode: 'POS2', title: 'Cashier Sessions', icon: Clock, module: 'SALES' },
+  { tcode: 'POS3', title: 'POS Transactions', icon: Receipt, module: 'SALES' },
+  { tcode: 'MC.S', title: 'Sales Analysis', icon: BarChart3, module: 'SALES' },
+];
+
+const ALL_ITEMS = [...MM_ITEMS, ...SALES_ITEMS];
 
 const ROLE_ALLOWED_TCODES = {
-  ADMIN: ['MMBE', 'MM01', 'MIGO', 'LT01', 'MB51', 'MC.9'],
+  ADMIN: ALL_ITEMS.map((i) => i.tcode),
   WAREHOUSE: ['MMBE', 'MIGO', 'LT01', 'MB51', 'MC.9'],
   PRODUCTION: ['MMBE', 'LT01', 'MB51', 'MC.9'],
+  SALES: ['SO01', 'VA21', 'VA01', 'XD01', 'POS1', 'POS2', 'POS3', 'MC.S', 'MMBE', 'LT01'],
+};
+
+const ROLE_DEFAULT_HOME = {
+  ADMIN: 'MMBE',
+  WAREHOUSE: 'MMBE',
+  PRODUCTION: 'MMBE',
+  SALES: 'SO01',
 };
 
 const ROLE_PILL_STYLES = {
   ADMIN: 'bg-[#FEF3C7] text-[#92400E] border-[#F59E0B]/50',
   WAREHOUSE: 'bg-[#E8EEF6] text-[#1E3A5F] border-[#1E3A5F]/25',
   PRODUCTION: 'bg-[#D1FAE5] text-[#065F46] border-[#10B981]/40',
+  SALES: 'bg-[#FEF3C7] text-[#92400E] border-[#F59E0B]/50',
 };
 
 const ROLE_LABELS = {
   ADMIN: 'Admin',
   WAREHOUSE: 'Gudang',
   PRODUCTION: 'Produksi',
+  SALES: 'Sales',
 };
-
-const NAV_ITEMS = [
-  { tcode: 'MMBE', title: 'Dashboard', icon: LayoutDashboard },
-  { tcode: 'MM01', title: 'Master Material', icon: Boxes },
-  { tcode: 'MIGO', title: 'Transactions', icon: ScanBarcode },
-  { tcode: 'LT01', title: 'Lot Tracking', icon: ClipboardCheck },
-  { tcode: 'MB51', title: 'Stock Movements', icon: History },
-  { tcode: 'MC.9', title: 'Stock Forecast', icon: TrendingUp },
-];
 
 function loadSavedSession() {
   try {
@@ -70,7 +106,11 @@ function loadSavedSession() {
 
 export default function App() {
   const [session, setSession] = useState(() => loadSavedSession());
-  const [activeTcode, setActiveTcode] = useState('MMBE');
+  const [activeTcode, setActiveTcode] = useState(() => {
+    const s = loadSavedSession();
+    return s?.user?.role ? ROLE_DEFAULT_HOME[s.user.role] || 'MMBE' : 'MMBE';
+  });
+  const [openModules, setOpenModules] = useState({ MM: true, SALES: true });
   const [navIntent, setNavIntent] = useState({ tab: null, nonce: 0 });
   const [tcodeInput, setTcodeInput] = useState('');
   const [tcodeFocused, setTcodeFocused] = useState(false);
@@ -99,16 +139,34 @@ export default function App() {
     return ROLE_ALLOWED_TCODES[session.user.role] || ['MMBE'];
   }, [session]);
 
-  const visibleNavItems = useMemo(
-    () => NAV_ITEMS.filter((item) => allowedTcodes.includes(item.tcode)),
+  const visibleMmItems = useMemo(
+    () => MM_ITEMS.filter((i) => allowedTcodes.includes(i.tcode)),
     [allowedTcodes]
+  );
+
+  const visibleSalesItems = useMemo(
+    () => SALES_ITEMS.filter((i) => allowedTcodes.includes(i.tcode)),
+    [allowedTcodes]
+  );
+
+  const visibleAllItems = useMemo(
+    () => [...visibleMmItems, ...visibleSalesItems],
+    [visibleMmItems, visibleSalesItems]
   );
 
   useEffect(() => {
     if (session && !allowedTcodes.includes(activeTcode)) {
-      setActiveTcode(allowedTcodes[0] || 'MMBE');
+      setActiveTcode(ROLE_DEFAULT_HOME[session.user.role] || allowedTcodes[0] || 'MMBE');
     }
   }, [session, allowedTcodes, activeTcode]);
+
+  // Keep the module group of the active page open automatically
+  useEffect(() => {
+    const item = ALL_ITEMS.find((i) => i.tcode === activeTcode);
+    if (item?.module) {
+      setOpenModules((prev) => (prev[item.module] ? prev : { ...prev, [item.module]: true }));
+    }
+  }, [activeTcode]);
 
   useEffect(() => {
     if (!session) return;
@@ -147,7 +205,12 @@ export default function App() {
   const handleLoginSuccess = (authData) => {
     localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(authData));
     setSession(authData);
-    setActiveTcode('MMBE');
+    const home = ROLE_DEFAULT_HOME[authData.user.role] || 'MMBE';
+    setActiveTcode(home);
+    setOpenModules({
+      MM: authData.user.role !== 'SALES',
+      SALES: authData.user.role === 'ADMIN' || authData.user.role === 'SALES',
+    });
     setTcodeInput('');
     window.history.pushState(null, '', '/');
     notify('success', `Selamat datang, ${authData.user.full_name}`);
@@ -174,15 +237,8 @@ export default function App() {
     const upper = raw.toUpperCase();
     const lower = raw.toLowerCase();
 
-    if (upper === 'OM' || lower.includes('sales')) {
-      window.open(SALES_APP_URL, '_blank', 'noopener,noreferrer');
-      setTcodeInput('');
-      setTcodeFocused(false);
-      return;
-    }
-
-    const exactCode = NAV_ITEMS.find((item) => item.tcode === upper);
-    const titleMatch = NAV_ITEMS.find(
+    const exactCode = ALL_ITEMS.find((item) => item.tcode === upper);
+    const titleMatch = ALL_ITEMS.find(
       (item) => item.title.toLowerCase().includes(lower) || item.tcode.includes(upper)
     );
     const match = exactCode || titleMatch;
@@ -203,7 +259,12 @@ export default function App() {
     tcodeRef.current?.blur();
   };
 
-  const activeMeta = visibleNavItems.find((i) => i.tcode === activeTcode) || visibleNavItems[0];
+  const activeMeta = visibleAllItems.find((i) => i.tcode === activeTcode) || visibleAllItems[0];
+  const activeModule = activeMeta?.module || 'MM';
+
+  const toggleModule = (mod) => {
+    setOpenModules((prev) => ({ ...prev, [mod]: !prev[mod] }));
+  };
 
   const renderPage = () => {
     const dashboardProps = {
@@ -217,7 +278,9 @@ export default function App() {
     if (!allowedTcodes.includes(activeTcode)) {
       return <DashboardMMBE {...dashboardProps} />;
     }
+
     switch (activeTcode) {
+      // Materials Management (MM)
       case 'MMBE':
         return <DashboardMMBE {...dashboardProps} />;
       case 'MM01':
@@ -244,6 +307,51 @@ export default function App() {
         return <StockMovementsMB51 onNotify={notify} refreshKey={refreshKey} />;
       case 'MC.9':
         return <AnalyticsMC9 onNotify={notify} refreshKey={refreshKey} />;
+
+      // Sales Order Management (Integrated with MM)
+      case 'SO01':
+        return (
+          <SalesDashboard
+            onNotify={notify}
+            refreshKey={refreshKey}
+            onQuickNavigate={handleQuickNavigate}
+          />
+        );
+      case 'VA21':
+        return (
+          <SalesOrdersPage
+            scope="quotations"
+            onNotify={notify}
+            refreshKey={refreshKey}
+            currentUser={session.user}
+          />
+        );
+      case 'VA01':
+        return (
+          <SalesOrdersPage
+            scope="orders"
+            onNotify={notify}
+            refreshKey={refreshKey}
+            currentUser={session.user}
+          />
+        );
+      case 'XD01':
+        return <CustomersPage onNotify={notify} refreshKey={refreshKey} />;
+      case 'POS1':
+        return (
+          <PosCashierPage
+            onNotify={notify}
+            refreshKey={refreshKey}
+            currentUser={session.user}
+          />
+        );
+      case 'POS2':
+        return <CashierSessionsPage onNotify={notify} refreshKey={refreshKey} />;
+      case 'POS3':
+        return <PosTransactionsPage onNotify={notify} refreshKey={refreshKey} />;
+      case 'MC.S':
+        return <SalesAnalysisPage onNotify={notify} refreshKey={refreshKey} />;
+
       default:
         return <DashboardMMBE {...dashboardProps} />;
     }
@@ -253,57 +361,55 @@ export default function App() {
     ROLE_PILL_STYLES[session.user.role] || 'bg-[#E2E8F0] text-[#1E293B] border-[#CBD5E1]';
   const roleLabel = ROLE_LABELS[session.user.role] || session.user.role;
 
-  return (
-    <div className="relative flex min-h-screen bg-gradient-to-br from-[#F3F1EC] via-[#EEF0F4] to-[#E9EDF2] text-[#0F172A]">
-      {/* Midnight Navy + Champagne Gold Tree Sidebar */}
-      <aside className="no-print sticky top-0 relative flex h-screen w-64 shrink-0 flex-col overflow-hidden border-r border-slate-800/80 bg-[#0B1221] text-[#CBD5E1]">
-        {/* Very Subtle Gold Jewelry Crop at Bottom Corner (opacity-10 fading to #0B1221) */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-56 overflow-hidden">
-          <div
-            className="h-full w-full bg-cover bg-right-bottom opacity-10"
-            style={{ backgroundImage: "url('/images/jewelry-bg.jpg')" }}
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0B1221]/40 via-[#0B1221]/80 to-[#0B1221]" />
-        </div>
+  const renderModuleAccordion = ({ modKey, label, Icon, items }) => {
+    if (!items.length) return null;
+    const isExpanded = Boolean(openModules[modKey]);
+    const isActiveGroup = activeModule === modKey;
 
-        {/* Top Brand Header */}
-        <div className="relative z-10 flex h-16 items-center gap-3 border-b border-slate-800/80 px-5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E5C068]/40 bg-gradient-to-br from-[#23293A] to-[#131C31] text-[#F3D27A] shadow-xs">
-            <Gem className="h-4.5 w-4.5" />
-          </div>
-          <div className="min-w-0">
-            <div className="truncate text-sm font-bold tracking-tight text-white">
-              PT Megah Abadi
-            </div>
-            <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#CBD5E1]">
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  serverOnline ? 'bg-emerald-400' : 'bg-rose-400'
-                }`}
-              />
-              <span>{serverOnline ? 'ERP Online' : 'Terputus'}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* MODULES Tree Section */}
-        <nav className="relative z-10 flex flex-1 flex-col overflow-y-auto px-3.5 py-5">
-          <div className="mb-2.5 px-1.5 text-xs font-semibold uppercase tracking-wider text-[#CBD5E1]">
-            MODULES
-          </div>
-
-          {/* Active Module Card: Materials Management (Champagne Gold Accent) */}
-          <div className="flex items-center gap-2.5 rounded-xl border border-slate-700/60 border-l-2 border-l-[#E5C068] bg-gradient-to-r from-[#23293A] to-[#131C31] px-3.5 py-2.5 shadow-xs">
-            <Package className="h-4 w-4 shrink-0 text-[#F3D27A]" />
-            <span className="truncate text-sm font-semibold text-[#F3D27A]">
-              Materials Management
+    return (
+      <div className="mb-3">
+        <button
+          type="button"
+          onClick={() => toggleModule(modKey)}
+          className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left transition-all duration-150 ${
+            isActiveGroup
+              ? 'border border-slate-700/60 border-l-2 border-l-[#E5C068] bg-gradient-to-r from-[#23293A] to-[#131C31] shadow-xs'
+              : 'border border-transparent hover:border-slate-700/60 hover:bg-white/5'
+          }`}
+        >
+          <div className="flex min-w-0 items-center gap-2.5">
+            <Icon
+              className={`h-4 w-4 shrink-0 ${
+                isActiveGroup ? 'text-[#F3D27A]' : 'text-[#CBD5E1]'
+              }`}
+            />
+            <span
+              className={`truncate text-sm font-semibold ${
+                isActiveGroup ? 'text-[#F3D27A]' : 'text-[#CBD5E1]'
+              }`}
+            >
+              {label}
             </span>
           </div>
+          {isExpanded ? (
+            <ChevronDown
+              className={`h-3.5 w-3.5 shrink-0 ${
+                isActiveGroup ? 'text-[#F3D27A]' : 'text-[#CBD5E1]'
+              }`}
+            />
+          ) : (
+            <ChevronRight
+              className={`h-3.5 w-3.5 shrink-0 ${
+                isActiveGroup ? 'text-[#F3D27A]' : 'text-[#CBD5E1]'
+              }`}
+            />
+          )}
+        </button>
 
-          {/* Hierarchical Tree Sub-Menu */}
-          <div className="ml-4 mt-2 space-y-1 border-l border-slate-700/70 pl-3">
-            {visibleNavItems.map((item) => {
-              const Icon = item.icon;
+        {isExpanded && (
+          <div className="ml-4 mt-1.5 space-y-1 border-l border-slate-700/70 pl-3">
+            {items.map((item) => {
+              const SubIcon = item.icon;
               const active = activeTcode === item.tcode;
               return (
                 <button
@@ -318,7 +424,7 @@ export default function App() {
                   }`}
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <Icon
+                    <SubIcon
                       className={`h-4 w-4 shrink-0 ${
                         active ? 'text-white' : 'text-[#CBD5E1] group-hover:text-white'
                       }`}
@@ -338,25 +444,66 @@ export default function App() {
               );
             })}
           </div>
+        )}
+      </div>
+    );
+  };
 
-          {/* Integrated Module Item Below Tree: Sales Order Management (External Tab) */}
-          <div className="mt-4">
-            <a
-              href={SALES_APP_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group flex w-full items-center justify-between rounded-xl border border-transparent px-3.5 py-2.5 text-[#CBD5E1] transition-all duration-150 hover:border-slate-700/60 hover:bg-white/5 hover:text-[#F3D27A] active:scale-[0.98]"
-            >
-              <div className="flex min-w-0 items-center gap-2.5">
-                <ShoppingBag className="h-4 w-4 shrink-0 text-[#CBD5E1] transition-colors group-hover:text-[#F3D27A]" />
-                <span className="truncate text-sm font-medium">Sales Order Management</span>
-              </div>
-              <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#CBD5E1] transition-colors group-hover:text-[#F3D27A]" />
-            </a>
+  return (
+    <div className="relative flex min-h-screen bg-gradient-to-br from-[#F3F1EC] via-[#EEF0F4] to-[#E9EDF2] text-[#0F172A]">
+      {/* Unified Midnight Navy + Champagne Gold Accordion Sidebar */}
+      <aside className="no-print sticky top-0 relative flex h-screen w-64 shrink-0 flex-col overflow-hidden border-r border-slate-800/80 bg-[#0B1221] text-[#CBD5E1]">
+        {/* Subtle Gold Jewelry Crop at Bottom Corner */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-56 overflow-hidden">
+          <div
+            className="h-full w-full bg-cover bg-right-bottom opacity-10"
+            style={{ backgroundImage: "url('/images/jewelry-bg.jpg')" }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0B1221]/40 via-[#0B1221]/80 to-[#0B1221]" />
+        </div>
+
+        {/* Brand Header */}
+        <div className="relative z-10 flex h-16 items-center gap-3 border-b border-slate-800/80 px-5">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E5C068]/40 bg-gradient-to-br from-[#23293A] to-[#131C31] text-[#F3D27A] shadow-xs">
+            <Gem className="h-4.5 w-4.5" />
           </div>
+          <div className="min-w-0">
+            <div className="truncate text-sm font-bold tracking-tight text-white">
+              PT Megah Abadi
+            </div>
+            <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#CBD5E1]">
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  serverOnline ? 'bg-emerald-400' : 'bg-rose-400'
+                }`}
+              />
+              <span>{serverOnline ? 'Integrated ERP' : 'Terputus'}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* MODULES Accordion Tree */}
+        <nav className="relative z-10 flex flex-1 flex-col overflow-y-auto px-3.5 py-5">
+          <div className="mb-2.5 px-1.5 text-xs font-semibold uppercase tracking-wider text-[#CBD5E1]">
+            MODULES
+          </div>
+
+          {renderModuleAccordion({
+            modKey: 'MM',
+            label: 'Materials Management',
+            Icon: Package,
+            items: visibleMmItems,
+          })}
+
+          {renderModuleAccordion({
+            modKey: 'SALES',
+            label: 'Sales Order Management',
+            Icon: ShoppingBag,
+            items: visibleSalesItems,
+          })}
         </nav>
 
-        {/* Sidebar Footer: Active Account Info & Logout */}
+        {/* Sidebar Footer: Account & Logout */}
         <div className="relative z-10 border-t border-slate-800/90 px-4 py-3.5">
           <div className="mb-2.5 flex items-center justify-between gap-2">
             <div className="min-w-0">
@@ -383,15 +530,17 @@ export default function App() {
 
       {/* Main Column on Warm Low-Glare Canvas */}
       <div className="relative flex min-w-0 flex-1 flex-col">
-        {/* Ultra-Subtle Diamond Facet Texture (4% opacity) */}
         <div className="diamond-facet-bg pointer-events-none absolute inset-0 opacity-[0.04]" />
 
         {/* Warm Ivory Top Header */}
         <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-[#DCE1E8] bg-[#FDFCFA]/95 px-6 backdrop-blur-md">
           <div className="flex items-center gap-2.5">
-            <h1 className="text-base font-bold text-[#0F172A]">{activeMeta.title}</h1>
+            <span className="hidden rounded-md bg-[#0B1221] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#F3D27A] sm:inline">
+              {activeModule === 'SALES' ? 'Sales' : 'MM'}
+            </span>
+            <h1 className="text-base font-bold text-[#0F172A]">{activeMeta?.title}</h1>
             <span className="rounded-md border border-[#CBD5E1] bg-[#E2E8F0] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#1E293B]">
-              {activeMeta.tcode}
+              {activeMeta?.tcode}
             </span>
           </div>
 
@@ -407,15 +556,15 @@ export default function App() {
                   onFocus={() => setTcodeFocused(true)}
                   onBlur={() => setTimeout(() => setTcodeFocused(false), 160)}
                   onChange={(e) => setTcodeInput(e.target.value)}
-                  placeholder="Cari menu atau ketik T-Code (mis. MIGO)..."
+                  placeholder="Cari menu atau ketik T-Code (mis. MIGO, POS1)..."
                   aria-label="Cari menu atau ketik T-Code"
                   className="h-9 w-72 rounded-xl border border-[#CBD5E1] bg-white pl-9 pr-3 text-xs font-medium text-[#0F172A] placeholder:text-[#64748B] transition focus:w-80 focus:border-[#0F172A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F172A]/15"
                 />
               </form>
 
               {tcodeFocused && (
-                <div className="absolute right-0 top-11 z-40 w-72 rounded-xl border border-[#CBD5E1] bg-white p-1.5 shadow-lg">
-                  {visibleNavItems
+                <div className="absolute right-0 top-11 z-40 max-h-80 w-72 overflow-y-auto rounded-xl border border-[#CBD5E1] bg-white p-1.5 shadow-lg">
+                  {visibleAllItems
                     .filter(
                       (item) =>
                         !tcodeInput ||
@@ -433,7 +582,12 @@ export default function App() {
                         }}
                         className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs transition hover:bg-[#EEF0F4]"
                       >
-                        <span className="font-semibold text-[#0F172A]">{item.title}</span>
+                        <div className="flex items-center gap-2">
+                          <span className="rounded bg-[#0B1221] px-1 py-0.5 text-[9px] font-bold text-[#F3D27A]">
+                            {item.module === 'SALES' ? 'SO' : 'MM'}
+                          </span>
+                          <span className="font-semibold text-[#0F172A]">{item.title}</span>
+                        </div>
                         <span className="rounded bg-[#E2E8F0] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#1E293B]">
                           {item.tcode}
                         </span>

@@ -6,6 +6,7 @@ const DEMO_ACCOUNTS = [
   { label: 'Admin', username: 'admin', password: '123' },
   { label: 'Gudang', username: 'gudang', password: '123' },
   { label: 'Produksi', username: 'produksi', password: '123' },
+  { label: 'Sales', username: 'sales', password: '123' },
 ];
 
 export default function LoginPage({ onLoginSuccess }) {
@@ -61,7 +62,7 @@ export default function LoginPage({ onLoginSuccess }) {
               PT Megah Abadi
             </h1>
             <p className="mt-0.5 text-xs font-semibold text-[#475569]">
-              Materials Management ERP
+              Integrated ERP · MM &amp; Sales Order Management
             </p>
           </div>
 
