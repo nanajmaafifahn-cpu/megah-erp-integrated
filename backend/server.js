@@ -9,11 +9,18 @@ const transactionRoutes = require('./routes/transactionRoutes');
 const lotRoutes = require('./routes/lotRoutes');
 const movementRoutes = require('./routes/movementRoutes');
 const analyticsRoutes = require('./routes/analyticsRoutes');
+const integrationRoutes = require('./routes/integrationRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-app.use(cors());
+const corsOptions = {
+  origin: '*',
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+};
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
 app.use(express.json());
 
 app.get('/api/health', (req, res) => {
@@ -46,6 +53,7 @@ app.use('/api/transactions', transactionRoutes);
 app.use('/api/lots', lotRoutes);
 app.use('/api/movements', movementRoutes);
 app.use('/api/analytics', analyticsRoutes);
+app.use('/api/integration', integrationRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ error: `Endpoint ${req.method} ${req.originalUrl} tidak ditemukan.` });

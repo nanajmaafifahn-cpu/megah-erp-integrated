@@ -24,7 +24,7 @@ export default function AnalyticsMC9({ onNotify, refreshKey }) {
       const res = await api.getSimilarityForecast();
       setData(res);
     } catch (err) {
-      onNotify?.('error', err.message);
+      onNotify?.('error', err.message || 'Gagal memuat perkiraan stok');
     } finally {
       setLoading(false);
     }
@@ -42,90 +42,99 @@ export default function AnalyticsMC9({ onNotify, refreshKey }) {
 
   return (
     <div className="space-y-5">
-      {/* 4 Compact KPI Cards (Max 3 elements each) */}
+      {/* 4 Calm KPI Cards */}
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-        <div className="card-panel p-4">
+        <div className="card-panel p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">Group</span>
-            <Layers className="h-4 w-4 text-[#0F294A]" />
+            <span className="text-xs font-semibold text-[#64748B]">Kelompok Barang</span>
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F0FDFA] text-[#0F766E]">
+              <Layers className="h-4 w-4" />
+            </div>
           </div>
-          <div className="mt-2.5 flex items-baseline gap-1.5">
-            <span className="font-mono text-2xl font-bold text-slate-900 tabular-nums">
+          <div className="mt-3 flex items-baseline gap-1.5">
+            <span className="font-mono text-2xl font-bold text-[#1E293B] tabular-nums">
               {summary.total_groups || 0}
             </span>
-            <span className="text-xs text-slate-500">Kelompok</span>
+            <span className="text-xs text-[#64748B]">Kelompok</span>
           </div>
         </div>
 
-        <div className="card-panel p-4">
+        <div className="card-panel p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">Aman</span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+            <span className="text-xs font-semibold text-[#64748B]">Stok Aman</span>
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#ECFDF5] text-[#047857]">
+              <CheckCircle2 className="h-4 w-4" />
+            </div>
           </div>
-          <div className="mt-2.5 flex items-baseline gap-1.5">
-            <span className="font-mono text-2xl font-bold text-emerald-700 tabular-nums">
+          <div className="mt-3 flex items-baseline gap-1.5">
+            <span className="font-mono text-2xl font-bold text-[#047857] tabular-nums">
               {summary.safe_groups || 0}
             </span>
-            <span className="text-xs text-emerald-700">Group</span>
+            <span className="text-xs font-medium text-[#047857]">Kelompok</span>
           </div>
         </div>
 
-        <div className="card-panel p-4">
+        <div className="card-panel p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">Restock</span>
-            <AlertTriangle className="h-4 w-4 text-rose-600" />
+            <span className="text-xs font-semibold text-[#64748B]">Perlu Restock</span>
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FEF2F2] text-[#B91C1C]">
+              <AlertTriangle className="h-4 w-4" />
+            </div>
           </div>
-          <div className="mt-2.5 flex items-baseline gap-1.5">
-            <span className="font-mono text-2xl font-bold text-rose-600 tabular-nums">
+          <div className="mt-3 flex items-baseline gap-1.5">
+            <span className="font-mono text-2xl font-bold text-[#B91C1C] tabular-nums">
               {summary.restock_groups || 0}
             </span>
-            <span className="text-xs text-rose-600">Group</span>
+            <span className="text-xs font-medium text-[#B91C1C]">Kelompok</span>
           </div>
         </div>
 
-        <div className="card-panel p-4">
+        <div className="card-panel p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">Pakai SPK</span>
-            <Factory className="h-4 w-4 text-amber-600" />
+            <span className="text-xs font-semibold text-[#64748B]">Pemakaian SPK</span>
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FFFBEB] text-[#B45309]">
+              <Factory className="h-4 w-4" />
+            </div>
           </div>
-          <div className="mt-2.5 flex items-baseline gap-1.5">
-            <span className="font-mono text-2xl font-bold text-slate-900 tabular-nums">
+          <div className="mt-3 flex items-baseline gap-1.5">
+            <span className="font-mono text-2xl font-bold text-[#1E293B] tabular-nums">
               {formatFixed(summary.total_gi_spk_usage || 0)}
             </span>
-            <span className="text-xs text-slate-500">Base</span>
+            <span className="text-xs text-[#64748B]">Satuan Utama</span>
           </div>
         </div>
       </div>
 
-      {/* BarChart */}
+      {/* Harmonious BarChart */}
       <div className="card-panel p-5">
-        <div className="mb-3 flex items-center gap-1.5">
-          <h2 className="text-sm font-semibold text-slate-900">On-Hand vs Forecast</h2>
-          <InfoTip text="Forecast dihitung dari rata-rata pemakaian GI_SPK (moving average) + buffer 15%." />
+        <div className="mb-4 flex items-center gap-1.5">
+          <h2 className="text-sm font-bold text-[#1E293B]">Stok Saat Ini vs Perkiraan Kebutuhan</h2>
+          <InfoTip text="Perkiraan kebutuhan dihitung dari rata-rata pemakaian SPK ditambah cadangan 15%." />
         </div>
 
         <div className="h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={allGroups} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
               <XAxis
                 dataKey="similarity_group"
-                tick={{ fontSize: 11, fill: '#334155' }}
-                axisLine={{ stroke: '#cbd5e1' }}
+                tick={{ fontSize: 12, fill: '#64748B' }}
+                axisLine={{ stroke: '#E2E8F0' }}
                 tickLine={false}
               />
-              <YAxis tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fontSize: 12, fill: '#64748B' }} axisLine={false} tickLine={false} />
               <Tooltip
                 contentStyle={{
-                  borderRadius: '8px',
-                  border: '1px solid #e2e8f0',
+                  borderRadius: '12px',
+                  border: '1px solid #E2E8F0',
                   fontSize: '12px',
+                  color: '#1E293B',
                 }}
               />
-              <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '6px' }} />
-              <Bar dataKey="warehouse_qty_base" name="Gudang" fill="#0F294A" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="total_qty_base" name="On-Hand" fill="#3B82F6" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="forecast_qty_base" name="Forecast" fill="#D97706" radius={[4, 4, 0, 0]} />
+              <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} />
+              <Bar dataKey="warehouse_qty_base" name="Stok Gudang" fill="#0D9488" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="total_qty_base" name="Total Stok" fill="#64748B" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="forecast_qty_base" name="Perkiraan Kebutuhan" fill="#D97706" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -133,23 +142,23 @@ export default function AnalyticsMC9({ onNotify, refreshKey }) {
 
       {/* Forecast Table */}
       <div className="card-panel overflow-hidden">
-        <div className="flex items-center justify-between gap-2 border-b border-slate-200/80 px-5 py-3.5">
-          <h2 className="text-sm font-semibold text-slate-900">Rekomendasi Restock</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] px-5 py-4">
+          <h2 className="text-sm font-bold text-[#1E293B]">Rekomendasi Pembelian Ulang</h2>
 
-          <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs">
+          <div className="inline-flex rounded-xl border border-[#E2E8F0] bg-[#F6F8FA] p-0.5 text-xs">
             {[
               { key: '', label: 'Semua' },
-              { key: 'PERLU RESTOCK', label: 'Restock' },
+              { key: 'PERLU RESTOCK', label: 'Perlu Restock' },
               { key: 'AMAN', label: 'Aman' },
             ].map((f) => (
               <button
                 key={f.key || 'ALL'}
                 type="button"
                 onClick={() => setStatusFilter(f.key)}
-                className={`rounded-md px-3 py-1 font-medium transition ${
+                className={`rounded-lg px-3 py-1.5 font-semibold transition ${
                   statusFilter === f.key
-                    ? 'bg-[#0F294A] text-white'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[#0F766E] text-white'
+                    : 'text-[#64748B] hover:text-[#1E293B]'
                 }`}
               >
                 {f.label}
@@ -159,50 +168,50 @@ export default function AnalyticsMC9({ onNotify, refreshKey }) {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-[#E2E8F0] bg-[#F6F8FA] text-xs font-semibold uppercase tracking-wide text-[#64748B]">
               <tr>
-                <th className="px-5 py-3">Group</th>
-                <th className="px-4 py-3 text-right">Stok (Dual UOM)</th>
-                <th className="px-3 py-3 text-right">Gudang</th>
-                <th className="px-3 py-3 text-right">Pakai SPK</th>
-                <th className="px-3 py-3 text-right">Forecast</th>
-                <th className="px-3 py-3 text-right">Min</th>
-                <th className="px-5 py-3 text-center">Status</th>
+                <th className="px-5 py-3.5">Kelompok Barang</th>
+                <th className="px-4 py-3.5 text-right">Total Stok</th>
+                <th className="px-3 py-3.5 text-right">Di Gudang</th>
+                <th className="px-3 py-3.5 text-right">Pakai SPK</th>
+                <th className="px-3 py-3.5 text-right">Perkiraan</th>
+                <th className="px-3 py-3.5 text-right">Batas Min</th>
+                <th className="px-5 py-3.5 text-center">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#E2E8F0]/70">
               {filteredGroups.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-5 py-10 text-center text-slate-400">
-                    {loading ? 'Memuat...' : 'Tidak ada data'}
+                  <td colSpan={7} className="px-5 py-10 text-center text-sm text-[#64748B]">
+                    {loading ? 'Memuat data...' : 'Tidak ada data'}
                   </td>
                 </tr>
               ) : (
                 filteredGroups.map((g) => (
-                  <tr key={g.similarity_group} className="transition-colors hover:bg-slate-50/90">
-                    <td className="px-5 py-3.5 font-semibold text-slate-900">
+                  <tr key={g.similarity_group} className="transition-colors hover:bg-[#F6F8FA]">
+                    <td className="px-5 py-3.5 font-semibold text-[#1E293B]">
                       {g.similarity_group}
                     </td>
-                    <td className="px-4 py-3.5 text-right font-mono tabular-nums whitespace-nowrap">
-                      <span className="font-semibold text-slate-900">
+                    <td className="px-4 py-3.5 text-right font-mono text-xs tabular-nums whitespace-nowrap">
+                      <span className="font-semibold text-[#1E293B]">
                         {formatFixed(g.total_qty_base)} {g.base_uom}
                       </span>
-                      <span className="mx-1.5 text-slate-300">|</span>
-                      <span className="text-slate-500">
+                      <span className="mx-1.5 text-[#CBD5E1]">|</span>
+                      <span className="text-[#64748B]">
                         {formatNum(g.total_qty_alt)} {g.alt_uom}
                       </span>
                     </td>
-                    <td className="px-3 py-3.5 text-right font-mono tabular-nums text-slate-700">
+                    <td className="px-3 py-3.5 text-right font-mono text-xs tabular-nums text-[#0F766E]">
                       {formatFixed(g.warehouse_qty_base)} {g.base_uom}
                     </td>
-                    <td className="px-3 py-3.5 text-right font-mono tabular-nums text-slate-700">
+                    <td className="px-3 py-3.5 text-right font-mono text-xs tabular-nums text-[#64748B]">
                       {formatFixed(g.total_gi_spk_base)} {g.base_uom}
                     </td>
-                    <td className="px-3 py-3.5 text-right font-mono font-semibold text-amber-800 tabular-nums">
+                    <td className="px-3 py-3.5 text-right font-mono text-xs font-semibold text-[#B45309] tabular-nums">
                       {formatFixed(g.forecast_qty_base)} {g.base_uom}
                     </td>
-                    <td className="px-3 py-3.5 text-right font-mono tabular-nums text-slate-500">
+                    <td className="px-3 py-3.5 text-right font-mono text-xs tabular-nums text-[#64748B]">
                       {formatFixed(g.total_min_stock)} {g.base_uom}
                     </td>
                     <td className="px-5 py-3.5 text-center">
@@ -210,18 +219,18 @@ export default function AnalyticsMC9({ onNotify, refreshKey }) {
                         <span
                           title={
                             g.suggested_order_base > 0
-                              ? `Saran order +${formatFixed(g.suggested_order_base)} ${g.base_uom}`
+                              ? `Saran beli +${formatFixed(g.suggested_order_base)} ${g.base_uom}`
                               : ''
                           }
-                          className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700 whitespace-nowrap"
+                          className="inline-flex items-center gap-1 rounded-full border border-[#FECACA] bg-[#FEF2F2] px-2.5 py-0.5 text-xs font-semibold text-[#B91C1C] whitespace-nowrap"
                         >
-                          <AlertTriangle className="h-3 w-3" />
-                          PERLU RESTOCK
+                          <AlertTriangle className="h-3.5 w-3.5" />
+                          Perlu Restock
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 whitespace-nowrap">
-                          <CheckCircle2 className="h-3 w-3" />
-                          AMAN
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-2.5 py-0.5 text-xs font-semibold text-[#047857] whitespace-nowrap">
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          Aman
                         </span>
                       )}
                     </td>

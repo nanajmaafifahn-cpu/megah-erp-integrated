@@ -2,14 +2,14 @@ import React from 'react';
 
 export function CategoryBadge({ category }) {
   const styles = {
-    RM: 'bg-slate-100 text-slate-700 border-slate-200',
-    SC: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-    FG: 'bg-amber-50 text-amber-800 border-amber-200',
+    RM: 'bg-slate-100 text-[#475569] border-[#E2E8F0]',
+    SC: 'bg-[#F0FDFA] text-[#0F766E] border-[#CCFBF1]',
+    FG: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]',
   };
   return (
     <span
-      className={`inline-flex items-center rounded border px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wide ${
-        styles[category] || 'bg-slate-100 text-slate-600 border-slate-200'
+      className={`inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[11px] font-semibold tracking-wide ${
+        styles[category] || 'bg-slate-100 text-[#64748B] border-[#E2E8F0]'
       }`}
     >
       {category}
@@ -21,15 +21,15 @@ export function KaratBadge({ karat }) {
   const isGold = /24K|22K|18K|17K|16K|Emas/i.test(karat || '');
   const isSilver = /Perak|925/i.test(karat || '');
   const cls = isGold
-    ? 'bg-amber-50 text-amber-800 border-amber-200'
+    ? 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]'
     : isSilver
-    ? 'bg-slate-100 text-slate-700 border-slate-200'
-    : 'bg-slate-50 text-slate-500 border-slate-200';
+    ? 'bg-[#F6F8FA] text-[#475569] border-[#E2E8F0]'
+    : 'bg-slate-50 text-[#64748B] border-[#E2E8F0]';
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap ${cls}`}
+      className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap ${cls}`}
     >
-      {isGold && <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />}
+      {isGold && <span className="h-1.5 w-1.5 rounded-full bg-[#D97706]" />}
       {karat}
     </span>
   );
@@ -38,34 +38,34 @@ export function KaratBadge({ karat }) {
 export function LotStatusBadge({ status }) {
   const map = {
     SURVEYED_WAREHOUSE: {
-      label: 'Gudang',
-      cls: 'bg-blue-50 text-blue-700 border-blue-200',
-      dot: 'bg-blue-600',
+      label: 'Di Gudang',
+      cls: 'bg-[#F0FDFA] text-[#0F766E] border-[#CCFBF1]',
+      dot: 'bg-[#0F766E]',
     },
     IN_SPK: {
-      label: 'Di SPK',
-      cls: 'bg-amber-50 text-amber-800 border-amber-200',
-      dot: 'bg-amber-500',
+      label: 'Di Produksi',
+      cls: 'bg-[#FFF7ED] text-[#C2410C] border-[#FED7AA]',
+      dot: 'bg-[#EA580C]',
     },
     READY_TO_SELL: {
       label: 'Siap Jual',
-      cls: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-      dot: 'bg-emerald-500',
+      cls: 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]',
+      dot: 'bg-[#059669]',
     },
     SOLD: {
-      label: 'Sold',
-      cls: 'bg-slate-100 text-slate-500 border-slate-200',
-      dot: 'bg-slate-400',
+      label: 'Terjual',
+      cls: 'bg-[#F6F8FA] text-[#64748B] border-[#E2E8F0]',
+      dot: 'bg-[#94A3B8]',
     },
   };
   const cfg = map[status] || {
     label: status,
-    cls: 'bg-slate-100 text-slate-600 border-slate-200',
-    dot: 'bg-slate-400',
+    cls: 'bg-[#F6F8FA] text-[#64748B] border-[#E2E8F0]',
+    dot: 'bg-[#94A3B8]',
   };
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${cfg.cls}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${cfg.cls}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${cfg.dot}`} />
       {cfg.label}
@@ -75,14 +75,14 @@ export function LotStatusBadge({ status }) {
 
 export function LocationBadge({ location }) {
   const map = {
-    GUDANG_UTAMA: { label: 'Gudang', cls: 'text-slate-700 bg-slate-100' },
-    PRODUKSI_SPK: { label: 'SPK', cls: 'text-amber-800 bg-amber-50' },
-    CABANG_MARKETING: { label: 'Cabang', cls: 'text-emerald-700 bg-emerald-50' },
-    VENDOR: { label: 'Vendor', cls: 'text-slate-500 bg-slate-100' },
+    GUDANG_UTAMA: { label: 'Gudang', cls: 'text-[#0F766E] bg-[#F0FDFA]' },
+    PRODUKSI_SPK: { label: 'Produksi', cls: 'text-[#C2410C] bg-[#FFF7ED]' },
+    CABANG_MARKETING: { label: 'Cabang', cls: 'text-[#047857] bg-[#ECFDF5]' },
+    VENDOR: { label: 'Pemasok', cls: 'text-[#64748B] bg-[#F6F8FA]' },
   };
-  const cfg = map[location] || { label: location, cls: 'text-slate-600 bg-slate-100' };
+  const cfg = map[location] || { label: location, cls: 'text-[#475569] bg-[#F6F8FA]' };
   return (
-    <span className={`inline-flex items-center rounded px-2 py-0.5 text-[11px] font-medium whitespace-nowrap ${cfg.cls}`}>
+    <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium whitespace-nowrap ${cfg.cls}`}>
       {cfg.label}
     </span>
   );
@@ -90,15 +90,16 @@ export function LocationBadge({ location }) {
 
 export function MovementTypeBadge({ type }) {
   const map = {
-    GR_PO: { label: 'GR PO', cls: 'bg-blue-50 text-blue-700 border-blue-200' },
-    GI_SPK: { label: 'GI SPK', cls: 'bg-amber-50 text-amber-800 border-amber-200' },
-    GR_FG: { label: 'GR FG', cls: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
-    TRANSFER_MKT: { label: 'TRF MKT', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+    GR_PO: { label: 'Masuk PO', cls: 'bg-[#F0FDFA] text-[#0F766E] border-[#CCFBF1]' },
+    GI_SPK: { label: 'Keluar SPK', cls: 'bg-[#FFF7ED] text-[#C2410C] border-[#FED7AA]' },
+    GR_FG: { label: 'Hasil FG', cls: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]' },
+    TRANSFER_MKT: { label: 'Kirim Cabang', cls: 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]' },
+    SALES_OUT: { label: 'Terjual', cls: 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]' },
   };
-  const cfg = map[type] || { label: type, cls: 'bg-slate-100 text-slate-600 border-slate-200' };
+  const cfg = map[type] || { label: type, cls: 'bg-[#F6F8FA] text-[#64748B] border-[#E2E8F0]' };
   return (
     <span
-      className={`inline-flex items-center rounded border px-2 py-0.5 font-mono text-[10px] font-semibold whitespace-nowrap ${cfg.cls}`}
+      className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${cfg.cls}`}
     >
       {cfg.label}
     </span>
@@ -108,16 +109,16 @@ export function MovementTypeBadge({ type }) {
 export function SurveyStatusBadge({ status }) {
   if (status === 'SURVEYED') {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 whitespace-nowrap">
-        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-        Disurvei
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-2.5 py-0.5 text-xs font-semibold text-[#047857] whitespace-nowrap">
+        <span className="h-1.5 w-1.5 rounded-full bg-[#059669]" />
+        Sudah Dicek
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 whitespace-nowrap">
-      <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-      Belum
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FECACA] bg-[#FEF2F2] px-2.5 py-0.5 text-xs font-semibold text-[#B91C1C] whitespace-nowrap">
+      <span className="h-1.5 w-1.5 rounded-full bg-[#DC2626]" />
+      Belum Dicek
     </span>
   );
 }

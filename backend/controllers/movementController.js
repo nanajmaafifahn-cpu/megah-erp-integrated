@@ -7,7 +7,7 @@ function listMovements(req, res) {
     const matById = new Map(state.materials.map((m) => [m.id, m]));
 
     const typeF =
-      movement_type && ['GR_PO', 'GI_SPK', 'GR_FG', 'TRANSFER_MKT'].includes(movement_type.toUpperCase())
+      movement_type && ['GR_PO', 'GI_SPK', 'GR_FG', 'TRANSFER_MKT', 'SALES_OUT'].includes(movement_type.toUpperCase())
         ? movement_type.toUpperCase()
         : '';
     const qLower = search && search.trim() ? search.trim().toLowerCase() : '';

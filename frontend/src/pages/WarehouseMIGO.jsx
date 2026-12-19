@@ -7,20 +7,23 @@ import {
   Factory,
   Store,
   ArrowLeftRight,
-  Zap,
+  Send,
   Trash2,
   Plus,
   ShieldCheck,
   Scale,
   AlertTriangle,
+  Check,
 } from 'lucide-react';
 import { api, formatNum, formatFixed, isPreciousMetal } from '../services/api';
 import BarcodeCard from '../components/BarcodeCard';
 import { CategoryBadge, KaratBadge, LocationBadge, LotStatusBadge } from '../components/Badges';
 import InfoTip from '../components/InfoTip';
 
-export default function WarehouseMIGO({ onNotify, refreshKey }) {
-  const [activeTab, setActiveTab] = useState('FAST_SPK'); // 'FAST_SPK' | 'GR' | 'GI'
+export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNonce }) {
+  const [activeTab, setActiveTab] = useState(
+    initialTab && ['FAST_SPK', 'GR', 'GI'].includes(initialTab) ? initialTab : 'FAST_SPK'
+  );
 
   const [purchaseOrders, setPurchaseOrders] = useState([]);
   const [spkOrders, setSpkOrders] = useState([]);
@@ -28,7 +31,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey }) {
   const [goldVaultByKarat, setGoldVaultByKarat] = useState([]);
   const [availableLots, setAvailableLots] = useState([]);
 
-  // Tab 1: Fast SPK Issue
+  // Tab 1: Keluarkan ke SPK
   const fastScanInputRef = useRef(null);
   const [batchSpk, setBatchSpk] = useState('');
   const [fastScanCode, setFastScanCode] = useState('');
@@ -37,7 +40,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey }) {
   const [addingToCart, setAddingToCart] = useState(false);
   const [submittingBatch, setSubmittingBatch] = useState(false);
 
-  // Tab 2: Goods Receipt
+  // Tab 2: Barang Masuk (PO / FG)
   const [receiptType, setReceiptType] = useState('GR_PO');
   const [selectedPo, setSelectedPo] = useState('');
   const [selectedSpkForGr, setSelectedSpkForGr] = useState('');
@@ -49,7 +52,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey }) {
   const [submittingGr, setSubmittingGr] = useState(false);
   const [generatedResult, setGeneratedResult] = useState(null);
 
-  // Tab 3: Transfer / Single Scan
+  // Tab 3: Kirim ke Cabang / Pindah Lot
   const scanInputRef = useRef(null);
   const [scanCode, setScanCode] = useState('');
   const [scanning, setScanning] = useState(false);
@@ -58,6 +61,12 @@ export default function WarehouseMIGO({ onNotify, refreshKey }) {
   const [targetSpk, setTargetSpk] = useState('');
   const [giShrinkage, setGiShrinkage] = useState('0');
   const [submittingGi, setSubmittingGi] = useState(false);
+
+  useEffect(() => {
+    if (initialTab && ['FAST_SPK', 'GR', 'GI'].includes(initialTab)) {
+      setActiveTab(initialTab);
+    }
+  }, [initialTab, navNonce]);
 
   const loadData = useCallback(async () => {
     try {
@@ -88,7 +97,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey }) {
         if (!batchSpk) setBatchSpk(activeSpk.spk_number);
       }
     } catch (err) {
-      onNotify?.('error', err.message);
+      onNotify?.('error', err.message || 'Gagal memuat data referensi');
     }
   }, [onNotify, selectedPo, selectedSpkForGr, targetSpk, batchSpk]);
 
@@ -109,13 +118,13 @@ export default function WarehouseMIGO({ onNotify, refreshKey }) {
   const activeMaterial = materials.find((m) => String(m.id) === String(grMaterialId));
   const getVaultBalanceForKarat = (k) => goldVaultByKarat.find((g) => g.karat_spec === k);
 
-  // Fast SPK Handlers
+  // Tab 1: Keluarkan ke SPK
   const addLotToCartBySerial = async (serial) => {
     const clean = String(serial || '').trim().toUpperCase();
     if (!clean) return;
 
     if (batchCart.some((item) => item.lot.serial_number === clean)) {
-      onNotify?.('info', `${clean} sudah di antrean`);
+      onNotify?.('info', `Barang ${clean} sudah ada di daftar`);
       setFastScanCode('');
       setQuickPickSerial('');
       fastScanInputRef.current?.focus();
@@ -127,7 +136,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey }) {
       const res = await api.getLotBySerial(clean);
       const lot = res.lot;
       if (lot.location !== 'GUDANG_UTAMA') {
-        onNotify?.('error', `${clean} tidak di Gudang Utama`);
+        onNotify?.('error', `Barang ${clean} sedang tidak berada di Gudang Utama`);
         return;
       }
       setBatchCart((prev) => [
@@ -138,7 +147,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey }) {
       setQuickPickSerial('');
       setTimeout(() => fastScanInputRef.current?.focus(), 40);
     } catch (err) {
-      onNotify?.('error', err.message);
+      onNotify?.('error', err.message || 'Kode barang tidak ditemukan');
     } finally {
       setAddingToCart(false);
     }
@@ -194,7 +203,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey }) {
   const handleProcessBatchSpk = useCallback(async () => {
     if (!batchSpk || batchCart.length === 0 || submittingBatch) return;
     if (hasOverdrawItem) {
-      onNotify?.('error', 'Qty melebihi saldo lot');
+      onNotify?.('error', 'Stok tidak cukup, periksa jumlah yang dimasukkan');
       return;
     }
 
@@ -208,11 +217,11 @@ export default function WarehouseMIGO({ onNotify, refreshKey }) {
         })),
       });
       setBatchCart([]);
-      onNotify?.('success', res.message);
+      onNotify?.('success', `Berhasil! ${res.processed_count || 'Stok'} item sudah dipindahkan ke ${batchSpk}`);
       await loadData();
       setTimeout(() => fastScanInputRef.current?.focus(), 60);
     } catch (err) {
-      onNotify?.('error', err.message);
+      onNotify?.('error', err.message || 'Stok tidak cukup, periksa jumlah yang dimasukkan');
     } finally {
       setSubmittingBatch(false);
     }
@@ -232,7 +241,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey }) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [activeTab, batchCart.length, submittingBatch, handleProcessBatchSpk]);
 
-  // GR Handlers
+  // Tab 2: Barang Masuk (PO / FG)
   const handleReceiptTypeChange = (type) => {
     setReceiptType(type);
     setGrShrinkage('0');
@@ -315,16 +324,16 @@ export default function WarehouseMIGO({ onNotify, refreshKey }) {
       });
       setGeneratedResult({ lot: res.lot, docNumber: res.doc_number });
       setGrShrinkage('0');
-      onNotify?.('success', `${res.lot.serial_number} tersimpan (${res.doc_number})`);
+      onNotify?.('success', `Berhasil! Barang masuk dicatat dengan kode ${res.lot.serial_number}`);
       await loadData();
     } catch (err) {
-      onNotify?.('error', err.message);
+      onNotify?.('error', err.message || 'Gagal mencatat barang masuk');
     } finally {
       setSubmittingGr(false);
     }
   };
 
-  // Single Scan / Transfer Handlers
+  // Tab 3: Kirim ke Cabang / Pindah Lot
   const lookupBarcode = async (serial) => {
     const clean = String(serial || '').trim().toUpperCase();
     if (!clean) return;
@@ -338,7 +347,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey }) {
       );
     } catch (err) {
       setScannedLot(null);
-      onNotify?.('error', err.message);
+      onNotify?.('error', err.message || 'Kode barcode tidak ditemukan');
     } finally {
       setScanning(false);
     }
@@ -358,20 +367,21 @@ export default function WarehouseMIGO({ onNotify, refreshKey }) {
     if (!scannedLot) return;
     setSubmittingGi(true);
     try {
-      const res = await api.postGoodsIssue({
+      await api.postGoodsIssue({
         serial_number: scannedLot.serial_number,
         target_type: targetType,
         spk_number: targetType === 'SPK' ? targetSpk : null,
         shrinkage_gram: Number(giShrinkage || 0),
       });
+      const destLabel = targetType === 'SPK' ? targetSpk : 'Cabang Marketing';
+      onNotify?.('success', `Berhasil! ${scannedLot.serial_number} sudah dipindahkan ke ${destLabel}`);
       setScannedLot(null);
       setScanCode('');
       setGiShrinkage('0');
-      onNotify?.('success', `${res.doc_number} berhasil diproses`);
       await loadData();
       setTimeout(() => scanInputRef.current?.focus(), 80);
     } catch (err) {
-      onNotify?.('error', err.message);
+      onNotify?.('error', err.message || 'Gagal memindahkan barang');
     } finally {
       setSubmittingGi(false);
     }
@@ -382,22 +392,28 @@ export default function WarehouseMIGO({ onNotify, refreshKey }) {
 
   return (
     <div className="space-y-5">
-      {/* Tab Bar + Compact Brankas Strip */}
+      {/* Tab Bar + Saldo Brankas Strip */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-card">
+        <div className="inline-flex rounded-2xl border border-[#E2E8F0] bg-white p-1 shadow-xs">
           <button
             type="button"
             onClick={() => setActiveTab('FAST_SPK')}
-            className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition ${
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all duration-150 ${
               activeTab === 'FAST_SPK'
-                ? 'bg-[#0F294A] text-white shadow-sm'
-                : 'text-slate-600 hover:bg-slate-50'
+                ? 'bg-[#0F766E] text-white shadow-xs'
+                : 'text-[#64748B] hover:bg-[#F6F8FA] hover:text-[#1E293B]'
             }`}
           >
-            <Zap className="h-3.5 w-3.5 text-amber-400" />
-            <span>Fast SPK</span>
+            <Send className="h-3.5 w-3.5" />
+            <span>Keluarkan ke SPK</span>
             {batchCart.length > 0 && (
-              <span className="rounded-full bg-amber-500 px-1.5 py-0.5 font-mono text-[10px] text-white">
+              <span
+                className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] font-bold ${
+                  activeTab === 'FAST_SPK'
+                    ? 'bg-white/20 text-white'
+                    : 'bg-[#FFFBEB] text-[#B45309]'
+                }`}
+              >
                 {batchCart.length}
               </span>
             )}
@@ -406,37 +422,37 @@ export default function WarehouseMIGO({ onNotify, refreshKey }) {
           <button
             type="button"
             onClick={() => setActiveTab('GR')}
-            className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition ${
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all duration-150 ${
               activeTab === 'GR'
-                ? 'bg-[#0F294A] text-white shadow-sm'
-                : 'text-slate-600 hover:bg-slate-50'
+                ? 'bg-[#0F766E] text-white shadow-xs'
+                : 'text-[#64748B] hover:bg-[#F6F8FA] hover:text-[#1E293B]'
             }`}
           >
             <PackagePlus className="h-3.5 w-3.5" />
-            <span>Goods Receipt</span>
+            <span>Barang Masuk (PO / FG)</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab('GI')}
-            className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition ${
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all duration-150 ${
               activeTab === 'GI'
-                ? 'bg-[#0F294A] text-white shadow-sm'
-                : 'text-slate-600 hover:bg-slate-50'
+                ? 'bg-[#0F766E] text-white shadow-xs'
+                : 'text-[#64748B] hover:bg-[#F6F8FA] hover:text-[#1E293B]'
             }`}
           >
-            <ScanBarcode className="h-3.5 w-3.5" />
-            <span>Transfer</span>
+            <Store className="h-3.5 w-3.5" />
+            <span>Kirim ke Cabang</span>
           </button>
         </div>
 
         {goldVaultByKarat.length > 0 && (
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <ShieldCheck className="h-3.5 w-3.5 text-amber-600" />
+            <ShieldCheck className="h-4 w-4 text-[#B45309]" />
             {goldVaultByKarat.map((g) => (
               <span
                 key={g.karat_spec}
-                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-mono text-[11px] font-semibold text-slate-800 tabular-nums"
+                className="rounded-xl border border-[#FDE68A] bg-[#FFFBEB] px-3 py-1 font-mono text-xs font-semibold text-[#B45309] tabular-nums"
               >
                 {g.karat_spec}: {formatFixed(g.vault_gram)}g
               </span>
@@ -446,109 +462,135 @@ export default function WarehouseMIGO({ onNotify, refreshKey }) {
       </div>
 
       {/* ========================================= */}
-      {/* TAB 1: FAST SPK ISSUE                     */}
+      {/* TAB 1: KELUARKAN KE SPK (1-2-3 FLOW)      */}
       {/* ========================================= */}
       {activeTab === 'FAST_SPK' && (
         <div className="space-y-4">
           <div className="card-panel p-5">
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-              <select
-                value={batchSpk}
-                onChange={(e) => setBatchSpk(e.target.value)}
-                aria-label="Nomor SPK"
-                className="input-field h-10 border-amber-300 bg-amber-50/30 font-mono text-xs font-semibold"
-              >
-                {(activeSpkOptions.length > 0 ? activeSpkOptions : spkOrders).map((spk) => (
-                  <option key={spk.spk_number} value={spk.spk_number}>
-                    {spk.spk_number} · {spk.product_target}
-                  </option>
-                ))}
-              </select>
-
-              <form onSubmit={handleFastScanSubmit} className="flex gap-2">
-                <div className="relative flex-1">
-                  <ScanBarcode className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0F294A]" />
-                  <input
-                    ref={fastScanInputRef}
-                    type="text"
-                    value={fastScanCode}
-                    onChange={(e) => setFastScanCode(e.target.value.toUpperCase())}
-                    placeholder="Scan barcode + Enter..."
-                    className="input-field h-10 border-blue-200 bg-blue-50/20 pl-9 font-mono text-xs font-semibold focus:bg-white"
-                  />
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+              {/* Step 1 */}
+              <div className="space-y-2.5">
+                <div className="flex items-center gap-2">
+                  <span className="step-badge">1</span>
+                  <span className="text-sm font-bold text-[#1E293B]">Pilih Nomor SPK</span>
                 </div>
-
                 <select
-                  value={quickPickSerial}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setQuickPickSerial(val);
-                    if (val) addLotToCartBySerial(val);
-                  }}
-                  aria-label="Quick Pick Lot"
-                  className="input-field h-10 w-52 font-mono text-xs"
+                  value={batchSpk}
+                  onChange={(e) => setBatchSpk(e.target.value)}
+                  aria-label="Pilih Nomor SPK"
+                  className="input-field h-11 border-[#FDE68A] bg-[#FFFBEB]/50 font-mono text-xs font-semibold text-[#1E293B]"
                 >
-                  <option value="">Quick Pick Lot ({warehouseLots.length})</option>
-                  {warehouseLots.map((lot) => (
-                    <option key={lot.serial_number} value={lot.serial_number}>
-                      {lot.serial_number} · {lot.material_name} ({formatFixed(lot.qty_base)} {lot.base_uom})
+                  {(activeSpkOptions.length > 0 ? activeSpkOptions : spkOrders).map((spk) => (
+                    <option key={spk.spk_number} value={spk.spk_number}>
+                      {spk.spk_number} · {spk.product_target}
                     </option>
                   ))}
                 </select>
+              </div>
 
-                <button
-                  type="submit"
-                  disabled={addingToCart}
-                  title="Tambah ke antrean"
-                  className="btn-accent h-10 w-10 shrink-0 p-0"
-                >
-                  <Plus className="h-4 w-4" />
-                </button>
-              </form>
+              {/* Step 2 */}
+              <div className="space-y-2.5">
+                <div className="flex items-center gap-2">
+                  <span className="step-badge">2</span>
+                  <span className="text-sm font-bold text-[#1E293B]">Scan / Pilih Barang</span>
+                </div>
+                <form onSubmit={handleFastScanSubmit} className="flex flex-wrap gap-2 sm:flex-nowrap">
+                  <div className="relative flex-1">
+                    <ScanBarcode className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0F766E]" />
+                    <input
+                      ref={fastScanInputRef}
+                      type="text"
+                      value={fastScanCode}
+                      onChange={(e) => setFastScanCode(e.target.value.toUpperCase())}
+                      placeholder="Scan barcode lalu Enter..."
+                      className="input-field h-11 border-[#99F6E4] bg-[#F0FDFA]/50 pl-9 font-mono text-xs font-semibold focus:bg-white"
+                    />
+                  </div>
+
+                  <select
+                    value={quickPickSerial}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setQuickPickSerial(val);
+                      if (val) addLotToCartBySerial(val);
+                    }}
+                    aria-label="Pilih Barang dari Gudang"
+                    className="input-field h-11 w-full font-mono text-xs sm:w-52"
+                  >
+                    <option value="">Pilih Cepat ({warehouseLots.length} lot)</option>
+                    {warehouseLots.map((lot) => (
+                      <option key={lot.serial_number} value={lot.serial_number}>
+                        {lot.serial_number} · {lot.material_name} ({formatFixed(lot.qty_base)} {lot.base_uom})
+                      </option>
+                    ))}
+                  </select>
+
+                  <button
+                    type="submit"
+                    disabled={addingToCart}
+                    title="Tambah ke daftar"
+                    className="btn-primary h-11 w-11 shrink-0 p-0"
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                </form>
+              </div>
             </div>
           </div>
 
+          {/* Step 3: Daftar & Simpan */}
           <div className="card-panel overflow-hidden">
+            <div className="flex items-center justify-between border-b border-[#E2E8F0] px-5 py-3.5">
+              <div className="flex items-center gap-2">
+                <span className="step-badge">3</span>
+                <span className="text-sm font-bold text-[#1E293B]">Daftar &amp; Simpan Pengeluaran</span>
+                <InfoTip text="Periksa jumlah barang lalu klik Simpan Pengeluaran atau tekan Ctrl + Enter." />
+              </div>
+              <span className="rounded-full bg-[#F6F8FA] px-2.5 py-0.5 font-mono text-xs font-semibold text-[#64748B]">
+                {batchCart.length} barang
+              </span>
+            </div>
+
             {batchCart.length === 0 ? (
-              <div className="flex items-center justify-center gap-2 py-12 text-xs text-slate-400">
-                <ScanBarcode className="h-4 w-4" />
-                <span>Scan atau pilih lot untuk mengisi antrean SPK</span>
+              <div className="flex items-center justify-center gap-2 py-12 text-sm text-[#64748B]">
+                <ScanBarcode className="h-4 w-4 text-[#94A3B8]" />
+                <span>Scan barcode atau pilih barang di langkah 2</span>
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <table className="w-full text-left text-sm">
+                  <thead className="border-b border-[#E2E8F0] bg-[#F6F8FA] text-xs font-semibold uppercase tracking-wide text-[#64748B]">
                     <tr>
-                      <th className="px-5 py-3">Serial</th>
-                      <th className="px-4 py-3">Material</th>
-                      <th className="px-3 py-3 text-right">Saldo Lot</th>
-                      <th className="px-3 py-3">Qty Base</th>
-                      <th className="px-3 py-3">Qty Alt</th>
-                      <th className="px-5 py-3 text-center">Aksi</th>
+                      <th className="px-5 py-3">Kode Lot</th>
+                      <th className="px-4 py-3">Nama Barang</th>
+                      <th className="px-3 py-3 text-right">Stok Tersedia</th>
+                      <th className="px-3 py-3">Jumlah Utama</th>
+                      <th className="px-3 py-3">Satuan Otomatis</th>
+                      <th className="px-5 py-3 text-center">Hapus</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[#E2E8F0]/70">
                     {batchCart.map((item) => {
                       const qBase = Number(item.qty_base);
                       const isOver = !Number.isFinite(qBase) || qBase <= 0 || qBase > Number(item.lot.qty_base);
                       return (
-                        <tr key={item.lot.serial_number} className={isOver ? 'bg-rose-50/50' : ''}>
-                          <td className="px-5 py-3.5 font-mono font-semibold text-[#0F294A]">
+                        <tr key={item.lot.serial_number} className={isOver ? 'bg-[#FEF2F2]/70' : ''}>
+                          <td className="px-5 py-3.5 font-mono text-xs font-semibold text-[#0F766E]">
                             {item.lot.serial_number}
                           </td>
                           <td className="px-4 py-3.5">
-                            <div className="flex items-center gap-1.5">
-                              <span className="font-medium text-slate-900">{item.lot.material_name}</span>
+                            <div className="flex items-center gap-2">
+                              <span className="font-medium text-[#1E293B]">{item.lot.material_name}</span>
                               <KaratBadge karat={item.lot.karat_spec} />
                             </div>
                           </td>
-                          <td className="px-3 py-3.5 text-right font-mono tabular-nums whitespace-nowrap text-slate-600">
+                          <td className="px-3 py-3.5 text-right font-mono text-xs tabular-nums whitespace-nowrap text-[#64748B]">
                             {formatFixed(item.lot.qty_base)} {item.lot.base_uom}
-                            <span className="mx-1 text-slate-300">|</span>
+                            <span className="mx-1.5 text-[#CBD5E1]">|</span>
                             {formatNum(item.lot.qty_alt)} {item.lot.alt_uom}
                           </td>
                           <td className="px-3 py-3.5">
-                            <div className="relative w-32">
+                            <div className="relative w-36">
                               <input
                                 type="number"
                                 step="any"
@@ -556,32 +598,32 @@ export default function WarehouseMIGO({ onNotify, refreshKey }) {
                                 max={item.lot.qty_base}
                                 value={item.qty_base}
                                 onChange={(e) => updateCartItemBase(item.lot.serial_number, e.target.value)}
-                                className={`input-field h-8 pr-12 font-mono text-xs font-semibold ${
-                                  isOver ? 'border-rose-400' : ''
+                                className={`input-field h-9 pr-14 font-mono text-xs font-semibold ${
+                                  isOver ? 'border-[#DC2626]' : ''
                                 }`}
                               />
-                              <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-slate-400">
+                              <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-[#64748B]">
                                 {item.lot.base_uom}
                               </span>
                             </div>
                             {isOver && (
-                              <span className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold text-rose-600">
+                              <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[#B91C1C]">
                                 <AlertTriangle className="h-3 w-3" />
-                                Melebihi saldo
+                                Melebihi stok
                               </span>
                             )}
                           </td>
                           <td className="px-3 py-3.5">
-                            <div className="relative w-32">
+                            <div className="relative w-36">
                               <input
                                 type="number"
                                 step="any"
                                 min="0.01"
                                 value={item.qty_alt}
                                 onChange={(e) => updateCartItemAlt(item.lot.serial_number, e.target.value)}
-                                className="input-field h-8 pr-12 font-mono text-xs font-semibold"
+                                className="input-field h-9 pr-14 font-mono text-xs font-semibold"
                               />
-                              <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-slate-400">
+                              <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-[#64748B]">
                                 {item.lot.alt_uom}
                               </span>
                             </div>
@@ -590,8 +632,8 @@ export default function WarehouseMIGO({ onNotify, refreshKey }) {
                             <button
                               type="button"
                               onClick={() => removeCartItem(item.lot.serial_number)}
-                              title="Hapus"
-                              className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                              title="Hapus dari daftar"
+                              className="rounded-lg p-1.5 text-[#94A3B8] transition hover:bg-[#FEF2F2] hover:text-[#B91C1C]"
                             >
                               <Trash2 className="h-4 w-4" />
                             </button>
@@ -604,21 +646,20 @@ export default function WarehouseMIGO({ onNotify, refreshKey }) {
               </div>
             )}
 
-            <div className="flex items-center justify-between border-t border-slate-200/80 bg-slate-50/70 px-5 py-3">
-              <div className="flex items-center gap-2 text-xs text-slate-600">
-                <span className="font-mono font-semibold text-slate-900">{batchCart.length} item</span>
-                <InfoTip text="Tekan Ctrl + Enter untuk langsung memproses seluruh antrean ke SPK secara atomik." />
-              </div>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] bg-[#F6F8FA] px-5 py-3.5">
+              <span className="text-xs font-medium text-[#64748B]">
+                Tujuan: <strong className="font-mono text-[#1E293B]">{batchSpk || '-'}</strong>
+              </span>
 
               <button
                 type="button"
                 disabled={batchCart.length === 0 || hasOverdrawItem || submittingBatch}
                 onClick={handleProcessBatchSpk}
-                className="btn-gold px-5"
+                className="btn-primary px-5"
               >
-                <Zap className="h-4 w-4" />
-                <span>{submittingBatch ? 'Memproses...' : 'Proses Semua ke SPK'}</span>
-                <kbd className="ml-1 hidden rounded bg-black/15 px-1.5 py-0.5 font-mono text-[10px] sm:inline">
+                <Check className="h-4 w-4" />
+                <span>{submittingBatch ? 'Menyimpan...' : 'Simpan Pengeluaran'}</span>
+                <kbd className="ml-1 hidden rounded bg-white/15 px-1.5 py-0.5 font-mono text-[10px] sm:inline">
                   Ctrl+↵
                 </kbd>
               </button>
@@ -628,48 +669,58 @@ export default function WarehouseMIGO({ onNotify, refreshKey }) {
       )}
 
       {/* ========================================= */}
-      {/* TAB 2: GOODS RECEIPT (2-COL GRID)         */}
+      {/* TAB 2: BARANG MASUK (PO / FG) (1-2-3)     */}
       {/* ========================================= */}
       {activeTab === 'GR' && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="card-panel p-6">
-            <div className="mb-5 flex items-center justify-between">
-              <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs">
+          <form onSubmit={handleSubmitGr} className="card-panel space-y-5 p-6">
+            {/* Step 1: Sumber Barang */}
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="step-badge">1</span>
+                  <span className="text-sm font-bold text-[#1E293B]">Pilih Sumber Barang</span>
+                </div>
+
+                {activeMaterial && isPreciousMetal(activeMaterial.karat_spec) && (
+                  <span className="rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-2.5 py-1 font-mono text-xs font-semibold text-[#B45309]">
+                    Saldo {activeMaterial.karat_spec}:{' '}
+                    {formatFixed(activeKaratVault?.vault_gram ?? activeMaterial.vault_qty_base)}g
+                  </span>
+                )}
+              </div>
+
+              <div className="inline-flex rounded-xl border border-[#E2E8F0] bg-[#F6F8FA] p-1 text-xs">
                 <button
                   type="button"
                   onClick={() => handleReceiptTypeChange('GR_PO')}
-                  className={`rounded-md px-3 py-1 font-medium transition ${
-                    receiptType === 'GR_PO' ? 'bg-blue-700 text-white' : 'text-slate-600'
+                  className={`rounded-lg px-3.5 py-1.5 font-semibold transition ${
+                    receiptType === 'GR_PO'
+                      ? 'bg-[#0F766E] text-white'
+                      : 'text-[#64748B] hover:text-[#1E293B]'
                   }`}
                 >
-                  GR PO
+                  Dari Pemasok (PO)
                 </button>
                 <button
                   type="button"
                   onClick={() => handleReceiptTypeChange('GR_FG')}
-                  className={`rounded-md px-3 py-1 font-medium transition ${
-                    receiptType === 'GR_FG' ? 'bg-amber-600 text-white' : 'text-slate-600'
+                  className={`rounded-lg px-3.5 py-1.5 font-semibold transition ${
+                    receiptType === 'GR_FG'
+                      ? 'bg-[#B45309] text-white'
+                      : 'text-[#64748B] hover:text-[#1E293B]'
                   }`}
                 >
-                  GR FG (SPK)
+                  Hasil Produksi (SPK)
                 </button>
               </div>
 
-              {activeMaterial && isPreciousMetal(activeMaterial.karat_spec) && (
-                <span className="font-mono text-[11px] font-semibold text-amber-800">
-                  Saldo {activeMaterial.karat_spec}:{' '}
-                  {formatFixed(activeKaratVault?.vault_gram ?? activeMaterial.vault_qty_base)}g
-                </span>
-              )}
-            </div>
-
-            <form onSubmit={handleSubmitGr} className="space-y-4">
               {receiptType === 'GR_PO' ? (
                 <select
                   required
                   value={selectedPo}
                   onChange={(e) => handleSelectPo(e.target.value)}
-                  className="input-field font-mono text-xs"
+                  className="input-field h-11 font-mono text-xs"
                 >
                   {purchaseOrders.map((po) => (
                     <option key={po.po_number} value={po.po_number}>
@@ -678,12 +729,12 @@ export default function WarehouseMIGO({ onNotify, refreshKey }) {
                   ))}
                 </select>
               ) : (
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <select
                     required
                     value={selectedSpkForGr}
                     onChange={(e) => handleSelectSpkForGr(e.target.value)}
-                    className="input-field font-mono text-xs"
+                    className="input-field h-11 font-mono text-xs"
                   >
                     {spkOrders.map((spk) => (
                       <option key={spk.spk_number} value={spk.spk_number}>
@@ -695,7 +746,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey }) {
                     required
                     value={grMaterialId}
                     onChange={(e) => setGrMaterialId(e.target.value)}
-                    className="input-field text-xs"
+                    className="input-field h-11 text-xs"
                   >
                     {materials.map((m) => (
                       <option key={m.id} value={m.id}>
@@ -707,19 +758,28 @@ export default function WarehouseMIGO({ onNotify, refreshKey }) {
               )}
 
               {activeMaterial && (
-                <div className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-xs ring-1 ring-slate-200/80">
-                  <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#F6F8FA] px-3.5 py-2.5 text-xs ring-1 ring-[#E2E8F0]">
+                  <div className="flex items-center gap-2">
                     <CategoryBadge category={activeMaterial.category} />
                     <KaratBadge karat={activeMaterial.karat_spec} />
-                    <span className="font-medium text-slate-800">{activeMaterial.name}</span>
+                    <span className="font-semibold text-[#1E293B]">{activeMaterial.name}</span>
                   </div>
-                  <span className="font-mono text-[11px] text-slate-500">
+                  <span className="font-mono text-xs text-[#64748B]">
                     1 {activeMaterial.alt_uom} = {activeMaterial.conversion_rate} {activeMaterial.base_uom}
                   </span>
                 </div>
               )}
+            </div>
 
+            {/* Step 2: Jumlah & Satuan Otomatis */}
+            <div className="space-y-3 border-t border-[#E2E8F0] pt-4">
               <div className="flex items-center gap-2">
+                <span className="step-badge">2</span>
+                <span className="text-sm font-bold text-[#1E293B]">Jumlah &amp; Satuan Otomatis</span>
+                <InfoTip text="Isi salah satu kolom, satuan pasangannya otomatis terhitung." />
+              </div>
+
+              <div className="flex items-center gap-2.5">
                 <div className="relative flex-1">
                   <input
                     required
@@ -728,14 +788,14 @@ export default function WarehouseMIGO({ onNotify, refreshKey }) {
                     min="0.01"
                     value={qtyBase}
                     onChange={(e) => handleQtyBaseChange(e.target.value)}
-                    placeholder={`Qty (${activeMaterial?.base_uom || 'Base'})`}
-                    className="input-field pr-14 font-mono font-semibold"
+                    placeholder={`Jumlah (${activeMaterial?.base_uom || 'Utama'})`}
+                    className="input-field h-11 pr-16 font-mono font-semibold"
                   />
-                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">
-                    {activeMaterial?.base_uom || 'Base'}
+                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-[#64748B]">
+                    {activeMaterial?.base_uom || 'Utama'}
                   </span>
                 </div>
-                <ArrowLeftRight className="h-4 w-4 shrink-0 text-blue-600" />
+                <ArrowLeftRight className="h-4 w-4 shrink-0 text-[#0F766E]" />
                 <div className="relative flex-1">
                   <input
                     required
@@ -744,20 +804,20 @@ export default function WarehouseMIGO({ onNotify, refreshKey }) {
                     min="0.01"
                     value={qtyAlt}
                     onChange={(e) => handleQtyAltChange(e.target.value)}
-                    placeholder={`Qty (${activeMaterial?.alt_uom || 'Alt'})`}
-                    className="input-field pr-14 font-mono font-semibold"
+                    placeholder={`Jumlah (${activeMaterial?.alt_uom || 'Alternatif'})`}
+                    className="input-field h-11 pr-16 font-mono font-semibold"
                   />
-                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-slate-400">
+                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-[#64748B]">
                     {activeMaterial?.alt_uom || 'Alt'}
                   </span>
                 </div>
               </div>
 
               {receiptType === 'GR_FG' && activeMaterial && isPreciousMetal(activeMaterial.karat_spec) && (
-                <div className="flex items-center justify-between rounded-lg border border-amber-200 bg-amber-50/50 px-3.5 py-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-900">
-                    <Scale className="h-3.5 w-3.5 text-amber-600" />
-                    Susut (Gram)
+                <div className="flex items-center justify-between rounded-xl border border-[#FDE68A] bg-[#FFFBEB] px-4 py-2.5">
+                  <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#B45309]">
+                    <Scale className="h-4 w-4" />
+                    Susut Emas (Gram)
                   </span>
                   <input
                     type="number"
@@ -766,37 +826,41 @@ export default function WarehouseMIGO({ onNotify, refreshKey }) {
                     value={grShrinkage}
                     onChange={(e) => setGrShrinkage(e.target.value)}
                     placeholder="0.00"
-                    className="input-field h-8 w-28 font-mono text-xs font-semibold"
+                    className="input-field h-9 w-28 font-mono text-xs font-semibold"
                   />
                 </div>
               )}
+            </div>
 
-              <div className="flex items-center justify-between pt-2">
-                <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-slate-600">
+            {/* Step 3: Simpan */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] pt-4">
+              <div className="flex items-center gap-2">
+                <span className="step-badge">3</span>
+                <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[#475569]">
                   <input
                     type="checkbox"
                     checked={markDone}
                     onChange={(e) => setMarkDone(e.target.checked)}
-                    className="h-4 w-4 rounded border-slate-300 text-blue-700"
+                    className="h-4 w-4 rounded border-[#CBD5E1] accent-[#0F766E]"
                   />
-                  <span>{receiptType === 'GR_PO' ? 'Close PO' : 'Complete SPK'}</span>
+                  <span>{receiptType === 'GR_PO' ? 'Tandai PO Selesai' : 'Tandai SPK Selesai'}</span>
                 </label>
-
-                <button type="submit" disabled={submittingGr} className="btn-primary">
-                  <Sparkles className="h-4 w-4" />
-                  <span>{submittingGr ? 'Memproses...' : 'Posting GR'}</span>
-                </button>
               </div>
-            </form>
-          </div>
+
+              <button type="submit" disabled={submittingGr} className="btn-primary px-5">
+                <Sparkles className="h-4 w-4" />
+                <span>{submittingGr ? 'Menyimpan...' : 'Simpan & Buat Barcode'}</span>
+              </button>
+            </div>
+          </form>
 
           <div>
             {generatedResult ? (
               <BarcodeCard lot={generatedResult.lot} docNumber={generatedResult.docNumber} />
             ) : (
-              <div className="card-panel flex h-full min-h-[260px] items-center justify-center gap-2 text-xs text-slate-400">
-                <ScanBarcode className="h-5 w-5" />
-                <span>Label barcode muncul otomatis setelah Posting GR</span>
+              <div className="card-panel flex h-full min-h-[280px] items-center justify-center gap-2.5 text-sm text-[#64748B]">
+                <ScanBarcode className="h-5 w-5 text-[#94A3B8]" />
+                <span>Label barcode muncul otomatis setelah disimpan</span>
               </div>
             )}
           </div>
@@ -804,24 +868,29 @@ export default function WarehouseMIGO({ onNotify, refreshKey }) {
       )}
 
       {/* ========================================= */}
-      {/* TAB 3: TRANSFER / SCAN TUNGGAL (2-COL)    */}
+      {/* TAB 3: KIRIM KE CABANG (1-2-3 FLOW)       */}
       {/* ========================================= */}
       {activeTab === 'GI' && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div className="card-panel space-y-4 p-6">
+            <div className="flex items-center gap-2">
+              <span className="step-badge">1</span>
+              <span className="text-sm font-bold text-[#1E293B]">Scan / Pilih Barcode Lot</span>
+            </div>
+
             <form onSubmit={handleScanSubmit} className="flex gap-2">
               <div className="relative flex-1">
-                <ScanBarcode className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0F294A]" />
+                <ScanBarcode className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#0F766E]" />
                 <input
                   ref={scanInputRef}
                   type="text"
                   value={scanCode}
                   onChange={(e) => setScanCode(e.target.value.toUpperCase())}
-                  placeholder="Scan serial + Enter..."
-                  className="input-field h-10 border-blue-200 bg-blue-50/20 pl-9 font-mono text-xs font-semibold focus:bg-white"
+                  placeholder="Scan kode lot lalu Enter..."
+                  className="input-field h-11 border-[#99F6E4] bg-[#F0FDFA]/50 pl-9 font-mono text-xs font-semibold focus:bg-white"
                 />
               </div>
-              <button type="submit" disabled={scanning} className="btn-accent h-10 px-4 text-xs">
+              <button type="submit" disabled={scanning} className="btn-primary h-11 px-4 text-xs">
                 {scanning ? '...' : 'Cari'}
               </button>
             </form>
@@ -829,10 +898,10 @@ export default function WarehouseMIGO({ onNotify, refreshKey }) {
             <select
               value={scanCode}
               onChange={(e) => handleSimulateScan(e.target.value)}
-              aria-label="Simulasi Scan"
-              className="input-field font-mono text-xs"
+              aria-label="Pilih Lot Tersedia"
+              className="input-field h-11 font-mono text-xs"
             >
-              <option value="">Simulasi Scan ({availableLots.length} lot)</option>
+              <option value="">Pilih Cepat Lot ({availableLots.length} tersedia)</option>
               {availableLots.map((lot) => (
                 <option key={lot.serial_number} value={lot.serial_number}>
                   {lot.serial_number} · {lot.material_name} ({formatFixed(lot.qty_base)} {lot.base_uom})
@@ -840,13 +909,13 @@ export default function WarehouseMIGO({ onNotify, refreshKey }) {
               ))}
             </select>
 
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-2">
               {availableLots.slice(0, 4).map((lot) => (
                 <button
                   key={lot.serial_number}
                   type="button"
                   onClick={() => handleSimulateScan(lot.serial_number)}
-                  className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 font-mono text-[11px] text-slate-700 transition hover:border-blue-400 hover:bg-blue-50"
+                  className="rounded-lg border border-[#E2E8F0] bg-[#F6F8FA] px-2.5 py-1 font-mono text-xs text-[#475569] transition hover:border-[#0F766E]/40 hover:bg-[#F0FDFA] hover:text-[#0F766E]"
                 >
                   {lot.serial_number}
                 </button>
@@ -859,10 +928,10 @@ export default function WarehouseMIGO({ onNotify, refreshKey }) {
               <div className="card-panel space-y-4 p-6">
                 <div className="flex items-start justify-between">
                   <div>
-                    <div className="font-mono text-xs font-semibold text-blue-700">
+                    <div className="font-mono text-xs font-semibold text-[#0F766E]">
                       {scannedLot.serial_number}
                     </div>
-                    <h4 className="mt-0.5 text-sm font-bold text-slate-900">
+                    <h4 className="mt-0.5 text-sm font-bold text-[#1E293B]">
                       {scannedLot.material_name}
                     </h4>
                   </div>
@@ -872,10 +941,10 @@ export default function WarehouseMIGO({ onNotify, refreshKey }) {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3.5 py-2.5 text-xs">
-                  <span className="font-mono font-semibold text-slate-900 tabular-nums">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#F6F8FA] px-4 py-3 text-xs">
+                  <span className="font-mono text-sm font-semibold text-[#1E293B] tabular-nums">
                     {formatFixed(scannedLot.qty_base)} {scannedLot.base_uom}
-                    <span className="mx-1.5 text-slate-300">|</span>
+                    <span className="mx-1.5 text-[#CBD5E1]">|</span>
                     {formatNum(scannedLot.qty_alt)} {scannedLot.alt_uom}
                   </span>
                   <div className="flex items-center gap-1.5">
@@ -885,92 +954,102 @@ export default function WarehouseMIGO({ onNotify, refreshKey }) {
                 </div>
 
                 {isPreciousMetal(scannedLot.karat_spec) && (
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-amber-800">Saldo {scannedLot.karat_spec}</span>
-                    <span className="font-mono font-semibold text-slate-700 tabular-nums">
+                  <div className="flex items-center justify-between rounded-xl border border-[#FDE68A] bg-[#FFFBEB] px-3.5 py-2 text-xs">
+                    <span className="font-semibold text-[#B45309]">Saldo {scannedLot.karat_spec}</span>
+                    <span className="font-mono font-semibold text-[#1E293B] tabular-nums">
                       Gudang {formatFixed(scannedKaratVault?.vault_gram ?? scannedLot.material_vault_qty)}g · SPK{' '}
                       {formatFixed(scannedKaratVault?.spk_gram ?? scannedLot.material_spk_qty)}g
                     </span>
                   </div>
                 )}
 
-                <div className="grid grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    disabled={scannedLot.location !== 'GUDANG_UTAMA'}
-                    onClick={() => setTargetType('SPK')}
-                    className={`flex items-center justify-center gap-2 rounded-lg border py-2.5 text-xs font-semibold transition disabled:opacity-40 ${
-                      targetType === 'SPK'
-                        ? 'border-amber-500 bg-amber-50 text-amber-900'
-                        : 'border-slate-200 bg-white text-slate-600'
-                    }`}
-                  >
-                    <Factory className="h-4 w-4 text-amber-600" />
-                    <span>SPK</span>
-                  </button>
+                <div className="space-y-2.5 border-t border-[#E2E8F0] pt-3">
+                  <div className="flex items-center gap-2">
+                    <span className="step-badge">2</span>
+                    <span className="text-sm font-bold text-[#1E293B]">Pilih Tujuan</span>
+                  </div>
 
-                  <button
-                    type="button"
-                    onClick={() => setTargetType('MARKETING')}
-                    className={`flex items-center justify-center gap-2 rounded-lg border py-2.5 text-xs font-semibold transition ${
-                      targetType === 'MARKETING'
-                        ? 'border-emerald-500 bg-emerald-50 text-emerald-900'
-                        : 'border-slate-200 bg-white text-slate-600'
-                    }`}
-                  >
-                    <Store className="h-4 w-4 text-emerald-600" />
-                    <span>Cabang</span>
-                  </button>
+                  <div className="grid grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setTargetType('MARKETING')}
+                      className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-semibold transition ${
+                        targetType === 'MARKETING'
+                          ? 'border-[#0F766E] bg-[#F0FDFA] text-[#0F766E]'
+                          : 'border-[#E2E8F0] bg-white text-[#64748B] hover:bg-[#F6F8FA]'
+                      }`}
+                    >
+                      <Store className="h-4 w-4" />
+                      <span>Cabang Marketing</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={scannedLot.location !== 'GUDANG_UTAMA'}
+                      onClick={() => setTargetType('SPK')}
+                      className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-semibold transition disabled:opacity-40 ${
+                        targetType === 'SPK'
+                          ? 'border-[#B45309] bg-[#FFFBEB] text-[#B45309]'
+                          : 'border-[#E2E8F0] bg-white text-[#64748B] hover:bg-[#F6F8FA]'
+                      }`}
+                    >
+                      <Factory className="h-4 w-4" />
+                      <span>Produksi (SPK)</span>
+                    </button>
+                  </div>
+
+                  {targetType === 'SPK' && (
+                    <select
+                      value={targetSpk}
+                      onChange={(e) => setTargetSpk(e.target.value)}
+                      className="input-field h-10 font-mono text-xs"
+                    >
+                      {(activeSpkOptions.length > 0 ? activeSpkOptions : spkOrders).map((spk) => (
+                        <option key={spk.spk_number} value={spk.spk_number}>
+                          {spk.spk_number} · {spk.product_target}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+
+                  {isPreciousMetal(scannedLot.karat_spec) && scannedLot.location === 'PRODUKSI_SPK' && (
+                    <div className="flex items-center justify-between rounded-xl border border-[#FDE68A] bg-[#FFFBEB] px-3.5 py-2 text-xs">
+                      <span className="font-semibold text-[#B45309]">Susut Emas (Gram)</span>
+                      <input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        value={giShrinkage}
+                        onChange={(e) => setGiShrinkage(e.target.value)}
+                        className="input-field h-8 w-24 font-mono text-xs"
+                      />
+                    </div>
+                  )}
                 </div>
 
-                {targetType === 'SPK' && (
-                  <select
-                    value={targetSpk}
-                    onChange={(e) => setTargetSpk(e.target.value)}
-                    className="input-field font-mono text-xs"
+                <div className="flex items-center gap-2.5 border-t border-[#E2E8F0] pt-3">
+                  <span className="step-badge">3</span>
+                  <button
+                    type="button"
+                    disabled={submittingGi}
+                    onClick={handleProcessGi}
+                    className={targetType === 'SPK' ? 'btn-gold flex-1' : 'btn-primary flex-1'}
                   >
-                    {(activeSpkOptions.length > 0 ? activeSpkOptions : spkOrders).map((spk) => (
-                      <option key={spk.spk_number} value={spk.spk_number}>
-                        {spk.spk_number} · {spk.product_target}
-                      </option>
-                    ))}
-                  </select>
-                )}
-
-                {isPreciousMetal(scannedLot.karat_spec) && scannedLot.location === 'PRODUKSI_SPK' && (
-                  <div className="flex items-center justify-between rounded-lg border border-amber-200 bg-amber-50/50 px-3 py-2 text-xs">
-                    <span className="font-semibold text-amber-900">Susut (g)</span>
-                    <input
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      value={giShrinkage}
-                      onChange={(e) => setGiShrinkage(e.target.value)}
-                      className="input-field h-7 w-24 font-mono text-xs"
-                    />
-                  </div>
-                )}
-
-                <button
-                  type="button"
-                  disabled={submittingGi}
-                  onClick={handleProcessGi}
-                  className={targetType === 'SPK' ? 'btn-gold w-full' : 'btn-primary w-full'}
-                >
-                  <span>
-                    {submittingGi
-                      ? 'Memproses...'
-                      : targetType === 'SPK'
-                      ? `Keluarkan ke ${targetSpk}`
-                      : 'Transfer ke Cabang'}
-                  </span>
-                  <ArrowRight className="h-4 w-4" />
-                </button>
+                    <span>
+                      {submittingGi
+                        ? 'Memproses...'
+                        : targetType === 'SPK'
+                        ? `Keluarkan ke ${targetSpk}`
+                        : 'Kirim ke Cabang Marketing'}
+                    </span>
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
             ) : (
-              <div className="card-panel flex h-full min-h-[240px] items-center justify-center gap-2 text-xs text-slate-400">
-                <ScanBarcode className="h-5 w-5" />
-                <span>Scan atau pilih lot untuk transfer</span>
+              <div className="card-panel flex h-full min-h-[260px] items-center justify-center gap-2.5 text-sm text-[#64748B]">
+                <ScanBarcode className="h-5 w-5 text-[#94A3B8]" />
+                <span>Scan atau pilih lot di langkah 1</span>
               </div>
             )}
           </div>

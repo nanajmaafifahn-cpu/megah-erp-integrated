@@ -17,7 +17,7 @@ export default function StockMovementsMB51({ onNotify, refreshKey }) {
       setMovements(res.movements || []);
       setSummary(res.summary || []);
     } catch (err) {
-      onNotify?.('error', err.message);
+      onNotify?.('error', err.message || 'Gagal memuat riwayat stok');
     } finally {
       setLoading(false);
     }
@@ -31,35 +31,36 @@ export default function StockMovementsMB51({ onNotify, refreshKey }) {
 
   return (
     <div className="space-y-4">
-      <div className="card-panel flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+      <div className="card-panel flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari doc / serial / ref..."
-              className="input-field h-8 w-52 pl-8 text-xs"
+              placeholder="Cari dokumen / kode lot / ref..."
+              className="input-field h-9 w-56 pl-9 text-xs"
             />
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
             {[
               { key: '', label: 'Semua' },
-              { key: 'GR_PO', label: `GR PO (${getCount('GR_PO')})` },
-              { key: 'GI_SPK', label: `GI SPK (${getCount('GI_SPK')})` },
-              { key: 'GR_FG', label: `GR FG (${getCount('GR_FG')})` },
-              { key: 'TRANSFER_MKT', label: `TRF (${getCount('TRANSFER_MKT')})` },
+              { key: 'GR_PO', label: `Masuk PO (${getCount('GR_PO')})` },
+              { key: 'GI_SPK', label: `Keluar SPK (${getCount('GI_SPK')})` },
+              { key: 'GR_FG', label: `Hasil FG (${getCount('GR_FG')})` },
+              { key: 'TRANSFER_MKT', label: `Kirim Cabang (${getCount('TRANSFER_MKT')})` },
+              { key: 'SALES_OUT', label: `Terjual (${getCount('SALES_OUT')})` },
             ].map((item) => (
               <button
                 key={item.key || 'ALL'}
                 type="button"
                 onClick={() => setMovementType(item.key)}
-                className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
+                className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all duration-150 active:scale-[0.97] ${
                   movementType === item.key
-                    ? 'border-[#0F294A] bg-[#0F294A] text-white'
-                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                    ? 'border-[#0F766E] bg-[#0F766E] text-white shadow-xs'
+                    : 'border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F6F8FA] hover:text-[#1E293B]'
                 }`}
               >
                 {item.label}
@@ -68,77 +69,77 @@ export default function StockMovementsMB51({ onNotify, refreshKey }) {
           </div>
         </div>
 
-        <span className="font-mono text-xs text-slate-400">{movements.length} doc</span>
+        <span className="font-mono text-xs text-[#64748B]">{movements.length} catatan</span>
       </div>
 
       <div className="card-panel overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-[#E2E8F0] bg-[#F6F8FA] text-xs font-semibold uppercase tracking-wide text-[#64748B]">
               <tr>
-                <th className="px-5 py-3">Doc</th>
-                <th className="px-3 py-3">Waktu</th>
-                <th className="px-3 py-3">Tipe</th>
-                <th className="px-3 py-3">Serial</th>
-                <th className="px-4 py-3">Material</th>
-                <th className="px-3 py-3 text-right">Qty (Dual UOM)</th>
-                <th className="px-4 py-3">Alur</th>
-                <th className="px-5 py-3">Ref</th>
+                <th className="px-5 py-3.5">Dokumen</th>
+                <th className="px-3 py-3.5">Waktu</th>
+                <th className="px-3 py-3.5">Jenis</th>
+                <th className="px-3 py-3.5">Kode Lot</th>
+                <th className="px-4 py-3.5">Nama Barang</th>
+                <th className="px-3 py-3.5 text-right">Jumlah</th>
+                <th className="px-4 py-3.5">Perpindahan</th>
+                <th className="px-5 py-3.5">Referensi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#E2E8F0]/70">
               {movements.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-5 py-10 text-center text-slate-400">
-                    {loading ? 'Memuat...' : 'Tidak ada mutasi'}
+                  <td colSpan={8} className="px-5 py-10 text-center text-sm text-[#64748B]">
+                    {loading ? 'Memuat data...' : 'Belum ada riwayat perpindahan stok'}
                   </td>
                 </tr>
               ) : (
                 movements.map((mv) => (
-                  <tr key={mv.doc_number} className="transition-colors hover:bg-slate-50/90">
-                    <td className="px-5 py-3.5 font-mono font-semibold text-[#0F294A]">
+                  <tr key={mv.doc_number} className="transition-colors hover:bg-[#F6F8FA]">
+                    <td className="px-5 py-3.5 font-mono text-xs font-semibold text-[#0F766E]">
                       {mv.doc_number}
                     </td>
-                    <td className="px-3 py-3.5 font-mono text-[11px] text-slate-400 whitespace-nowrap">
+                    <td className="px-3 py-3.5 font-mono text-xs text-[#64748B] whitespace-nowrap">
                       {mv.created_at}
                     </td>
                     <td className="px-3 py-3.5">
                       <MovementTypeBadge type={mv.movement_type} />
                     </td>
-                    <td className="px-3 py-3.5 font-mono text-[11px] text-slate-700">
+                    <td className="px-3 py-3.5 font-mono text-xs text-[#1E293B]">
                       {mv.serial_number}
                     </td>
                     <td className="px-4 py-3.5">
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-2">
                         <CategoryBadge category={mv.category} />
-                        <span className="font-medium text-slate-900">{mv.material_name}</span>
+                        <span className="font-medium text-[#1E293B]">{mv.material_name}</span>
                       </div>
                     </td>
-                    <td className="px-3 py-3.5 text-right font-mono tabular-nums whitespace-nowrap">
-                      <span className="font-semibold text-slate-900">
+                    <td className="px-3 py-3.5 text-right font-mono text-xs tabular-nums whitespace-nowrap">
+                      <span className="font-semibold text-[#1E293B]">
                         {formatFixed(mv.qty_base)} {mv.base_uom}
                       </span>
-                      <span className="mx-1.5 text-slate-300">|</span>
-                      <span className="text-slate-500">
+                      <span className="mx-1.5 text-[#CBD5E1]">|</span>
+                      <span className="text-[#64748B]">
                         {formatNum(mv.qty_alt)} {mv.alt_uom}
                       </span>
                       {Number(mv.shrinkage_gram) > 0 && (
                         <span
-                          title="Susut produksi"
-                          className="ml-2 inline-flex items-center gap-0.5 rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 ring-1 ring-amber-200"
+                          title="Susut emas produksi"
+                          className="ml-2 inline-flex items-center gap-0.5 rounded-md border border-[#FDE68A] bg-[#FFFBEB] px-1.5 py-0.5 text-[11px] font-semibold text-[#B45309]"
                         >
-                          <Scale className="h-2.5 w-2.5" />-{formatFixed(mv.shrinkage_gram, 2)}g
+                          <Scale className="h-3 w-3" />-{formatFixed(mv.shrinkage_gram, 2)}g
                         </span>
                       )}
                     </td>
                     <td className="px-4 py-3.5">
                       <div className="flex items-center gap-1.5 whitespace-nowrap">
                         <LocationBadge location={mv.from_location} />
-                        <ArrowRight className="h-3 w-3 shrink-0 text-slate-400" />
+                        <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#94A3B8]" />
                         <LocationBadge location={mv.to_location} />
                       </div>
                     </td>
-                    <td className="px-5 py-3.5 font-mono text-[11px] text-slate-600">
+                    <td className="px-5 py-3.5 font-mono text-xs text-[#64748B]">
                       {mv.reference_doc || '—'}
                     </td>
                   </tr>

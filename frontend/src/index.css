@@ -4,57 +4,76 @@
 
 @layer base {
   body {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: #f8fafc;
-    color: #0f172a;
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: #F6F8FA;
+    color: #1E293B;
   }
 }
 
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#0F294A] px-4 py-2 text-sm font-medium text-white shadow-sm
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-4 py-2 text-sm font-semibold text-white shadow-xs
       transition-all duration-150 ease-out
-      hover:bg-[#163A66] hover:-translate-y-0.5 hover:shadow
-      active:translate-y-0 active:scale-[0.97] active:ring-2 active:ring-blue-500/40
+      hover:bg-[#115E59] hover:-translate-y-0.5 hover:shadow-sm
+      active:translate-y-0 active:scale-[0.97] active:ring-2 active:ring-[#0F766E]/30
       disabled:opacity-50 disabled:pointer-events-none;
   }
 
   .btn-accent {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white shadow-sm
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-4 py-2 text-sm font-semibold text-white shadow-xs
       transition-all duration-150 ease-out
-      hover:bg-blue-800 hover:-translate-y-0.5 hover:shadow
-      active:translate-y-0 active:scale-[0.97] active:ring-2 active:ring-blue-500/40
+      hover:bg-[#115E59] hover:-translate-y-0.5 hover:shadow-sm
+      active:translate-y-0 active:scale-[0.97] active:ring-2 active:ring-[#0F766E]/30
       disabled:opacity-50 disabled:pointer-events-none;
   }
 
   .btn-gold {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white shadow-sm
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#B45309] px-4 py-2 text-sm font-semibold text-white shadow-xs
       transition-all duration-150 ease-out
-      hover:bg-amber-700 hover:-translate-y-0.5 hover:shadow
-      active:translate-y-0 active:scale-[0.97] active:ring-2 active:ring-amber-500/40
+      hover:bg-[#92400E] hover:-translate-y-0.5 hover:shadow-sm
+      active:translate-y-0 active:scale-[0.97] active:ring-2 active:ring-[#B45309]/30
       disabled:opacity-50 disabled:pointer-events-none;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-sm font-medium text-[#1E293B] shadow-xs
       transition-all duration-150 ease-out
-      hover:border-slate-300 hover:bg-slate-50 hover:-translate-y-0.5
-      active:translate-y-0 active:scale-[0.97] active:ring-2 active:ring-slate-300/60
+      hover:border-slate-300 hover:bg-[#F6F8FA] hover:-translate-y-0.5
+      active:translate-y-0 active:scale-[0.97] active:ring-2 active:ring-[#0F766E]/15
       disabled:opacity-50 disabled:pointer-events-none;
   }
 
   .input-field {
-    @apply w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400
-      transition-colors focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15;
+    @apply w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-sm text-[#1E293B] placeholder:text-[#94A3B8]
+      transition-colors focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15;
   }
 
   .card-panel {
-    @apply rounded-xl border border-slate-200/90 bg-white shadow-card;
+    @apply rounded-2xl border border-[#E2E8F0] bg-white shadow-xs;
+  }
+
+  .step-badge {
+    @apply inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#F0FDFA] font-mono text-xs font-bold text-[#0F766E] ring-1 ring-[#0F766E]/25;
   }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+@keyframes toastSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-toast {
+  animation: toastSlideUp 0.2s ease-out;
 }
 
 @media print {

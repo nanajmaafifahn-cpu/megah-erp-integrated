@@ -2,12 +2,24 @@ import React, { useState } from 'react';
 import { Gem, Eye, EyeOff, LogIn, AlertCircle, Lock, User } from 'lucide-react';
 import { api } from '../services/api';
 
+const DEMO_ACCOUNTS = [
+  { label: 'Admin', username: 'admin', password: '123' },
+  { label: 'Staff Gudang', username: 'gudang', password: '123' },
+  { label: 'Staff Produksi', username: 'produksi', password: '123' },
+];
+
 export default function LoginPage({ onLoginSuccess }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  const handleQuickFill = (acc) => {
+    setUsername(acc.username);
+    setPassword(acc.password);
+    setError('');
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -24,30 +36,33 @@ export default function LoginPage({ onLoginSuccess }) {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+    <div className="flex min-h-screen items-center justify-center bg-[#F6F8FA] px-4 py-8">
       <div className="w-full max-w-sm">
-        <div className="card-panel relative overflow-hidden p-8 shadow-lg">
-          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#0F294A] via-[#1D4ED8] to-amber-500" />
+        <div className="relative overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white p-8 shadow-xs">
+          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#0F766E] via-[#14B8A6] to-[#D97706]" />
 
           <div className="mb-7 flex flex-col items-center text-center">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#0F294A] text-amber-400 shadow-sm">
-              <Gem className="h-5 w-5" />
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#FDE68A] bg-[#FFFBEB] text-[#B45309] shadow-xs">
+              <Gem className="h-6 w-6" />
             </div>
-            <h1 className="mt-3 text-base font-bold tracking-tight text-[#0F294A]">
-              PT Megah Abadi · ERP Inventory
+            <h1 className="mt-3.5 text-lg font-bold tracking-tight text-[#1E293B]">
+              PT Megah Abadi
             </h1>
+            <p className="mt-0.5 text-xs font-medium text-[#64748B]">
+              ERP Manajemen Persediaan
+            </p>
           </div>
 
           {error && (
-            <div className="mb-4 flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
-              <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+            <div className="mb-4 flex items-center gap-2 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-medium text-[#B91C1C]">
+              <AlertCircle className="h-4 w-4 shrink-0 text-[#B91C1C]" />
               <span>{error}</span>
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="relative">
-              <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
               <input
                 id="login-username"
                 type="text"
@@ -58,12 +73,12 @@ export default function LoginPage({ onLoginSuccess }) {
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="Username"
                 aria-label="Username"
-                className="input-field h-10 pl-9"
+                className="input-field h-11 pl-10"
               />
             </div>
 
             <div className="relative">
-              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
               <input
                 id="login-password"
                 type={showPassword ? 'text' : 'password'}
@@ -73,27 +88,49 @@ export default function LoginPage({ onLoginSuccess }) {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Password"
                 aria-label="Password"
-                className="input-field h-10 pl-9 pr-10"
+                className="input-field h-11 pl-10 pr-10"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#94A3B8] transition hover:bg-[#F6F8FA] hover:text-[#1E293B]"
                 aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
 
-            <button type="submit" disabled={loading} className="btn-primary h-10 w-full font-semibold">
+            <button type="submit" disabled={loading} className="btn-primary h-11 w-full">
               <LogIn className="h-4 w-4" />
-              <span>{loading ? 'Masuk...' : 'Masuk'}</span>
+              <span>{loading ? 'Memproses...' : 'Masuk'}</span>
             </button>
           </form>
 
-          <p className="mt-5 border-t border-slate-100 pt-3.5 text-center font-mono text-[11px] text-slate-400">
-            Demo: admin / gudang / produksi — Pass: 123
-          </p>
+          {/* Quick-Fill Demo Accounts */}
+          <div className="mt-6 border-t border-[#E2E8F0] pt-4">
+            <div className="mb-2.5 text-center text-xs font-medium text-[#64748B]">
+              Isi Cepat Akun Demo
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {DEMO_ACCOUNTS.map((acc) => {
+                const selected = username === acc.username;
+                return (
+                  <button
+                    key={acc.username}
+                    type="button"
+                    onClick={() => handleQuickFill(acc)}
+                    className={`rounded-full border px-3 py-1 text-xs font-semibold transition-all duration-150 active:scale-[0.96] ${
+                      selected
+                        ? 'border-[#0F766E] bg-[#F0FDFA] text-[#0F766E]'
+                        : 'border-[#E2E8F0] bg-[#F6F8FA] text-[#475569] hover:border-[#0F766E]/40 hover:bg-[#F0FDFA] hover:text-[#0F766E]'
+                    }`}
+                  >
+                    {acc.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
     </div>

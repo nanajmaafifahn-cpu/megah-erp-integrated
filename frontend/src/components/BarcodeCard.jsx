@@ -20,7 +20,7 @@ export default function BarcodeCard({ lot, docNumber, compact = false }) {
           fontSize: compact ? 11 : 13,
           margin: 6,
           background: '#ffffff',
-          lineColor: '#0F294A',
+          lineColor: '#1E293B',
         });
       } catch (err) {
         console.error('JsBarcode render error:', err);
@@ -52,16 +52,14 @@ export default function BarcodeCard({ lot, docNumber, compact = false }) {
   };
 
   return (
-    <div className="printable-barcode rounded-xl border border-slate-200 bg-white p-4 shadow-card">
-      <div className="flex items-start justify-between border-b border-slate-100 pb-3">
+    <div className="printable-barcode rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs">
+      <div className="flex items-start justify-between border-b border-[#E2E8F0] pb-3">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F294A]">
-              PT MEGAH ABADI · WM LABEL
-            </span>
-          </div>
-          <h4 className="mt-1 text-sm font-semibold text-slate-900">{lot.material_name}</h4>
-          <p className="font-mono text-xs text-slate-500">{lot.material_code}</p>
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F766E]">
+            PT Megah Abadi · Label Barcode
+          </span>
+          <h4 className="mt-1 text-sm font-semibold text-[#1E293B]">{lot.material_name}</h4>
+          <p className="font-mono text-xs text-[#64748B]">{lot.material_code}</p>
         </div>
         <div className="flex flex-col items-end gap-1">
           <CategoryBadge category={lot.category} />
@@ -69,41 +67,41 @@ export default function BarcodeCard({ lot, docNumber, compact = false }) {
         </div>
       </div>
 
-      <div className="my-3 flex justify-center rounded-lg border border-dashed border-slate-200 bg-white px-2 py-2">
+      <div className="my-3.5 flex justify-center rounded-xl border border-dashed border-[#CBD5E1] bg-white px-2 py-2.5">
         <svg ref={svgRef} className="max-w-full" />
       </div>
 
-      <div className="grid grid-cols-2 gap-2 rounded-lg bg-slate-50 p-2.5 text-xs">
+      <div className="grid grid-cols-2 gap-2.5 rounded-xl bg-[#F6F8FA] p-3 text-xs">
         <div>
-          <span className="text-[11px] text-slate-500">Base Qty</span>
-          <p className="font-mono font-semibold text-slate-900 tabular-nums">
+          <span className="text-[#64748B]">Satuan Utama</span>
+          <p className="mt-0.5 font-mono text-sm font-semibold text-[#1E293B] tabular-nums">
             {formatNum(lot.qty_base)} {lot.base_uom}
           </p>
         </div>
         <div>
-          <span className="text-[11px] text-slate-500">Alt Qty</span>
-          <p className="font-mono font-semibold text-slate-900 tabular-nums">
+          <span className="text-[#64748B]">Satuan Alternatif</span>
+          <p className="mt-0.5 font-mono text-sm font-semibold text-[#1E293B] tabular-nums">
             {formatNum(lot.qty_alt)} {lot.alt_uom}
           </p>
         </div>
         <div>
-          <span className="text-[11px] text-slate-500">Referensi</span>
-          <p className="font-mono font-medium text-slate-700">
+          <span className="text-[#64748B]">Referensi</span>
+          <p className="mt-0.5 font-mono font-medium text-[#1E293B]">
             {lot.po_number || lot.spk_number || '-'}
           </p>
         </div>
         <div>
-          <span className="text-[11px] text-slate-500">Dokumen</span>
-          <p className="font-mono font-medium text-slate-700">{docNumber || lot.location}</p>
+          <span className="text-[#64748B]">Dokumen</span>
+          <p className="mt-0.5 font-mono font-medium text-[#1E293B]">{docNumber || lot.location}</p>
         </div>
       </div>
 
       {!compact && (
-        <div className="no-print mt-3.5 flex items-center gap-2">
+        <div className="no-print mt-4 flex items-center gap-2.5">
           <button type="button" onClick={handleCopy} className="btn-secondary flex-1">
             {copied ? (
               <>
-                <Check className="h-4 w-4 text-emerald-600" />
+                <Check className="h-4 w-4 text-[#047857]" />
                 <span>Tersalin</span>
               </>
             ) : (
