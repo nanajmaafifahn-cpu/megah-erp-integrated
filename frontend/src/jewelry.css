@@ -1,0 +1,737 @@
+@media screen {
+  :root {
+    --ink: #29231e;
+    --line: #e3ddd4;
+    --gold: #946b37;
+    --paper: #faf9f6;
+    --serif: "Cormorant Garamond", serif;
+  }
+  body,
+  #root > div {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: Inter, system-ui, sans-serif;
+  }
+  #root
+    :is(
+      button,
+      input,
+      select,
+      .card-panel,
+      .mm-table,
+      .rounded-xl,
+      .rounded-2xl,
+      .rounded-lg
+    ) {
+    border-radius: 4px;
+  }
+  #root :is(.card-panel, header, aside, button, input, select) {
+    box-shadow: none;
+  }
+  #root :is(.card-panel, header, aside, th, td, input, select) {
+    border-color: var(--line);
+  }
+  #root :is(.font-mono, table) {
+    font-family: Inter, system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  #root :is(h1, h2, h3) {
+    color: var(--ink);
+  }
+  #root main section h2,
+  #root main section h1 {
+    font: 700 46px/1.08 var(--serif);
+    letter-spacing: -1.5px;
+  }
+  #root main section h2 + div,
+  #root main section p:not([role]) {
+    color: #72695e;
+  }
+  #root main section h2 + div {
+    margin-top: 8px;
+  }
+  #root main section p {
+    margin-top: 6px;
+  }
+  #root main section:first-child {
+    margin-bottom: 30px;
+  }
+  #root main:not(.grid) {
+    padding: 35px 40px;
+  }
+  #root
+    :is(
+      .btn-primary,
+      .btn-gold,
+      .inventory-overview section button:first-child
+    ) {
+    background: #28211d;
+    border-color: #28211d;
+    color: white;
+    min-height: 42px;
+    padding-inline: 20px;
+  }
+  #root .inventory-overview section button {
+    border-color: #a8977f;
+    color: var(--ink);
+    height: 42px;
+  }
+  #root .inventory-overview section button svg {
+    color: inherit;
+  }
+  /* Full navigation, mobile drawer and compact rail */
+  #root aside > div {
+    background: white;
+    color: var(--ink);
+    width: 280px;
+  }
+  #root aside {
+    border-right: 1px solid var(--line);
+  }
+  #root .erp-navigation > div:first-child {
+    padding: 31px 24px;
+    gap: 12px;
+    border-color: var(--line);
+  }
+  #root .erp-navigation > div:first-child svg {
+    width: 35px;
+    height: 35px;
+    stroke-width: 1;
+    color: var(--gold);
+  }
+  #root .erp-navigation > div:first-child > div > div:first-child {
+    font: 700 23px var(--serif);
+    color: var(--ink);
+  }
+  #root .erp-navigation > div:first-child > div > div:last-child,
+  #root .erp-navigation nav > div:first-child {
+    font: 600 10px Inter;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #896a46;
+  }
+  #root .erp-navigation nav {
+    padding: 30px 16px;
+  }
+  #root .erp-navigation nav > div:first-child {
+    margin: 0 0 16px 8px;
+  }
+  #root .erp-navigation nav button {
+    padding: 13px 8px;
+    background: white;
+    color: #433b34;
+    border: none;
+  }
+  #root .erp-navigation nav button * {
+    color: inherit;
+  }
+  #root .erp-navigation nav button[aria-expanded] {
+    font-family: Manrope, sans-serif;
+    font-weight: bold;
+    color: #2b2119;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+  }
+  #root .erp-navigation nav button[aria-expanded] span {
+    font-size: 13px;
+    font-weight: 700;
+  }
+  #root .erp-navigation nav button[aria-current] {
+    background: #f4eee4;
+    color: #765025;
+    border-left: 3px solid #ae8956;
+  }
+  #root .erp-navigation nav button[aria-current] span {
+    font-weight: bold;
+  }
+  #root .erp-navigation nav button[aria-current],
+  #root .erp-navigation nav button:not([aria-expanded]) {
+    padding-left: 16px;
+  }
+  #root .erp-navigation nav button > span {
+    color: #796c5f;
+    font-size: 10px;
+    background: transparent;
+  }
+  #root .erp-navigation nav button svg {
+    stroke-width: 1.45;
+  }
+  #root .erp-navigation > div:last-child {
+    padding: 22px;
+    border-color: var(--line);
+  }
+  #root .erp-navigation > div:last-child * {
+    color: #40382f;
+    border-color: var(--line);
+    background: transparent;
+  }
+  #root header {
+    padding: 17px 40px;
+    background: white;
+    gap: 14px;
+  }
+  #root header input {
+    background: var(--paper);
+  }
+  #root header > div:nth-child(3) span {
+    background: none;
+    color: #796b5c;
+  }
+  #root header > div:last-child > span:last-child {
+    color: #805b2c;
+    background: #f7f3ec;
+    border-color: #eadfcd;
+  }
+  /* Inventory and forecast */
+  #root .inventory-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    background: #302721;
+    border-radius: 5px;
+  }
+  #root .inventory-kpis .card-panel {
+    background: none;
+    border: 0;
+    padding: 23px 26px;
+    position: relative;
+  }
+  #root .inventory-kpis .card-panel + .card-panel:before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 22%;
+    height: 56%;
+    width: 1px;
+    background: #ffffff35;
+  }
+  #root .inventory-kpis .card-panel span {
+    color: #eedec8;
+  }
+  #root .inventory-kpis .card-panel > div:first-child span {
+    font-size: 11px;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  #root .inventory-kpis .card-panel > div:first-child div {
+    background: none;
+    color: #d9bb87;
+  }
+  #root .inventory-kpis .card-panel svg {
+    width: 22px;
+    height: 22px;
+    stroke-width: 1.3;
+  }
+  #root .inventory-kpis .card-panel .text-2xl {
+    font: 400 38px/1.1 var(--serif);
+    color: white;
+    font-variant-numeric: lining-nums;
+  }
+  #root .inventory-kpis .card-panel > div:last-child {
+    margin-top: 0;
+  }
+  #root .inventory-overview .card-panel h2 {
+    font: 700 24px var(--serif);
+  }
+  #root .inventory-overview > .card-panel.flex {
+    background: #f4efe6;
+    margin-top: 8px;
+    border: 0;
+  }
+  #root .inventory-overview > .card-panel.flex > div:last-child > div {
+    background: transparent;
+    border: none;
+  }
+  #root .inventory-overview > .card-panel.flex span {
+    color: #654d32;
+  }
+  #root .recharts-bar-rectangle:nth-child(n) path[fill="#1E3A5F"],
+  #root [fill="#1E3A5F"] {
+    fill: #3d332a;
+  }
+  #root [fill="#C8922A"] {
+    fill: #c6a164;
+  }
+  #root [fill="#64748B"] {
+    fill: #71938b;
+  }
+  /* Material lists and transaction controls */
+  #root .mm-table {
+    max-height: 70vh;
+  }
+  #root main th {
+    background: #f1ece4;
+    color: #695643;
+    font-size: 10px;
+    letter-spacing: 1px;
+    box-shadow: none;
+  }
+  #root main td {
+    border-color: #eeeae4;
+    color: #39312b;
+  }
+  #root main tr td:first-child {
+    color: #79522b;
+    border-right: none;
+  }
+  #root .mm-page:not(.mm-warehouse) .card-panel.flex {
+    padding: 18px 20px;
+  }
+  #root .mm-page button[aria-pressed="true"],
+  #root .inventory-overview button[aria-pressed="true"],
+  #root .step-badge {
+    background: #342b25;
+    color: white;
+  }
+  #root .mm-page .inline-flex:has(> button[aria-pressed]),
+  #root .inventory-overview .inline-flex:has(> button[aria-pressed]) {
+    background: #f6f3ee;
+    border: 1px solid var(--line);
+  }
+  #root .mm-tabs {
+    border: none;
+    border-bottom: 1px solid #dacfc1;
+    background: none;
+    padding: 0;
+    gap: 24px;
+  }
+  #root .mm-tabs button[aria-pressed] {
+    border-radius: 0;
+    padding: 12px 5px;
+    color: #74695d;
+    background: none;
+    border-bottom: 2px solid transparent;
+  }
+  #root .mm-tabs button[aria-pressed="true"] {
+    color: #805523;
+    border-color: #a17a47;
+  }
+  #root .mm-warehouse .step-badge {
+    border-radius: 50%;
+    background: #f1e8d9;
+    color: #805523;
+  }
+  #root .mm-warehouse .card-panel {
+    padding: 26px;
+  }
+  #root .mm-warehouse .card-panel.overflow-hidden {
+    padding: 0;
+  }
+  #root .mm-warehouse .card-panel .text-sm.font-bold {
+    font: 700 23px var(--serif);
+    color: var(--ink);
+  }
+  #root .mm-warehouse .card-panel select {
+    background: white;
+    color: #342c24;
+  }
+  #root .mm-warehouse .card-panel .border-t {
+    border-color: var(--line);
+    background: #faf8f4;
+  }
+  #root .mm-warehouse input {
+    background: white;
+  }
+  /* Sign in */
+  #root .brand-panel {
+    background-image:
+      linear-gradient(#1c120d88, transparent 38%, transparent 57%, #150f0bbc),
+      url("/images/megah-rings.webp");
+    background-position: center;
+  }
+  #root .brand-panel > div:first-child {
+    font: 700 30px var(--serif);
+  }
+  #root .brand-panel > div:first-child svg {
+    width: 38px;
+    height: 38px;
+    stroke-width: 1.2;
+    color: #ead6b8;
+  }
+  #root .brand-panel > div:last-child p:first-child {
+    color: #f1deba;
+    letter-spacing: 4px;
+  }
+  #root .brand-panel > div:last-child p:nth-child(2) {
+    font: 400 59px/1.1 var(--serif);
+    color: #fff;
+  }
+  #root .brand-panel > div:last-child p:last-child {
+    color: #f5ede5;
+  }
+  #root .brand-panel + section > div {
+    max-width: 410px;
+  }
+  #root .brand-panel + section h1 {
+    font-size: 62px;
+  }
+  #root .brand-panel + section form label {
+    font-size: 12px;
+    letter-spacing: 0.6px;
+  }
+  #root .brand-panel + section form input {
+    height: 50px;
+  }
+  #root .brand-panel + section button[type="submit"] {
+    height: 52px;
+    margin-top: 28px;
+  }
+  #root
+    .brand-panel
+    + section
+    button:not([type="submit"], [aria-pressed="true"]) {
+    color: #534537;
+    border-color: #ded6ca;
+  }
+  #root .brand-panel + section form + div {
+    border-color: #e6ded5;
+    margin-top: 36px;
+    padding-top: 22px;
+  }
+  #root .brand-panel:first-child {
+    margin-bottom: 0;
+  }
+  #root .mm-warehouse button.btn-primary[title="Add to list"] {
+    padding: 0;
+  }
+  #root .inventory-overview [class~="h-2.5"] > div {
+    background: #3d332a;
+  }
+  #root .inventory-overview [class~="h-2.5"] > div[class*="C8922A"] {
+    background: #c6a164;
+  }
+  #root .inventory-overview [class~="h-2.5"] > div[class*="64748B"] {
+    background: #71938b;
+  }
+  #root .inventory-overview td:first-child {
+    white-space: nowrap;
+  }
+  #root .inventory-overview td span,
+  #root .mm-page td span {
+    font-size: 12px;
+  }
+  #root .inventory-overview .card-panel.flex > div:last-child {
+    gap: 6px;
+  }
+  #root .inventory-overview .card-panel.flex > div:last-child > div {
+    padding-inline: 4px;
+  }
+  #root .inventory-overview .card-panel.flex > div:last-child > div span {
+    font-size: 11px;
+  }
+  /* Material purity and vault balances */
+  #root :is(.mm-page, .inventory-overview) .purity.metal {
+    color: #5e4b31;
+    background: none;
+    border: none;
+    font-weight: 600;
+    gap: 6px;
+    padding: 3px;
+    display: inline-flex;
+    align-items: center;
+  }
+  #root .metal:before {
+    content: "";
+    display: block;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: linear-gradient(140deg, #916023, #ffe5a3 42%, #b08845);
+    box-shadow: inset 0 0 0 1px #59432222;
+  }
+  #root .metal.silver:before {
+    background: linear-gradient(140deg, #8c979e, #eff4f8 42%, #93979b);
+  }
+  #root .metal > span.rounded-full {
+    display: none;
+  }
+  #root .mm-page .mm-dialog > div:first-child {
+    background: #302721;
+  }
+  #root .mm-page .mm-dialog > div:first-child h3 {
+    color: white;
+    font: 700 26px var(--serif);
+  }
+  #root .mm-page .mm-dialog > div:first-child span {
+    color: #eadbbe;
+    background: #ffffff12;
+  }
+  #root .mm-steps {
+    background: #f4efe6;
+  }
+  #root .mm-page .mm-table td button {
+    font-size: 12px;
+    padding: 6px 10px;
+    border-radius: 4px;
+  }
+  #root .mm-page .mm-table td {
+    padding-top: 17px;
+    padding-bottom: 17px;
+  }
+  #root .mm-page .card-panel h2 {
+    font: 700 24px var(--serif);
+  }
+  #root .mm-page .card-panel button[aria-pressed="false"] {
+    color: #51453d;
+    border-color: #dfd7cc;
+  }
+  #root .mm-page .inventory-kpis > .card-panel > div:first-child > div {
+    background: none;
+  }
+  #root .mm-page .inventory-kpis .card-panel div span.text-2xl {
+    color: white;
+  }
+  #root .mm-page .mm-table td .rounded-full {
+    border-radius: 15px;
+  }
+  #root .mm-page .mm-table td span[class*="FEF3C7"]:not(.metal) {
+    color: #805520;
+    background: #f8f0df;
+    border-color: #eee1cc;
+  }
+  #root .mm-page .mm-table td span[class*="E8EEF6"] {
+    color: #385953;
+    background: #eef5f3;
+    border-color: #d5e6e1;
+  }
+
+  #root .vault-balances {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 10px 0;
+    color: #362b21;
+  }
+  #root .vault-balances > svg {
+    width: 20px;
+    height: 20px;
+    color: #8a6c45;
+    stroke-width: 1.5;
+    margin-right: 3px;
+  }
+  #root .vault-balances > span {
+    display: grid;
+    grid-template-columns: 12px auto;
+    align-items: center;
+    gap: 4px 8px;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    padding: 0 20px;
+    color: #26201b;
+    font: 600 15px/1.2 Inter;
+    font-variant-numeric: tabular-nums;
+  }
+  #root .vault-balances > span + span {
+    border-left: 1px solid #d8cebf;
+  }
+  #root .vault-balances > span:last-child {
+    padding-right: 0;
+  }
+  #root .metal.warm-gold:before {
+    background: linear-gradient(135deg, #996839, #fae0b4 45%, #bb8754 80%);
+  }
+  #root .vault-balances small {
+    font: 600 11px/1.3 Inter;
+    letter-spacing: 0.8px;
+    color: #695947;
+  }
+  #root .vault-balances b {
+    grid-column: 2;
+    font-weight: 600;
+  }
+  #root .vault-balances em {
+    font: 400 12px Inter;
+    color: #695947;
+  }
+  #root .mm-warehouse .card-panel .border-t .bg-amber-50,
+  #root .mm-warehouse .card-panel [class*="bg-[#FEF3C7]"] {
+    background: #f4efe7;
+    border-color: #dfd4c2;
+    color: #705538;
+  }
+  #root .erp-navigation nav button:hover,
+  #root .erp-rail button:hover {
+    background: #f6f1ea;
+    color: #5e421e;
+  }
+  #root .erp-rail {
+    background: white;
+    color: #52483b;
+  }
+  #root .erp-rail > svg {
+    color: var(--gold);
+  }
+  #root .erp-rail button[aria-current="page"] {
+    background: #f4eee4;
+    color: #765025;
+  }
+  #root .erp-navigation > div:first-child button {
+    color: #534537;
+  }
+  #root .erp-navigation > div:first-child button svg {
+    width: 19px;
+    height: 19px;
+  }
+  #root .erp-navigation > div:last-child button:hover {
+    background: var(--paper);
+  }
+  #root .brand-panel + section button[aria-pressed="true"] {
+    background: var(--ink);
+    color: #fff;
+  }
+  #root .brand-panel + section button[aria-pressed="false"]:hover {
+    background: #f4eee4;
+  }
+  #root .mm-warehouse button:disabled {
+    opacity: 0.5;
+  }
+  #root .mm-page .mm-dialog > div:first-child button {
+    color: white;
+  }
+  #root .mm-page .mm-dialog > div:first-child button:hover {
+    background: #5e4b38;
+  }
+  #root .mm-page .mm-dialog form .input-field:focus,
+  #root input:focus-visible,
+  #root button:focus-visible {
+    outline: 2px solid #b48d53;
+    outline-offset: 2px;
+  }
+  #root .mm-page .mm-table th:first-child {
+    background: #f1ece4;
+  }
+  #root .mm-page .mm-table td:first-child {
+    background: white;
+  }
+  #root .mm-page .mm-table tr:hover td {
+    background: #faf8f4;
+  }
+  #root .mm-page .mm-tabs button[aria-pressed="false"]:hover {
+    color: var(--ink);
+    background: #f4eee4;
+  }
+  #root .vault-balances {
+    flex-wrap: wrap;
+    row-gap: 12px;
+  }
+  #root .vault-balances > span:not(.metal) small {
+    grid-column: 2;
+  }
+  #root .inventory-kpis .card-panel {
+    min-width: 0;
+  }
+  #root .inventory-kpis .card-panel > div {
+    flex-wrap: wrap;
+  }
+  #root .inventory-kpis .card-panel .text-2xl {
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 1280px) {
+    #root .inventory-kpis {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    #root .inventory-kpis > .card-panel:nth-child(3):before {
+      display: none;
+    }
+    #root main:not(.grid) {
+      padding: 24px;
+    }
+    #root header {
+      padding: 14px 20px;
+      gap: 8px;
+    }
+  }
+  @media (max-width: 767px) {
+    #root main:not(.grid) {
+      padding: 18px 12px;
+    }
+    #root header {
+      padding: 12px;
+      gap: 6px;
+    }
+    #root .brand-panel {
+      min-height: 28vh;
+      padding: 22px;
+      background-image:
+        linear-gradient(#170c06cb, transparent), url("/images/megah-rings.webp");
+      background-position: 50% 45%;
+    }
+    #root .brand-panel > div:first-child {
+      font-size: 24px;
+    }
+    #root .brand-panel + section h1 {
+      font-size: 44px;
+    }
+    #root main section h2 {
+      font-size: 34px;
+    }
+    #root .inventory-kpis .card-panel {
+      padding: 14px;
+    }
+    #root .inventory-kpis .card-panel .text-2xl {
+      font-size: 28px;
+    }
+    #root .inventory-kpis .card-panel > div:first-child span {
+      font-size: 10px;
+      letter-spacing: 0.5px;
+    }
+    #root .inventory-kpis .card-panel svg {
+      width: 16px;
+      height: 16px;
+    }
+    #root .mm-tabs {
+      gap: 6px;
+    }
+    #root .mm-warehouse .card-panel:not(.overflow-hidden) {
+      padding: 14px;
+    }
+    #root .mm-warehouse .card-panel .text-sm.font-bold {
+      font-size: 20px;
+    }
+    #root .vault-balances > span {
+      padding: 0 8px;
+      gap: 3px 4px;
+      grid-template-columns: 10px auto;
+      font-size: 13px;
+    }
+    #root .vault-balances > span:last-child {
+      padding-right: 0;
+    }
+    #root .vault-balances > svg {
+      width: 16px;
+    }
+    #root .inventory-overview > .card-panel.flex > div:last-child > div {
+      flex-wrap: wrap;
+    }
+    #root .mm-warehouse .btn-primary:not([title]) {
+      padding-inline: 12px;
+    }
+  }
+  @media (max-width: 380px) {
+    #root .vault-balances > span {
+      padding-inline: 5px;
+      font-size: 12px;
+    }
+    #root .vault-balances > span b {
+      grid-column: 1/-1;
+    }
+    #root .erp-navigation > div:first-child {
+      padding: 20px 12px;
+    }
+  }
+}
+@media screen and (max-width: 640px) {
+  #root .inventory-overview .card-panel .group > span.absolute,
+  #root .mm-page .card-panel .group > span.absolute {
+    left: auto;
+    right: -8px;
+    transform: none;
+    max-width: min(60vw, 190px);
+  }
+  #root .inventory-overview .card-panel.flex .group > span.absolute {
+    left: -105px;
+    right: auto;
+  }
+}

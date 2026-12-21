@@ -490,7 +490,7 @@ export default function App() {
   };
 
   const navigation = (mobile) => (
-    <div className="flex h-full flex-col bg-navy-950 text-slate-300">
+    <div className="erp-navigation flex h-full flex-col bg-white">
       <div className="flex items-center gap-3 border-b border-white/10 px-5 py-5">
         <Gem className="h-7 w-7 text-gold-champagne" />
         <div>
@@ -560,7 +560,7 @@ export default function App() {
       </dialog>
       <aside className="no-print sticky top-0 hidden h-screen shrink-0 bg-navy-950 lg:block">
         {compact ? (
-          <nav aria-label="Quick navigation" className="flex h-full w-16 flex-col items-center gap-1 overflow-y-auto py-5 text-slate-300">
+          <nav aria-label="Quick navigation" className="erp-rail flex h-full w-16 flex-col items-center gap-1 overflow-y-auto py-5 text-slate-300">
             <Gem className="mb-5 shrink-0 text-gold-champagne" />
             {visibleAllItems.map(({ icon: Icon, tcode, title }) => (
               <button key={tcode} title={title + ' (' + tcode + ')'} aria-label={title + ' ' + tcode}

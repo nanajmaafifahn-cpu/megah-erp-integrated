@@ -17,6 +17,12 @@ export function CategoryBadge({ category }) {
   );
 }
 
+export function metalClass(karat) {
+  if (/perak|silver|925/i.test(karat)) return 'metal silver';
+  if (/18K/i.test(karat)) return 'metal warm-gold';
+  return /[0-9]+K|emas|gold/i.test(karat) ? 'metal' : '';
+}
+
 export function KaratBadge({ karat }) {
   const isGold = /24K|22K|18K|17K|16K|Emas/i.test(karat || '');
   const cls = isGold
@@ -24,7 +30,7 @@ export function KaratBadge({ karat }) {
     : 'bg-[#E2E8F0] text-[#1E293B] border-[#CBD5E1]';
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${cls}`}
+      className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-semibold whitespace-nowrap purity ${cls} ${metalClass(karat)}`}
     >
       {isGold && <span className="h-1.5 w-1.5 rounded-full bg-[#B45309]" />}
       {karat}

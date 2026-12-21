@@ -126,6 +126,7 @@ export default function LoginPage({ onLoginSuccess }) {
                 return (
                   <button
                     key={acc.username}
+                    aria-pressed={selected}
                     type="button"
                     onClick={() => handleQuickFill(acc)}
                     className={`rounded-lg border px-2 py-3 text-xs font-semibold transition-all duration-150 active:scale-[0.96] ${

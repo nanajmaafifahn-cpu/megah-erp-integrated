@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { api, formatNum, formatFixed, isPreciousMetal } from '../services/api';
 import BarcodeCard from '../components/BarcodeCard';
-import { CategoryBadge, KaratBadge, LocationBadge, LotStatusBadge } from '../components/Badges';
+import { CategoryBadge, KaratBadge, LocationBadge, LotStatusBadge, metalClass } from '../components/Badges';
 import InfoTip from '../components/InfoTip';
 
 export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNonce }) {
@@ -450,14 +450,12 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
         </div>
 
         {goldVaultByKarat.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <ShieldCheck className="h-4 w-4 text-[#92400E]" />
+          <div className="vault-balances" role="group" aria-label="Vault balances">
+            <ShieldCheck aria-hidden="true" />
             {goldVaultByKarat.map((g) => (
-              <span
-                key={g.karat_spec}
-                className="rounded-xl border border-[#F59E0B]/50 bg-[#FEF3C7] px-3 py-1 font-mono text-xs font-semibold text-[#92400E] tabular-nums"
-              >
-                {g.karat_spec}: {formatFixed(g.vault_gram)}g
+              <span key={g.karat_spec} className={metalClass(g.karat_spec)}>
+                <small>{g.karat_spec}</small>
+                <b>{formatFixed(g.vault_gram)}<em> g</em></b>
               </span>
             ))}
           </div>
