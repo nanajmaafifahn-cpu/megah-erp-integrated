@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import {
+  Menu, PanelLeft, X,
   LayoutDashboard,
   Boxes,
   ScanBarcode,
@@ -139,8 +140,8 @@ const ROLE_PILL_STYLES = {
 
 const ROLE_LABELS = {
   ADMIN: 'Admin',
-  WAREHOUSE: 'Gudang',
-  PRODUCTION: 'Produksi',
+  WAREHOUSE: 'Warehouse',
+  PRODUCTION: 'Production',
   SALES: 'Sales',
   SALES_SUPERVISOR: 'Sales Supervisor',
   FINANCE: 'Finance',
@@ -174,6 +175,8 @@ export default function App() {
   const [serverOnline, setServerOnline] = useState(true);
   const [refreshKey, setRefreshKey] = useState(0);
 
+  const drawer = useRef(null);
+  const [compact, setCompact] = useState(false);
   const toastTimer = useRef(null);
   const tcodeRef = useRef(null);
 
@@ -255,6 +258,7 @@ export default function App() {
     const handleKeyDown = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
+        drawer.current?.close();
         tcodeRef.current?.focus();
       }
     };
@@ -265,7 +269,7 @@ export default function App() {
   const handleQuickNavigate = useCallback(
     (tcode, tab = null) => {
       if (!allowedTcodes.includes(tcode)) {
-        notify('error', 'Menu ini tidak tersedia untuk peran Anda');
+        notify('error', 'This menu is unavailable for your role');
         return;
       }
       setActiveTcode(tcode);
@@ -288,11 +292,12 @@ export default function App() {
     });
     setTcodeInput('');
     window.history.pushState(null, '', '/');
-    notify('success', `Selamat datang, ${authData.user.full_name}`);
+    notify('success', `Welcome, ${authData.user.full_name}`);
   };
 
   const handleLogout = () => {
     localStorage.removeItem(SESSION_STORAGE_KEY);
+    setTcodeFocused(false);
     setSession(null);
     setActiveTcode('MMBE');
     setTcodeInput('');
@@ -304,34 +309,22 @@ export default function App() {
     return <LoginPage onLoginSuccess={handleLoginSuccess} />;
   }
 
-  const handleTcodeSubmit = (e) => {
-    e.preventDefault();
-    const raw = tcodeInput.trim();
-    if (!raw) return;
-
-    const upper = raw.toUpperCase();
-    const lower = raw.toLowerCase();
-
-    const exactCode = ALL_ITEMS.find((item) => item.tcode === upper);
-    const titleMatch = ALL_ITEMS.find(
-      (item) => item.title.toLowerCase().includes(lower) || item.tcode.includes(upper)
-    );
-    const match = exactCode || titleMatch;
-
-    if (!match) {
-      notify('error', `Menu atau T-Code "${raw}" tidak ditemukan`);
-      return;
-    }
-
-    if (!allowedTcodes.includes(match.tcode)) {
-      notify('error', `Akun Anda tidak memiliki akses ke ${match.title}`);
-      return;
-    }
-
-    setActiveTcode(match.tcode);
+  const query = tcodeInput.trim().toUpperCase();
+  const matches = visibleAllItems.filter(({ tcode, title }) =>
+    tcode.includes(query) || title.toUpperCase().includes(query)
+  );
+  const selectMenu = (item) => {
+    setActiveTcode(item.tcode);
     setTcodeInput('');
     setTcodeFocused(false);
     tcodeRef.current?.blur();
+  };
+  const handleTcodeSubmit = (e) => {
+    e.preventDefault();
+    if (!query) return;
+    const match = matches.find((item) => item.tcode === query) || matches[0];
+    if (match) selectMenu(match);
+    else notify('error', 'No matching menu available for your role.');
   };
 
   const activeMeta = visibleAllItems.find((i) => i.tcode === activeTcode) || visibleAllItems[0];
@@ -415,8 +408,9 @@ export default function App() {
       <div className="mb-3">
         <button
           type="button"
+          aria-expanded={isExpanded}
           onClick={() => toggleModule(modKey)}
-          className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left transition-all duration-150 ${
+          className={`flex w-full items-center justify-between rounded-xl px-2 py-2.5 text-left transition-all duration-150 ${
             isActiveGroup
               ? 'border border-slate-700/60 border-l-2 border-l-[#E5C068] bg-gradient-to-r from-[#23293A] to-[#131C31] shadow-xs'
               : 'border border-transparent hover:border-slate-700/60 hover:bg-white/5'
@@ -429,7 +423,7 @@ export default function App() {
               }`}
             />
             <span
-              className={`truncate text-sm font-semibold ${
+              className={`text-[13px] font-semibold ${
                 isActiveGroup ? 'text-[#F3D27A]' : 'text-[#CBD5E1]'
               }`}
             >
@@ -452,7 +446,7 @@ export default function App() {
         </button>
 
         {isExpanded && (
-          <div className="ml-4 mt-1.5 space-y-1 border-l border-slate-700/70 pl-3">
+          <div className="mt-1 space-y-1">
             {items.map((item) => {
               const SubIcon = item.icon;
               const active = activeTcode === item.tcode;
@@ -460,11 +454,12 @@ export default function App() {
                 <button
                   key={item.tcode}
                   type="button"
-                  onClick={() => setActiveTcode(item.tcode)}
+                  aria-current={active ? 'page' : undefined}
+                  onClick={() => { setActiveTcode(item.tcode); drawer.current?.close(); }}
                   title={`${item.title} (${item.tcode})`}
-                  className={`group flex w-full items-center justify-between rounded-lg px-3 py-2 text-left transition-all duration-150 active:scale-[0.98] ${
+                  className={`group flex w-full items-center justify-between rounded-lg px-2 py-2.5 text-left transition-all duration-150 active:scale-[0.98] ${
                     active
-                      ? 'border-l-2 border-white bg-[#1E2942] font-semibold text-white'
+                      ? 'border-l-2 border-gold-champagne bg-[#253451] font-semibold text-white'
                       : 'border-l-2 border-transparent font-medium text-[#CBD5E1] hover:bg-white/5 hover:text-white'
                   }`}
                 >
@@ -494,39 +489,16 @@ export default function App() {
     );
   };
 
-  return (
-    <div className="relative flex min-h-screen bg-gradient-to-br from-[#F3F1EC] via-[#EEF0F4] to-[#E9EDF2] text-[#0F172A]">
-      {/* Unified Midnight Navy + Champagne Gold Accordion Sidebar */}
-      <aside className="no-print sticky top-0 relative flex h-screen w-64 shrink-0 flex-col overflow-hidden border-r border-slate-800/80 bg-[#0B1221] text-[#CBD5E1]">
-        {/* Subtle Gold Jewelry Crop at Bottom Corner */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-56 overflow-hidden">
-          <div
-            className="h-full w-full bg-cover bg-right-bottom opacity-10"
-            style={{ backgroundImage: "url('/images/jewelry-bg.jpg')" }}
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0B1221]/40 via-[#0B1221]/80 to-[#0B1221]" />
+  const navigation = (mobile) => (
+    <div className="flex h-full flex-col bg-navy-950 text-slate-300">
+      <div className="flex items-center gap-3 border-b border-white/10 px-5 py-5">
+        <Gem className="h-7 w-7 text-gold-champagne" />
+        <div>
+          <div className="font-bold text-white">PT Megah Abadi</div>
+          <div className="text-xs text-slate-300">Integrated ERP</div>
         </div>
-
-        {/* Brand Header */}
-        <div className="relative z-10 flex h-16 items-center gap-3 border-b border-slate-800/80 px-5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E5C068]/40 bg-gradient-to-br from-[#23293A] to-[#131C31] text-[#F3D27A] shadow-xs">
-            <Gem className="h-4.5 w-4.5" />
-          </div>
-          <div className="min-w-0">
-            <div className="truncate text-sm font-bold tracking-tight text-white">
-              PT Megah Abadi
-            </div>
-            <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#CBD5E1]">
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  serverOnline ? 'bg-emerald-400' : 'bg-rose-400'
-                }`}
-              />
-              <span>{serverOnline ? 'Integrated ERP' : 'Terputus'}</span>
-            </div>
-          </div>
-        </div>
-
+        {mobile && <button className="ml-auto p-2" aria-label="Close navigation" onClick={() => drawer.current.close()}><X size={18} /></button>}
+      </div>
         {/* MODULES Accordion Tree */}
         <nav className="relative z-10 flex flex-1 flex-col overflow-y-auto px-3.5 py-5">
           <div className="mb-2.5 px-1.5 text-xs font-semibold uppercase tracking-wider text-[#CBD5E1]">
@@ -575,30 +547,47 @@ export default function App() {
             className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-700/80 bg-white/5 px-3 py-2 text-xs font-semibold text-[#E2E8F0] transition-all duration-150 hover:border-rose-400/50 hover:bg-rose-500/15 hover:text-white active:scale-[0.98]"
           >
             <LogOut className="h-3.5 w-3.5" />
-            <span>Logout</span>
+            <span>Sign out</span>
           </button>
         </div>
+    </div>
+  );
+
+  return (
+    <div className="flex min-h-screen bg-slate-50 text-navy-900">
+      <dialog ref={drawer} aria-label="Navigation" className="no-print fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-72 bg-navy-950 backdrop:bg-navy-950/50">
+        {navigation(true)}
+      </dialog>
+      <aside className="no-print sticky top-0 hidden h-screen shrink-0 bg-navy-950 lg:block">
+        {compact ? (
+          <nav aria-label="Quick navigation" className="flex h-full w-16 flex-col items-center gap-1 overflow-y-auto py-5 text-slate-300">
+            <Gem className="mb-5 shrink-0 text-gold-champagne" />
+            {visibleAllItems.map(({ icon: Icon, tcode, title }) => (
+              <button key={tcode} title={title + ' (' + tcode + ')'} aria-label={title + ' ' + tcode}
+                aria-current={activeTcode === tcode ? 'page' : undefined}
+                onClick={() => setActiveTcode(tcode)}
+                className="rounded-lg p-3 hover:bg-white/10 aria-[current=page]:bg-navy-750 aria-[current=page]:text-gold-champagne">
+                <Icon size={18} />
+              </button>
+            ))}
+            <button aria-label="Sign out" title="Sign out" className="mt-auto p-3" onClick={handleLogout}><LogOut size={18} /></button>
+          </nav>
+        ) : <div className="h-full w-72">{navigation(false)}</div>}
       </aside>
-
-      {/* Main Column on Warm Low-Glare Canvas */}
-      <div className="relative flex min-w-0 flex-1 flex-col">
-        <div className="diamond-facet-bg pointer-events-none absolute inset-0 opacity-[0.04]" />
-
-        {/* Warm Ivory Top Header */}
-        <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-[#DCE1E8] bg-[#FDFCFA]/95 px-6 backdrop-blur-md">
-          <div className="flex items-center gap-2.5">
-            <span className="hidden rounded-md bg-[#0B1221] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#F3D27A] sm:inline">
-              {activeModule === 'SALES' ? 'Sales' : activeModule === 'FI' ? 'FI' : 'MM'}
-            </span>
-            <h1 className="text-base font-bold text-[#0F172A]">{activeMeta?.title}</h1>
-            <span className="rounded-md border border-[#CBD5E1] bg-[#E2E8F0] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#1E293B]">
-              {activeMeta?.tcode}
-            </span>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="no-print sticky top-0 z-30 flex flex-wrap items-center gap-2 border-b border-slate-200 bg-white px-3 py-3 sm:px-5">
+          <button aria-label="Open navigation" className="rounded-lg p-2 hover:bg-slate-100 lg:hidden" onClick={() => drawer.current.showModal()}><Menu size={20} /></button>
+          <button aria-label="Toggle sidebar" aria-expanded={!compact} className="hidden rounded-lg p-2 hover:bg-slate-100 lg:block" onClick={() => setCompact(!compact)}><PanelLeft size={19} /></button>
+          <div className="flex min-w-0 flex-1 items-center gap-2 text-sm">
+            <span className="hidden text-slate-500 xl:inline">{{ MM: 'Materials', SALES: 'Sales', FI: 'Finance' }[activeModule]}</span>
+            <ChevronRight size={14} className="hidden text-slate-400 xl:block" />
+            <h1 className="truncate font-bold">{activeMeta?.title}</h1>
+            <span className="rounded bg-slate-100 px-2 py-1 font-mono text-xs">{activeTcode}</span>
           </div>
-
-          <div className="flex items-center gap-2.5">
-            {/* Menu / T-Code Quick Search */}
-            <div className="relative">
+          <div className="contents">
+            <div className="relative order-last w-full sm:order-none sm:w-56 xl:w-72"
+              onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setTcodeFocused(false); }}
+              onKeyDown={(e) => { if (e.key === 'Escape') { tcodeRef.current.focus(); setTcodeFocused(false); } }}>
               <form onSubmit={handleTcodeSubmit} className="relative flex items-center">
                 <Search className="pointer-events-none absolute left-3 h-4 w-4 text-[#475569]" />
                 <input
@@ -606,75 +595,42 @@ export default function App() {
                   type="text"
                   value={tcodeInput}
                   onFocus={() => setTcodeFocused(true)}
-                  onBlur={() => setTimeout(() => setTcodeFocused(false), 160)}
-                  onChange={(e) => setTcodeInput(e.target.value)}
-                  placeholder="Cari menu atau ketik T-Code (mis. MIGO, POS1)..."
-                  aria-label="Cari menu atau ketik T-Code"
-                  className="h-9 w-72 rounded-xl border border-[#CBD5E1] bg-white pl-9 pr-3 text-xs font-medium text-[#0F172A] placeholder:text-[#64748B] transition focus:w-80 focus:border-[#0F172A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F172A]/15"
+                  onClick={() => setTcodeFocused(true)}
+                  onChange={(e) => { setTcodeInput(e.target.value); setTcodeFocused(true); }}
+                  placeholder="Search menu or T-Code"
+                  aria-label="Search menu or T-Code"
+                  className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-2 text-xs focus:bg-white xl:pr-14"
                 />
+                <kbd className="pointer-events-none absolute right-3 hidden text-xs text-slate-500 xl:block">Ctrl K</kbd>
               </form>
 
               {tcodeFocused && (
-                <div className="absolute right-0 top-11 z-40 max-h-80 w-72 overflow-y-auto rounded-xl border border-[#CBD5E1] bg-white p-1.5 shadow-lg">
-                  {visibleAllItems
-                    .filter(
-                      (item) =>
-                        !tcodeInput ||
-                        item.tcode.includes(tcodeInput.toUpperCase()) ||
-                        item.title.toLowerCase().includes(tcodeInput.toLowerCase())
-                    )
-                    .map((item) => (
-                      <button
-                        key={item.tcode}
-                        type="button"
-                        onMouseDown={() => {
-                          setActiveTcode(item.tcode);
-                          setTcodeInput('');
-                          setTcodeFocused(false);
-                        }}
-                        className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs transition hover:bg-[#EEF0F4]"
-                      >
-                        <div className="flex items-center gap-2">
-                          <span className="rounded bg-[#0B1221] px-1 py-0.5 text-[9px] font-bold text-[#F3D27A]">
-                            {item.module === 'SALES' ? 'SO' : item.module === 'FI' ? 'FI' : 'MM'}
-                          </span>
-                          <span className="font-semibold text-[#0F172A]">{item.title}</span>
-                        </div>
-                        <span className="rounded bg-[#E2E8F0] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#1E293B]">
-                          {item.tcode}
-                        </span>
-                      </button>
-                    ))}
+                <div className="absolute right-0 top-11 z-40 max-h-[50dvh] w-full overflow-y-auto rounded-xl border border-[#CBD5E1] bg-white p-1.5 shadow-lg">
+                  {!matches.length && <p className="p-3 text-sm text-slate-500">No matching menus</p>}
+                  {matches.map((item) => (
+                    <button key={item.tcode} type="button" onClick={() => selectMenu(item)}
+                      className="flex w-full items-center gap-2 rounded-lg p-2 text-left text-xs hover:bg-slate-100 focus:bg-slate-100">
+                      <span className="text-slate-500">{item.module}</span>
+                      <span className="flex-1 font-semibold">{item.title}</span>
+                      <code>{item.tcode}</code>
+                    </button>
+                  ))}
                 </div>
               )}
             </div>
-
-            <button
-              type="button"
-              onClick={() => setRefreshKey((k) => k + 1)}
-              className="btn-secondary h-9 w-9 p-0"
-              title="Muat Ulang Data"
-              aria-label="Muat Ulang Data"
-            >
-              <RefreshCw className="h-4 w-4 text-[#0F172A]" />
+            <button aria-label="Refresh data" title="Refresh data" className="rounded-lg p-2 hover:bg-slate-100" onClick={() => setRefreshKey((k) => k + 1)}>
+              <RefreshCw size={17} />
             </button>
-
-            <div className="h-5 w-px bg-[#CBD5E1]" />
-
-            <div className="flex items-center gap-2">
-              <span className="hidden text-xs font-bold text-[#0F172A] sm:inline">
-                {session.user.full_name}
-              </span>
-              <span
-                className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${rolePillCls}`}
-              >
-                {roleLabel}
-              </span>
-            </div>
+            <span role="status" className={serverOnline ? 'text-emerald-700' : 'text-red-700'}>
+              <span className="sr-only">{serverOnline ? 'Online' : 'Offline'}</span>
+              <span aria-hidden="true">●</span>
+              {!serverOnline && <span className="ml-1 text-xs">Offline</span>}
+            </span>
+            <span className={`hidden rounded-full border px-3 py-1 text-xs font-semibold md:block ${rolePillCls}`}>{roleLabel}</span>
           </div>
         </header>
 
-        <main className="relative z-10 mx-auto w-full max-w-[1400px] flex-1 p-6">{renderPage()}</main>
+        <main className="relative z-10 mx-auto w-full max-w-[1400px] flex-1 p-3 sm:p-5 xl:p-7">{renderPage()}</main>
       </div>
 
       <Toast toast={toast} onClose={() => setToast(null)} />

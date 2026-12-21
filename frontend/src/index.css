@@ -109,3 +109,53 @@
     display: none !important;
   }
 }
+
+.brand-panel {
+  background-image: linear-gradient(165deg, #0b1221bf, #0b122138 44%, #0b1221f7 88%), url('/images/jewelry-bg.jpg');
+  background-size: cover;
+  background-position: 82% center;
+}
+
+.inventory-overview .card-panel {
+  background: white;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 5px #0f172a05;
+}
+
+.inventory-kpis {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+}
+
+.inventory-kpis > div:first-child {
+  background: linear-gradient(120deg, #0b1221, #203856);
+  border-color: #203856;
+}
+
+.inventory-kpis > div:first-child span {
+  color: white;
+}
+
+.inventory-kpis .font-mono {
+  font-family: Inter, system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.inventory-overview section button {
+  border: 1px solid #cbd5e1;
+  background: white;
+  color: #172a45;
+}
+
+.inventory-overview section button:first-child {
+  background: #142843;
+  border-color: #142843;
+  color: white;
+}
+
+.inventory-overview section button:hover {
+  box-shadow: 0 0 0 2px #d8b76b;
+}
+
+.inventory-overview th {
+  white-space: nowrap;
+}
