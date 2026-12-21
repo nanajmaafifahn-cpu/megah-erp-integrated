@@ -7,6 +7,8 @@ const DEMO_ACCOUNTS = [
   { label: 'Gudang', username: 'gudang', password: '123' },
   { label: 'Produksi', username: 'produksi', password: '123' },
   { label: 'Sales', username: 'sales', password: '123' },
+  { label: 'Supervisor', username: 'supervisor', password: '123' },
+  { label: 'Finance', username: 'finance', password: '123' },
 ];
 
 export default function LoginPage({ onLoginSuccess }) {

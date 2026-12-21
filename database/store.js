@@ -25,367 +25,69 @@ function dateOffsetYmd(daysDelta) {
   return `${y}-${m}-${day}`;
 }
 
-function buildSalesSeedDefaults() {
-  const sales_branches = [
-    { id: 'HO', name: 'Head Office' },
-    { id: 'TP', name: 'Toko Pusat' },
-    { id: 'CB', name: 'Cabang Bandung' },
-    { id: 'CS', name: 'Cabang Surabaya' },
-    { id: 'EV', name: 'Exhibition Event' },
-  ];
+// ---------------------------------------------------------------------------
+// Integration with the SOM module (Sales Order Management)
+// ---------------------------------------------------------------------------
+// SOM sign-ins added to the shared user list (the SOM pages open inside this shell)
+const SOM_USERS = [
+  { username: 'supervisor', password: '123', full_name: 'Sales Supervisor', role: 'SALES_SUPERVISOR' },
+  { username: 'finance', password: '123', full_name: 'Staff Finance', role: 'FINANCE' },
+];
 
-  const sales_pricelists = [
-    {
-      id: 'RET',
-      name: 'Harga Retail',
-      tipe: 'Retail',
-      rates: {
-        '24K': 1450000,
-        '22K': 1330000,
-        '18K': 1090000,
-        '17K': 1030000,
-        'Perak 925': 21000,
-        'Non-Logam': 150000,
-      },
-    },
-    {
-      id: 'RES',
-      name: 'Harga Reseller',
-      tipe: 'Reseller',
-      rates: {
-        '24K': 1395000,
-        '22K': 1280000,
-        '18K': 1045000,
-        '17K': 985000,
-        'Perak 925': 18500,
-        'Non-Logam': 135000,
-      },
-    },
-  ];
+// The SOM product range as MM finished-goods materials, with opening stock lots (warehouse + marketing)
+// produced by completed SPKs. SOM sells these lots per pcs; each pcs keeps the lot's average weight.
+const SOM_PRODUCTS = [
+  { code: 'FG-CC18-01', name: 'Solitaire Ring', group: 'Cincin', karat: '18K', fee: 450000, g: 3.2, min: 7 },
+  { code: 'FG-CC22-02', name: 'Classic Plain Ring', group: 'Cincin', karat: '22K', fee: 250000, g: 4.1, min: 4 },
+  { code: 'FG-KL17-01', name: 'Italian Chain Necklace', group: 'Kalung', karat: '17K', fee: 600000, g: 8.5, min: 4 },
+  { code: 'FG-KL24-02', name: 'Heart Pendant Necklace', group: 'Kalung', karat: '24K', fee: 750000, g: 6.0, min: 7 },
+  { code: 'FG-GL18-01', name: 'Engraved Bangle', group: 'Gelang', karat: '18K', fee: 900000, g: 12.4, min: 4 },
+  { code: 'FG-GL17-02', name: 'Nori Chain Bracelet', group: 'Gelang', karat: '17K', fee: 500000, g: 7.3, min: 4 },
+  { code: 'FG-AT18-01', name: 'Gemstone Stud Earrings', group: 'Anting', karat: '18K', fee: 380000, g: 2.1, min: 4 },
+  { code: 'FG-LT22-01', name: 'Initial Pendant', group: 'Liontin', karat: '22K', fee: 300000, g: 2.6, min: 4 },
+  { code: 'FG-CP92-01', name: 'Silver Gemstone Ring', group: 'Cincin', karat: 'Perak 925', fee: 85000, g: 5.0, min: 5 },
+  { code: 'FG-GP92-02', name: 'Silver Chain Bracelet', group: 'Gelang', karat: 'Perak 925', fee: 95000, g: 11.0, min: 5 },
+];
 
-  const sales_rules = {
-    maxNoApproval: 50000000,
-    maxDisc: 5,
-    creditBlock: true,
+function addSomFinishedGoods({ materials, mock_spk_orders, serial_lots, stock_movements }) {
+  const r2 = (n) => Number(n.toFixed(2));
+  let docSeq = stock_movements.length;
+  const move = (type, lot, from, to, at) => {
+    docSeq += 1;
+    stock_movements.push({
+      id: stock_movements.length + 1,
+      doc_number: `DOC-${at.slice(0, 10).replace(/-/g, '')}-${String(docSeq).padStart(4, '0')}`,
+      movement_type: type, serial_number: lot.serial_number, material_id: lot.material_id,
+      qty_base: lot.qty_base, qty_alt: lot.qty_alt, from_location: from, to_location: to,
+      reference_doc: lot.spk_number, shrinkage_gram: 0, created_at: at,
+    });
   };
-
-  const customers = [
-    { id: 'C001', name: 'Walk-in Customer', tipe: 'Retail', phone: '-', limit: 0, termin: 0, branch: 'TP' },
-    { id: 'C002', name: 'Toko Mas Sinar Jaya', tipe: 'Reseller', phone: '0812-2233-4410', limit: 250000000, termin: 30, branch: 'HO' },
-    { id: 'C003', name: 'CV Permata Indah', tipe: 'Reseller', phone: '0813-5566-1020', limit: 150000000, termin: 30, branch: 'HO' },
-    { id: 'C004', name: 'Toko Emas Cahaya Baru', tipe: 'Reseller', phone: '0817-4400-9921', limit: 80000000, termin: 14, branch: 'CB' },
-    { id: 'C005', name: 'Ibu Lestari Wulandari', tipe: 'Retail', phone: '0821-7788-3301', limit: 25000000, termin: 7, branch: 'TP' },
-    { id: 'C006', name: 'Bapak Hendra Gunawan', tipe: 'Retail', phone: '0856-1122-8890', limit: 0, termin: 0, branch: 'CS' },
-  ];
-
-  const d10 = dateOffsetYmd(-10);
-  const d6 = dateOffsetYmd(-6);
-  const d3 = dateOffsetYmd(-3);
-  const d1 = dateOffsetYmd(-1);
-  const d0 = dateOffsetYmd(0);
-
-  const sales_orders = [
-    {
-      id: 1,
-      so_number: 'SO-2026-0001',
-      customer_id: 'C002',
-      branch_id: 'HO',
-      pricelist_id: 'RES',
-      order_date: d10,
-      sales_person: 'Staff Sales',
-      status: 'Done',
-      approved_by: 'Manager ERP',
-      notes: 'Pengiriman batch koleksi akhir tahun',
-      lines: [
-        {
-          serial_number: 'MA-FG-20261120-0091',
-          material_id: 9,
-          material_code: 'FG-SOL18-001',
-          material_name: 'Cincin Solitaire Emas 18K',
-          karat_spec: '18K',
-          spk_number: 'SPK-2026-098',
-          qty_base: 18,
-          base_uom: 'Gram',
-          qty_alt: 4,
-          alt_uom: 'Pcs',
-          price_per_gram: 1045000,
-          making_fee: 450000,
-          disc_pct: 2,
-          subtotal: 20197800,
-        },
-      ],
-      total_before_disc: 20610000,
-      total_amount: 20197800,
-      created_at: `${d10} 10:15:00`,
-    },
-    {
-      id: 2,
-      so_number: 'SO-2026-0002',
-      customer_id: 'C003',
-      branch_id: 'CB',
-      pricelist_id: 'RES',
-      order_date: d6,
-      sales_person: 'Staff Sales',
-      status: 'Sales Order',
-      approved_by: 'Manager ERP',
-      notes: 'Pembayaran termin 30 hari',
-      lines: [
-        {
-          serial_number: 'MA-FG-20261122-0092',
-          material_id: 11,
-          material_code: 'FG-GLG18-003',
-          material_name: 'Gelang Bangle Emas 18K',
-          karat_spec: '18K',
-          spk_number: 'SPK-2026-098',
-          qty_base: 28.5,
-          base_uom: 'Gram',
-          qty_alt: 3,
-          alt_uom: 'Pcs',
-          price_per_gram: 1045000,
-          making_fee: 900000,
-          disc_pct: 0,
-          subtotal: 32482500,
-        },
-      ],
-      total_before_disc: 32482500,
-      total_amount: 32482500,
-      created_at: `${d6} 14:20:00`,
-    },
-    {
-      id: 3,
-      so_number: 'SO-2026-0003',
-      customer_id: 'C004',
-      branch_id: 'CB',
-      pricelist_id: 'RES',
-      order_date: d3,
-      sales_person: 'Staff Sales',
-      status: 'Pending Approval',
-      approved_by: '',
-      notes: 'Diskon khusus pameran 6% menunggu persetujuan',
-      lines: [
-        {
-          serial_number: 'MA-FG-20261129-0002',
-          material_id: 9,
-          material_code: 'FG-SOL18-001',
-          material_name: 'Cincin Solitaire Emas 18K',
-          karat_spec: '18K',
-          spk_number: 'SPK-2026-098',
-          qty_base: 54,
-          base_uom: 'Gram',
-          qty_alt: 12,
-          alt_uom: 'Pcs',
-          price_per_gram: 1045000,
-          making_fee: 450000,
-          disc_pct: 6,
-          subtotal: 58120200,
-        },
-      ],
-      total_before_disc: 61830000,
-      total_amount: 58120200,
-      created_at: `${d3} 11:00:00`,
-    },
-    {
-      id: 4,
-      so_number: 'SO-2026-0004',
-      customer_id: 'C005',
-      branch_id: 'TP',
-      pricelist_id: 'RET',
-      order_date: d1,
-      sales_person: 'Staff Sales',
-      status: 'Draft',
-      approved_by: '',
-      notes: 'Penawaran kalung perak 925 untuk hadiah korporat',
-      lines: [
-        {
-          serial_number: 'MA-FG-20261130-0003',
-          material_id: 10,
-          material_code: 'FG-KLG925-002',
-          material_name: 'Kalung Rantai Perak 925',
-          karat_spec: 'Perak 925',
-          spk_number: 'SPK-2026-099',
-          qty_base: 144,
-          base_uom: 'Gram',
-          qty_alt: 12,
-          alt_uom: 'Pcs',
-          price_per_gram: 21000,
-          making_fee: 95000,
-          disc_pct: 0,
-          subtotal: 4164000,
-        },
-      ],
-      total_before_disc: 4164000,
-      total_amount: 4164000,
-      created_at: `${d1} 15:40:00`,
-    },
-  ];
-
-  const cashier_sessions = [
-    {
-      id: 1,
-      session_code: 'SES-TP-2026-0001',
-      branch_id: 'TP',
-      cashier_name: 'Staff Sales',
-      opened_at: `${d3} 09:00:00`,
-      closed_at: `${d3} 17:30:00`,
-      opening_cash: 2000000,
-      sales_total: 10710000,
-      cash_sales: 10710000,
-      counted_cash: 12710000,
-      variance: 0,
-      status: 'Closed',
-    },
-    {
-      id: 2,
-      session_code: 'SES-TP-2026-0002',
-      branch_id: 'TP',
-      cashier_name: 'Staff Sales',
-      opened_at: `${d0} 08:30:00`,
-      closed_at: null,
-      opening_cash: 2000000,
-      sales_total: 2082000,
-      cash_sales: 2082000,
-      counted_cash: null,
-      variance: null,
-      status: 'Open',
-    },
-  ];
-
-  const pos_transactions = [
-    {
-      id: 1,
-      pos_number: 'POS-TP-2026-0001',
-      session_code: 'SES-TP-2026-0001',
-      branch_id: 'TP',
-      customer_id: 'C001',
-      date: d3,
-      method: 'Cash',
-      cashier_name: 'Staff Sales',
-      total: 10710000,
-      lines: [
-        {
-          serial_number: 'MA-FG-20261125-0093',
-          material_id: 9,
-          material_code: 'FG-SOL18-001',
-          material_name: 'Cincin Solitaire Emas 18K',
-          karat_spec: '18K',
-          spk_number: 'SPK-2026-098',
-          qty_base: 9,
-          base_uom: 'Gram',
-          qty_alt: 2,
-          alt_uom: 'Pcs',
-          disc_pct: 0,
-          subtotal: 10710000,
-        },
-      ],
-      created_at: `${d3} 13:15:00`,
-    },
-    {
-      id: 2,
-      pos_number: 'POS-TP-2026-0002',
-      session_code: 'SES-TP-2026-0002',
-      branch_id: 'TP',
-      customer_id: 'C006',
-      date: d0,
-      method: 'Cash',
-      cashier_name: 'Staff Sales',
-      total: 2082000,
-      lines: [
-        {
-          serial_number: 'MA-FG-20261126-0094',
-          material_id: 10,
-          material_code: 'FG-KLG925-002',
-          material_name: 'Kalung Rantai Perak 925',
-          karat_spec: 'Perak 925',
-          spk_number: 'SPK-2026-099',
-          qty_base: 72,
-          base_uom: 'Gram',
-          qty_alt: 6,
-          alt_uom: 'Pcs',
-          disc_pct: 0,
-          subtotal: 2082000,
-        },
-      ],
-      created_at: `${d0} 10:05:00`,
-    },
-  ];
-
-  const invoices_ar = [
-    {
-      id: 1,
-      invoice_number: 'INV-2026-0001',
-      source_type: 'SO',
-      source_doc: 'SO-2026-0001',
-      branch_id: 'HO',
-      customer_id: 'C002',
-      date: d10,
-      due_date: dateOffsetYmd(20),
-      total: 20197800,
-      paid: 20197800,
-      status: 'Paid',
-      lines: sales_orders[0].lines,
-      payments: [{ id: 'PAY-2026-0001', date: d6, amount: 20197800, method: 'Transfer' }],
-      created_at: `${d10} 10:20:00`,
-    },
-    {
-      id: 2,
-      invoice_number: 'INV-2026-0002',
-      source_type: 'SO',
-      source_doc: 'SO-2026-0002',
-      branch_id: 'CB',
-      customer_id: 'C003',
-      date: d6,
-      due_date: dateOffsetYmd(24),
-      total: 32482500,
-      paid: 10000000,
-      status: 'Partial',
-      lines: sales_orders[1].lines,
-      payments: [{ id: 'PAY-2026-0002', date: d3, amount: 10000000, method: 'Transfer' }],
-      created_at: `${d6} 14:25:00`,
-    },
-    {
-      id: 3,
-      invoice_number: 'INV-2026-0003',
-      source_type: 'POS',
-      source_doc: 'POS-TP-2026-0001',
-      branch_id: 'TP',
-      customer_id: 'C001',
-      date: d3,
-      due_date: d3,
-      total: 10710000,
-      paid: 10710000,
-      status: 'Paid',
-      lines: pos_transactions[0].lines,
-      payments: [{ id: 'PAY-2026-0003', date: d3, amount: 10710000, method: 'Cash' }],
-      created_at: `${d3} 13:15:00`,
-    },
-    {
-      id: 4,
-      invoice_number: 'INV-2026-0004',
-      source_type: 'POS',
-      source_doc: 'POS-TP-2026-0002',
-      branch_id: 'TP',
-      customer_id: 'C006',
-      date: d0,
-      due_date: d0,
-      total: 2082000,
-      paid: 2082000,
-      status: 'Paid',
-      lines: pos_transactions[1].lines,
-      payments: [{ id: 'PAY-2026-0004', date: d0, amount: 2082000, method: 'Cash' }],
-      created_at: `${d0} 10:05:00`,
-    },
-  ];
-
-  return {
-    sales_branches,
-    sales_pricelists,
-    sales_rules,
-    customers,
-    sales_orders,
-    cashier_sessions,
-    pos_transactions,
-    invoices_ar,
-  };
+  SOM_PRODUCTS.forEach((p, i) => {
+    const day = String(5 + i).padStart(2, '0');
+    const mat = {
+      id: materials.length + 1, material_code: p.code, name: p.name, category: 'FG', similarity_group: p.group,
+      karat_spec: p.karat, base_uom: 'Gram', alt_uom: 'Pcs', conversion_rate: p.g, min_stock: r2(p.min * p.g),
+      making_fee: p.fee, created_at: `2026-12-${day} 08:00:00`,
+    };
+    materials.push(mat);
+    const spk = {
+      id: mock_spk_orders.length + 1, spk_number: `SPK-2026-${110 + i}`, product_target: `${p.name} (Batch Desember SOM)`,
+      material_id: mat.id, target_qty: r2(14 * p.g), status: 'COMPLETED', created_at: `2026-12-${day} 07:30:00`,
+    };
+    mock_spk_orders.push(spk);
+    [['GUDANG_UTAMA', 'SURVEYED_WAREHOUSE', 8, 0.99], ['CABANG_MARKETING', 'READY_TO_SELL', 6, 1.01]].forEach(([location, lot_status, pcs, f], k) => {
+      const at = `2026-12-${day} ${k ? '15' : '13'}:00:00`;
+      const lot = {
+        id: serial_lots.length + 1, serial_number: `MA-FG-202612${day}-${String(6 + i * 2 + k).padStart(4, '0')}`,
+        material_id: mat.id, qty_base: r2(pcs * p.g * f), qty_alt: pcs, location, lot_status, po_number: null,
+        spk_number: spk.spk_number, survey_status: 'SURVEYED', last_surveyed_at: at,
+        survey_notes: k ? 'Lolos QC akhir & serah terima cabang' : 'QC FG lolos, simpan brankas FG', created_at: at,
+      };
+      serial_lots.push(lot);
+      move('GR_FG', lot, 'PRODUKSI_SPK', 'GUDANG_UTAMA', `2026-12-${day} 12:00:00`);
+      if (k) move('TRANSFER_MKT', lot, 'GUDANG_UTAMA', 'CABANG_MARKETING', at);
+    });
+  });
 }
 
 function buildSeedState() {
@@ -396,6 +98,7 @@ function buildSeedState() {
     { id: 2, username: 'gudang', password: '123', full_name: 'Staff Gudang', role: 'WAREHOUSE', created_at: createdDefault },
     { id: 3, username: 'produksi', password: '123', full_name: 'Staff PPIC', role: 'PRODUCTION', created_at: createdDefault },
     { id: 4, username: 'sales', password: '123', full_name: 'Staff Sales', role: 'SALES', created_at: createdDefault },
+    ...SOM_USERS.map((u, i) => ({ id: 5 + i, ...u, created_at: createdDefault })),
   ];
 
   const materials = [
@@ -694,7 +397,7 @@ function buildSeedState() {
     { id: 24, doc_number: 'DOC-20261203-0024', movement_type: 'TRANSFER_MKT', serial_number: 'MA-FG-20261203-0005', material_id: 11, qty_base: 28.5, qty_alt: 3, from_location: 'GUDANG_UTAMA', to_location: 'CABANG_MARKETING', reference_doc: 'SPK-2026-098', shrinkage_gram: 0, created_at: '2026-12-03 15:00:00' },
   ];
 
-  const sales = buildSalesSeedDefaults();
+  addSomFinishedGoods({ materials, mock_spk_orders, serial_lots, stock_movements });
 
   return {
     counters: {
@@ -704,10 +407,6 @@ function buildSeedState() {
       mock_spk_orders: mock_spk_orders.length,
       serial_lots: serial_lots.length,
       stock_movements: stock_movements.length,
-      sales_orders: sales.sales_orders.length,
-      cashier_sessions: sales.cashier_sessions.length,
-      pos_transactions: sales.pos_transactions.length,
-      invoices_ar: sales.invoices_ar.length,
     },
     users,
     materials,
@@ -715,13 +414,39 @@ function buildSeedState() {
     mock_spk_orders,
     serial_lots,
     stock_movements,
-    ...sales,
+    som: null,
+    som_rev: 0,
   };
 }
 
 let cachedState = null;
 
+// ---------------------------------------------------------------------------
+// Storage: PostgreSQL when DATABASE_URL is set (e.g. Neon via Vercel), otherwise the JSON file as before.
+// The whole ERP state stays one JSON document (row id 1), so every controller keeps working unchanged:
+// each API request loads the latest state (sync) and writes it back once before responding (flush).
+// ---------------------------------------------------------------------------
+const DB_URL = process.env.DATABASE_URL || process.env.POSTGRES_URL || '';
+const USE_DB = Boolean(DB_URL);
+let pool = null;
+let tableReady = false;
+let dbRev = null; // revision of the row the cached state was loaded from (null = no row yet)
+let dirty = false;
+
+function db() {
+  if (!pool) {
+    const { Pool } = require('pg');
+    const local = /@(localhost|127\.0\.0\.1)[:/]/.test(DB_URL);
+    pool = new Pool({ connectionString: DB_URL, ssl: local ? false : { rejectUnauthorized: false }, max: 3 });
+  }
+  return pool;
+}
+
 function persist(state) {
+  if (USE_DB) {
+    dirty = true;
+    return;
+  }
   try {
     const dir = path.dirname(STORE_PATH);
     if (!fs.existsSync(dir)) {
@@ -733,22 +458,16 @@ function persist(state) {
   }
 }
 
-function ensureSalesMigration(state) {
+function ensureMigration(state) {
   let changed = false;
-  const defaults = buildSalesSeedDefaults();
 
-  // Ensure demo sales account exists
-  if (!state.users.some((u) => u.username === 'sales')) {
-    const nextUserId = state.users.reduce((m, u) => Math.max(m, Number(u.id || 0)), 0) + 1;
-    state.users.push({
-      id: nextUserId,
-      username: 'sales',
-      password: '123',
-      full_name: 'Staff Sales',
-      role: 'SALES',
-      created_at: nowSql(),
-    });
-    changed = true;
+  // Ensure the SOM sign-ins exist
+  for (const u of SOM_USERS) {
+    if (!state.users.some((x) => x.username === u.username)) {
+      const nextUserId = state.users.reduce((m, x) => Math.max(m, Number(x.id || 0)), 0) + 1;
+      state.users.push({ id: nextUserId, ...u, created_at: nowSql() });
+      changed = true;
+    }
   }
 
   // Ensure making_fee exists on FG materials
@@ -760,35 +479,35 @@ function ensureSalesMigration(state) {
     }
   }
 
-  // Ensure all sales collections exist
-  for (const key of Object.keys(defaults)) {
-    if (!state[key] || (Array.isArray(defaults[key]) && !Array.isArray(state[key]))) {
-      state[key] = defaults[key];
-      changed = true;
-    }
-  }
-
-  if (!state.counters) state.counters = {};
-  for (const tbl of ['sales_orders', 'cashier_sessions', 'pos_transactions', 'invoices_ar']) {
-    if (!state.counters[tbl]) {
-      state.counters[tbl] = (state[tbl] || []).length;
-      changed = true;
-    }
+  if (state.som === undefined) {
+    state.som = null;
+    state.som_rev = 0;
+    changed = true;
   }
 
   if (changed) persist(state);
   return state;
 }
 
+function isValid(parsed) {
+  return parsed && Array.isArray(parsed.materials) && parsed.materials.length > 0 && Array.isArray(parsed.users) && parsed.users.length > 0;
+}
+
 function loadState() {
   if (cachedState) return cachedState;
+
+  if (USE_DB) {
+    // filled by sync() at the start of every request
+    cachedState = ensureMigration(buildSeedState());
+    return cachedState;
+  }
 
   if (fs.existsSync(STORE_PATH)) {
     try {
       const raw = fs.readFileSync(STORE_PATH, 'utf8');
       const parsed = JSON.parse(raw);
-      if (parsed && Array.isArray(parsed.materials) && parsed.materials.length > 0 && Array.isArray(parsed.users) && parsed.users.length > 0) {
-        cachedState = ensureSalesMigration(parsed);
+      if (isValid(parsed)) {
+        cachedState = ensureMigration(parsed);
         return cachedState;
       }
     } catch (err) {
@@ -800,6 +519,44 @@ function loadState() {
   persist(cachedState);
   console.log(`[STORE] Auto-seed berhasil ke ${STORE_PATH}`);
   return cachedState;
+}
+
+// load the latest state from the database (first run: seed it)
+async function sync() {
+  if (!USE_DB) {
+    loadState();
+    return;
+  }
+  if (!tableReady) {
+    await db().query('CREATE TABLE IF NOT EXISTS erp_state (id INTEGER PRIMARY KEY, rev INTEGER NOT NULL, data JSONB NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT now())');
+    tableReady = true;
+  }
+  const r = await db().query('SELECT rev, data FROM erp_state WHERE id = 1');
+  dirty = false;
+  if (r.rows.length && isValid(r.rows[0].data)) {
+    dbRev = r.rows[0].rev;
+    cachedState = ensureMigration(r.rows[0].data);
+  } else {
+    dbRev = r.rows.length ? r.rows[0].rev : null;
+    cachedState = buildSeedState();
+    dirty = true;
+    console.log('[STORE] Auto-seed database');
+  }
+}
+
+// write the state back if this request changed it; refuse if another request saved in between
+async function flush() {
+  if (!USE_DB || !dirty) return;
+  const data = JSON.stringify(cachedState);
+  const r = dbRev === null
+    ? await db().query('INSERT INTO erp_state (id, rev, data) VALUES (1, 1, $1) ON CONFLICT (id) DO NOTHING RETURNING rev', [data])
+    : await db().query('UPDATE erp_state SET data = $1, rev = rev + 1, updated_at = now() WHERE id = 1 AND rev = $2 RETURNING rev', [data, dbRev]);
+  if (!r.rows.length) {
+    cachedState = null;
+    throw Object.assign(new Error('Data baru saja diubah oleh pengguna lain. Silakan ulangi.'), { statusCode: 409 });
+  }
+  dbRev = r.rows[0].rev;
+  dirty = false;
 }
 
 function getState() {
@@ -830,7 +587,7 @@ function transaction(fn) {
 function reset() {
   cachedState = buildSeedState();
   persist(cachedState);
-  return { seeded: true, message: `Store berhasil di-reset & di-seed ulang (${STORE_PATH}).` };
+  return { seeded: true, message: `Store berhasil di-reset & di-seed ulang (${USE_DB ? 'database' : STORE_PATH}).` };
 }
 
 if (require.main === module) {
@@ -847,9 +604,12 @@ if (require.main === module) {
 module.exports = {
   STORE_PATH,
   IS_VERCEL,
+  USE_DB,
   nowSql,
   getState,
   nextId,
   transaction,
   reset,
+  sync,
+  flush,
 };

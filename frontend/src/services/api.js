@@ -82,57 +82,6 @@ export const api = {
 
   getSimilarityForecast: () => request('/analytics/similarity-forecast'),
 
-  // === Sales Order Management (Integrated with MM) ===
-  getSalesOverview: () => request('/sales/overview'),
-  getSalesCatalog: () => request('/sales/catalog'),
-
-  getSalesCustomers: (params = {}) => {
-    const q = new URLSearchParams(
-      Object.entries(params).filter(([, v]) => v !== '' && v != null)
-    ).toString();
-    return request(`/sales/customers${q ? `?${q}` : ''}`);
-  },
-  createSalesCustomer: (payload) =>
-    request('/sales/customers', { method: 'POST', body: JSON.stringify(payload) }),
-
-  getSalesOrders: (params = {}) => {
-    const q = new URLSearchParams(
-      Object.entries(params).filter(([, v]) => v !== '' && v != null)
-    ).toString();
-    return request(`/sales/orders${q ? `?${q}` : ''}`);
-  },
-  createSalesOrder: (payload) =>
-    request('/sales/orders', { method: 'POST', body: JSON.stringify(payload) }),
-  actionSalesOrder: (id, payload) =>
-    request(`/sales/orders/${encodeURIComponent(id)}/action`, {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    }),
-  paySalesInvoice: (id, payload) =>
-    request(`/sales/invoices/${encodeURIComponent(id)}/pay`, {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    }),
-
-  getCashierSessions: () => request('/sales/sessions'),
-  openCashierSession: (payload) =>
-    request('/sales/sessions/open', { method: 'POST', body: JSON.stringify(payload) }),
-  closeCashierSession: (id, payload) =>
-    request(`/sales/sessions/${encodeURIComponent(id)}/close`, {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    }),
-
-  getPosTransactions: (params = {}) => {
-    const q = new URLSearchParams(
-      Object.entries(params).filter(([, v]) => v !== '' && v != null)
-    ).toString();
-    return request(`/sales/pos-transactions${q ? `?${q}` : ''}`);
-  },
-  postPosCheckout: (payload) =>
-    request('/sales/pos-checkout', { method: 'POST', body: JSON.stringify(payload) }),
-
-  getSalesAnalysis: () => request('/sales/analysis'),
 };
 
 export function formatNum(val, maxDec = 2) {

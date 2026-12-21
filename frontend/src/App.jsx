@@ -20,6 +20,22 @@ import {
   BarChart3,
   ChevronDown,
   ChevronRight,
+  MessageSquare,
+  BadgeCheck,
+  CalendarClock,
+  Truck,
+  PackageCheck,
+  ReceiptText,
+  FileMinus,
+  ListOrdered,
+  Tags,
+  SlidersHorizontal,
+  Building2,
+  Wallet,
+  BookOpen,
+  Scale,
+  Hourglass,
+  Landmark,
 } from 'lucide-react';
 import DashboardMMBE from './pages/DashboardMMBE';
 import MasterMaterialMM01 from './pages/MasterMaterialMM01';
@@ -28,13 +44,7 @@ import LotTrackingLT01 from './pages/LotTrackingLT01';
 import StockMovementsMB51 from './pages/StockMovementsMB51';
 import AnalyticsMC9 from './pages/AnalyticsMC9';
 import LoginPage from './pages/LoginPage';
-import SalesDashboard from './modules/sales/SalesDashboard';
-import SalesOrdersPage from './modules/sales/SalesOrdersPage';
-import CustomersPage from './modules/sales/CustomersPage';
-import PosCashierPage from './modules/sales/PosCashierPage';
-import CashierSessionsPage from './modules/sales/CashierSessionsPage';
-import PosTransactionsPage from './modules/sales/PosTransactionsPage';
-import SalesAnalysisPage from './modules/sales/SalesAnalysisPage';
+import SomFrame from './modules/som/SomFrame';
 import Toast from './components/Toast';
 import { api } from './services/api';
 
@@ -49,31 +59,73 @@ const MM_ITEMS = [
   { tcode: 'MC.9', title: 'Stock Forecast', icon: TrendingUp, module: 'MM' },
 ];
 
+// Sales Order Management = the original SOM application (frontend/public/som), opened inside SomFrame.
+// view = SOM page id; the role access below mirrors ACCESS in frontend/public/som/js/shared/router.js.
 const SALES_ITEMS = [
-  { tcode: 'SO01', title: 'Dashboard', icon: LayoutDashboard, module: 'SALES' },
-  { tcode: 'VA21', title: 'Quotations', icon: FileText, module: 'SALES' },
-  { tcode: 'VA01', title: 'Sales Orders', icon: ShoppingBag, module: 'SALES' },
-  { tcode: 'XD01', title: 'Customers', icon: Users, module: 'SALES' },
-  { tcode: 'POS1', title: 'POS Cashier', icon: ShoppingCart, module: 'SALES' },
-  { tcode: 'POS2', title: 'Cashier Sessions', icon: Clock, module: 'SALES' },
-  { tcode: 'POS3', title: 'POS Transactions', icon: Receipt, module: 'SALES' },
-  { tcode: 'MC.S', title: 'Sales Analysis', icon: BarChart3, module: 'SALES' },
+  { tcode: 'SO01', view: 'dashboard', title: 'Dashboard', icon: LayoutDashboard, module: 'SALES' },
+  { tcode: 'VA11', view: 'inquiries', title: 'Inquiries', icon: MessageSquare, module: 'SALES' },
+  { tcode: 'VA21', view: 'quotations', title: 'Quotations', icon: FileText, module: 'SALES' },
+  { tcode: 'VA01', view: 'orders', title: 'Sales Orders', icon: ShoppingBag, module: 'SALES' },
+  { tcode: 'VKM3', view: 'approvals', title: 'Approvals', icon: BadgeCheck, module: 'SALES' },
+  { tcode: 'VL10', view: 'duelist', title: 'Delivery Due List', icon: CalendarClock, module: 'SALES' },
+  { tcode: 'VL06O', view: 'deliveries', title: 'Outbound Deliveries', icon: Truck, module: 'SALES' },
+  { tcode: 'VL06G', view: 'gis', title: 'Goods Issues', icon: PackageCheck, module: 'SALES' },
+  { tcode: 'VF04', view: 'billing', title: 'Billing Due List', icon: ReceiptText, module: 'SALES' },
+  { tcode: 'VF03', view: 'invoices', title: 'Invoices', icon: Receipt, module: 'SALES' },
+  { tcode: 'MEMO', view: 'memos', title: 'Credit & Debit Memos', icon: FileMinus, module: 'SALES' },
+  { tcode: 'XD01', view: 'customers', title: 'Customers', icon: Users, module: 'SALES' },
+  { tcode: 'POS1', view: 'pos', title: 'POS Cashier', icon: ShoppingCart, module: 'SALES' },
+  { tcode: 'POS2', view: 'sessions', title: 'Cashier Sessions', icon: Clock, module: 'SALES' },
+  { tcode: 'POS3', view: 'posorders', title: 'POS Transactions', icon: ListOrdered, module: 'SALES' },
+  { tcode: 'MC.S', view: 'salesrep', title: 'Sales Analysis', icon: BarChart3, module: 'SALES' },
+  { tcode: 'VK11', view: 'pricelist', title: 'Pricelist', icon: Tags, module: 'SALES' },
+  { tcode: 'OVA8', view: 'rules', title: 'Sales Rules', icon: SlidersHorizontal, module: 'SALES' },
+  { tcode: 'ORG', view: 'org', title: 'Organization Structure', icon: Building2, module: 'SALES' },
 ];
 
-const ALL_ITEMS = [...MM_ITEMS, ...SALES_ITEMS];
+// Financial Accounting pages of the SOM application, kept until the teammate FI module is connected
+const FI_ITEMS = [
+  { tcode: 'F-28', view: 'payments', title: 'Incoming Payments', icon: Wallet, module: 'FI' },
+  { tcode: 'FB03', view: 'journal', title: 'Journal Entries', icon: BookOpen, module: 'FI' },
+  { tcode: 'F.01', view: 'ledger', title: 'Trial Balance', icon: Scale, module: 'FI' },
+  { tcode: 'FBL5N', view: 'aging', title: 'AR Aging', icon: Hourglass, module: 'FI' },
+];
 
-const ROLE_ALLOWED_TCODES = {
-  ADMIN: ALL_ITEMS.map((i) => i.tcode),
+// shell role -> SOM role (Sales, Sales Supervisor, Inventory/warehouse, Finance)
+const SOM_ROLE = { ADMIN: 'sup', SALES: 'sales', SALES_SUPERVISOR: 'sup', WAREHOUSE: 'gudang', FINANCE: 'fin' };
+const FI_ROLE = { ADMIN: 'fin' };
+const SOM_ACCESS = {
+  sales: ['dashboard', 'inquiries', 'quotations', 'orders', 'duelist', 'billing', 'invoices', 'memos', 'customers', 'pos', 'sessions', 'posorders', 'salesrep', 'org', 'deliveries'],
+  sup: ['dashboard', 'inquiries', 'quotations', 'orders', 'approvals', 'duelist', 'billing', 'invoices', 'memos', 'customers', 'pos', 'sessions', 'posorders', 'salesrep', 'pricelist', 'rules', 'org', 'deliveries', 'aging'],
+  gudang: ['deliveries', 'gis'],
+  fin: ['payments', 'invoices', 'memos', 'journal', 'ledger', 'aging', 'orders', 'posorders', 'customers', 'salesrep', 'org'],
+};
+const somRoleFor = (item, userRole) => (item.module === 'FI' && FI_ROLE[userRole]) || SOM_ROLE[userRole];
+const somAllowed = (item, userRole) => (SOM_ACCESS[somRoleFor(item, userRole)] || []).includes(item.view);
+const FRAME_ITEMS = [...SALES_ITEMS, ...FI_ITEMS];
+
+const ALL_ITEMS = [...MM_ITEMS, ...FRAME_ITEMS];
+
+const MM_ALLOWED_TCODES = {
+  ADMIN: MM_ITEMS.map((i) => i.tcode),
   WAREHOUSE: ['MMBE', 'MIGO', 'LT01', 'MB51', 'MC.9'],
   PRODUCTION: ['MMBE', 'LT01', 'MB51', 'MC.9'],
-  SALES: ['SO01', 'VA21', 'VA01', 'XD01', 'POS1', 'POS2', 'POS3', 'MC.S', 'MMBE', 'LT01'],
+  SALES: ['MMBE', 'LT01'],
+  SALES_SUPERVISOR: ['MMBE', 'LT01'],
+  FINANCE: [],
 };
+
+const ROLE_ALLOWED_TCODES = Object.fromEntries(
+  Object.entries(MM_ALLOWED_TCODES).map(([r, mm]) => [r, [...mm, ...FRAME_ITEMS.filter((i) => somAllowed(i, r)).map((i) => i.tcode)]])
+);
 
 const ROLE_DEFAULT_HOME = {
   ADMIN: 'MMBE',
   WAREHOUSE: 'MMBE',
   PRODUCTION: 'MMBE',
   SALES: 'SO01',
+  SALES_SUPERVISOR: 'VKM3',
+  FINANCE: 'F-28',
 };
 
 const ROLE_PILL_STYLES = {
@@ -81,6 +133,8 @@ const ROLE_PILL_STYLES = {
   WAREHOUSE: 'bg-[#E8EEF6] text-[#1E3A5F] border-[#1E3A5F]/25',
   PRODUCTION: 'bg-[#D1FAE5] text-[#065F46] border-[#10B981]/40',
   SALES: 'bg-[#FEF3C7] text-[#92400E] border-[#F59E0B]/50',
+  SALES_SUPERVISOR: 'bg-[#FEF3C7] text-[#92400E] border-[#F59E0B]/50',
+  FINANCE: 'bg-[#E0E7FF] text-[#3730A3] border-[#6366F1]/40',
 };
 
 const ROLE_LABELS = {
@@ -88,6 +142,8 @@ const ROLE_LABELS = {
   WAREHOUSE: 'Gudang',
   PRODUCTION: 'Produksi',
   SALES: 'Sales',
+  SALES_SUPERVISOR: 'Sales Supervisor',
+  FINANCE: 'Finance',
 };
 
 function loadSavedSession() {
@@ -110,7 +166,7 @@ export default function App() {
     const s = loadSavedSession();
     return s?.user?.role ? ROLE_DEFAULT_HOME[s.user.role] || 'MMBE' : 'MMBE';
   });
-  const [openModules, setOpenModules] = useState({ MM: true, SALES: true });
+  const [openModules, setOpenModules] = useState({ MM: true, SALES: true, FI: true });
   const [navIntent, setNavIntent] = useState({ tab: null, nonce: 0 });
   const [tcodeInput, setTcodeInput] = useState('');
   const [tcodeFocused, setTcodeFocused] = useState(false);
@@ -149,10 +205,28 @@ export default function App() {
     [allowedTcodes]
   );
 
-  const visibleAllItems = useMemo(
-    () => [...visibleMmItems, ...visibleSalesItems],
-    [visibleMmItems, visibleSalesItems]
+  const visibleFiItems = useMemo(
+    () => FI_ITEMS.filter((i) => allowedTcodes.includes(i.tcode)),
+    [allowedTcodes]
   );
+
+  const visibleAllItems = useMemo(
+    () => [...visibleMmItems, ...visibleSalesItems, ...visibleFiItems],
+    [visibleMmItems, visibleSalesItems, visibleFiItems]
+  );
+
+  // a link opened inside SOM selects the matching sidebar item
+  const handleSomView = useCallback(
+    (view) => {
+      const role = session?.user?.role;
+      const item =
+        FRAME_ITEMS.find((i) => i.view === view && i.module === (activeItemModule.current || 'SALES') && allowedTcodes.includes(i.tcode)) ||
+        FRAME_ITEMS.find((i) => i.view === view && allowedTcodes.includes(i.tcode) && somAllowed(i, role));
+      if (item) setActiveTcode(item.tcode);
+    },
+    [allowedTcodes, session]
+  );
+  const activeItemModule = useRef(null);
 
   useEffect(() => {
     if (session && !allowedTcodes.includes(activeTcode)) {
@@ -208,8 +282,9 @@ export default function App() {
     const home = ROLE_DEFAULT_HOME[authData.user.role] || 'MMBE';
     setActiveTcode(home);
     setOpenModules({
-      MM: authData.user.role !== 'SALES',
-      SALES: authData.user.role === 'ADMIN' || authData.user.role === 'SALES',
+      MM: ['ADMIN', 'WAREHOUSE', 'PRODUCTION'].includes(authData.user.role),
+      SALES: true,
+      FI: true,
     });
     setTcodeInput('');
     window.history.pushState(null, '', '/');
@@ -261,6 +336,7 @@ export default function App() {
 
   const activeMeta = visibleAllItems.find((i) => i.tcode === activeTcode) || visibleAllItems[0];
   const activeModule = activeMeta?.module || 'MM';
+  activeItemModule.current = activeModule;
 
   const toggleModule = (mod) => {
     setOpenModules((prev) => ({ ...prev, [mod]: !prev[mod] }));
@@ -277,6 +353,19 @@ export default function App() {
 
     if (!allowedTcodes.includes(activeTcode)) {
       return <DashboardMMBE {...dashboardProps} />;
+    }
+
+    // Sales Order Management + temporary Financial Accounting: the original SOM application
+    const frameItem = FRAME_ITEMS.find((i) => i.tcode === activeTcode);
+    if (frameItem) {
+      return (
+        <SomFrame
+          view={frameItem.view}
+          role={somRoleFor(frameItem, session.user.role)}
+          refreshKey={refreshKey}
+          onViewChange={handleSomView}
+        />
+      );
     }
 
     switch (activeTcode) {
@@ -307,50 +396,6 @@ export default function App() {
         return <StockMovementsMB51 onNotify={notify} refreshKey={refreshKey} />;
       case 'MC.9':
         return <AnalyticsMC9 onNotify={notify} refreshKey={refreshKey} />;
-
-      // Sales Order Management (Integrated with MM)
-      case 'SO01':
-        return (
-          <SalesDashboard
-            onNotify={notify}
-            refreshKey={refreshKey}
-            onQuickNavigate={handleQuickNavigate}
-          />
-        );
-      case 'VA21':
-        return (
-          <SalesOrdersPage
-            scope="quotations"
-            onNotify={notify}
-            refreshKey={refreshKey}
-            currentUser={session.user}
-          />
-        );
-      case 'VA01':
-        return (
-          <SalesOrdersPage
-            scope="orders"
-            onNotify={notify}
-            refreshKey={refreshKey}
-            currentUser={session.user}
-          />
-        );
-      case 'XD01':
-        return <CustomersPage onNotify={notify} refreshKey={refreshKey} />;
-      case 'POS1':
-        return (
-          <PosCashierPage
-            onNotify={notify}
-            refreshKey={refreshKey}
-            currentUser={session.user}
-          />
-        );
-      case 'POS2':
-        return <CashierSessionsPage onNotify={notify} refreshKey={refreshKey} />;
-      case 'POS3':
-        return <PosTransactionsPage onNotify={notify} refreshKey={refreshKey} />;
-      case 'MC.S':
-        return <SalesAnalysisPage onNotify={notify} refreshKey={refreshKey} />;
 
       default:
         return <DashboardMMBE {...dashboardProps} />;
@@ -501,6 +546,13 @@ export default function App() {
             Icon: ShoppingBag,
             items: visibleSalesItems,
           })}
+
+          {renderModuleAccordion({
+            modKey: 'FI',
+            label: 'Financial Accounting',
+            Icon: Landmark,
+            items: visibleFiItems,
+          })}
         </nav>
 
         {/* Sidebar Footer: Account & Logout */}
@@ -536,7 +588,7 @@ export default function App() {
         <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-[#DCE1E8] bg-[#FDFCFA]/95 px-6 backdrop-blur-md">
           <div className="flex items-center gap-2.5">
             <span className="hidden rounded-md bg-[#0B1221] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#F3D27A] sm:inline">
-              {activeModule === 'SALES' ? 'Sales' : 'MM'}
+              {activeModule === 'SALES' ? 'Sales' : activeModule === 'FI' ? 'FI' : 'MM'}
             </span>
             <h1 className="text-base font-bold text-[#0F172A]">{activeMeta?.title}</h1>
             <span className="rounded-md border border-[#CBD5E1] bg-[#E2E8F0] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#1E293B]">
@@ -584,7 +636,7 @@ export default function App() {
                       >
                         <div className="flex items-center gap-2">
                           <span className="rounded bg-[#0B1221] px-1 py-0.5 text-[9px] font-bold text-[#F3D27A]">
-                            {item.module === 'SALES' ? 'SO' : 'MM'}
+                            {item.module === 'SALES' ? 'SO' : item.module === 'FI' ? 'FI' : 'MM'}
                           </span>
                           <span className="font-semibold text-[#0F172A]">{item.title}</span>
                         </div>

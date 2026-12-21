@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PT Megah Abadi – Sales Order Management</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#13295a">
+<meta name="claude:search" content="ERP prototype for the Sales Order Management module of a gold and silver jewelry company, with sample master data. It follows the SAP order-to-cash cycle: inquiries, quotations and sales orders with their own numbers and sales areas, availability and credit checks, PPN, requested delivery dates, a delivery due list with partial and combined deliveries, serial-scan picking, post goods issue, a billing due list with collective billing, credit and debit memos, pro forma invoices and cancellations, automatic journal entries with a trial balance, and a document flow view. Products are made to stock: production planning refills stock below each product's minimum, and a POS cashier sells from store displays. It looks like a business ERP application, with side navigation, document lists, forms with a status bar, a sales dashboard and stock reports.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="out">
+<section id="login">
+  <div class="lb">
+    <div class="lb-in">
+      <h1>Sales Order Management</h1>
+      <p>Manage quotations, sales orders, deliveries and invoices for PT Megah Abadi in one place.</p>
+    </div>
+  </div>
+  <div class="lw">
+    <div class="llogo" aria-label="PT Megah Abadi">
+      <span class="lmark" aria-hidden="true">M</span>
+      <div class="lword"><small>PT</small><b>MEGAH ABADI</b><span>Gold &amp; Silver Jewelry</span></div>
+    </div>
+    <form id="loginF" autocomplete="off">
+      <div class="lf"><input id="lu" autocapitalize="none" placeholder=" "><label for="lu">Username</label></div>
+      <div class="lf"><input id="lp" type="password" placeholder=" "><label for="lp">Password</label></div>
+      <div class="lopt"><label class="chk"><input type="checkbox" id="remember"> Remember me</label><a href="#" id="forgot">Forgot password?</a></div>
+      <div class="lerr" id="lerr" role="alert"></div>
+      <button class="lbtn">LOG IN</button>
+      <p class="lnote">ERP course project prototype · all accounts and data are samples.</p>
+    </form>
+  </div>
+</section>
+
+<header>
+  <div class="brand"><i></i>PT Megah Abadi</div>
+  <nav id="nav"></nav>
+  <div class="who"><span id="uname"></span><button id="logout" class="logout">Sign out</button></div>
+</header>
+<div class="sub" id="sub"></div>
+
+<main id="app"><p class="mut">Loading application…</p></main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="mbox"></div></div>
+<div id="toast" role="status"></div>
+<div id="tip" role="tooltip"></div>
+<footer><span>ERP course project prototype · all data is sample (dummy) data, stored in the shared ERP database (SOM + MM).</span><button id="reset">Reset data</button></footer>
+
+<script src="js/shared/utils.js"></script>
+<script src="js/shared/data.js"></script>
+<script src="js/integration/mm-bridge.js"></script>
+<script src="js/shared/router.js"></script>
+<script src="js/modules/som/logic.js"></script>
+<script src="js/modules/som/documents.js"></script>
+<script src="js/modules/som/views-sales.js"></script>
+<script src="js/modules/som/views-fulfilment.js"></script>
+<script src="js/modules/som/views-config.js"></script>
+<script src="js/modules/som/delivery.js"></script>
+<script src="js/modules/som/views-delivery.js"></script>
+<script src="js/shared/barcode.js"></script>
+<script src="js/modules/fi/logic.js"></script>
+<script src="js/modules/fi/views.js"></script>
+<script src="js/shared/master-data.js"></script>
+<script src="js/shared/document-flow.js"></script>
+<script src="js/shared/seed.js"></script>
+<script src="js/shared/app.js"></script>
+</body>
+</html>
