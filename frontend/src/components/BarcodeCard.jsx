@@ -56,7 +56,7 @@ export default function BarcodeCard({ lot, docNumber, compact = false }) {
       <div className="flex items-start justify-between border-b border-[#DCE1E8] pb-3">
         <div>
           <span className="text-[11px] font-bold uppercase tracking-wider text-[#92400E]">
-            PT Megah Abadi · Label Barcode
+            PT Megah Abadi · Barcode label
           </span>
           <h4 className="mt-1 text-sm font-bold text-[#0F172A]">{lot.material_name}</h4>
           <p className="font-mono text-xs font-medium text-[#475569]">{lot.material_code}</p>
@@ -73,25 +73,25 @@ export default function BarcodeCard({ lot, docNumber, compact = false }) {
 
       <div className="grid grid-cols-2 gap-2.5 rounded-xl bg-[#EEF0F4] p-3 text-xs">
         <div>
-          <span className="font-medium text-[#475569]">Satuan Utama</span>
+          <span className="font-medium text-[#475569]">Base unit</span>
           <p className="mt-0.5 font-mono text-sm font-bold text-[#0F172A] tabular-nums">
             {formatNum(lot.qty_base)} {lot.base_uom}
           </p>
         </div>
         <div>
-          <span className="font-medium text-[#475569]">Satuan Alternatif</span>
+          <span className="font-medium text-[#475569]">Alternative unit</span>
           <p className="mt-0.5 font-mono text-sm font-bold text-[#0F172A] tabular-nums">
             {formatNum(lot.qty_alt)} {lot.alt_uom}
           </p>
         </div>
         <div>
-          <span className="font-medium text-[#475569]">Referensi</span>
+          <span className="font-medium text-[#475569]">Reference</span>
           <p className="mt-0.5 font-mono font-semibold text-[#0F172A]">
             {lot.po_number || lot.spk_number || '-'}
           </p>
         </div>
         <div>
-          <span className="font-medium text-[#475569]">Dokumen</span>
+          <span className="font-medium text-[#475569]">Document</span>
           <p className="mt-0.5 font-mono font-semibold text-[#0F172A]">{docNumber || lot.location}</p>
         </div>
       </div>
@@ -102,21 +102,22 @@ export default function BarcodeCard({ lot, docNumber, compact = false }) {
             {copied ? (
               <>
                 <Check className="h-4 w-4 text-[#065F46]" />
-                <span>Tersalin</span>
+                <span>Copied</span>
               </>
             ) : (
               <>
                 <Copy className="h-4 w-4 text-[#475569]" />
-                <span>Salin Kode</span>
+                <span>Copy code</span>
               </>
             )}
           </button>
           <button type="button" onClick={handlePrint} className="btn-primary flex-1">
             <Printer className="h-4 w-4" />
-            <span>Cetak Label</span>
+            <span>Print label</span>
           </button>
         </div>
       )}
     </div>
   );
 }
+

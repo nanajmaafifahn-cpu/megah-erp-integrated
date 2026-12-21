@@ -1,3 +1,4 @@
+import MaterialsHeader from '../components/MaterialsHeader';
 import React, { useEffect, useState, useCallback } from 'react';
 import { Search, ArrowRight, Scale } from 'lucide-react';
 import { api, formatNum, formatFixed } from '../services/api';
@@ -17,7 +18,7 @@ export default function StockMovementsMB51({ onNotify, refreshKey }) {
       setMovements(res.movements || []);
       setSummary(res.summary || []);
     } catch (err) {
-      onNotify?.('error', err.message || 'Gagal memuat riwayat stok');
+      onNotify?.('error', err.message || 'Could not load stock movements');
     } finally {
       setLoading(false);
     }
@@ -30,33 +31,37 @@ export default function StockMovementsMB51({ onNotify, refreshKey }) {
   const getCount = (type) => summary.find((s) => s.movement_type === type)?.count || 0;
 
   return (
-    <div className="space-y-4">
+    <div className="mm-page space-y-5">
+      <MaterialsHeader title="Stock movements"
+        description="Review receipts, issues and transfers by document or lot."
+        count={movements.length} loading={loading}
+        onReset={(movementType || search) ? () => { setMovementType(''); setSearch(''); } : undefined} />
       <div className="card-panel flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="relative">
+          <div className="mm-search relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#475569]" />
             <input
               type="text"
-              value={search}
+              aria-label="Search stock movements" value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari dokumen / kode lot / ref..."
+              placeholder="Document, lot or reference"
               className="input-field h-9 w-56 pl-9 text-xs"
             />
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
             {[
-              { key: '', label: 'Semua' },
-              { key: 'GR_PO', label: `Masuk PO (${getCount('GR_PO')})` },
-              { key: 'GI_SPK', label: `Keluar SPK (${getCount('GI_SPK')})` },
-              { key: 'GR_FG', label: `Hasil FG (${getCount('GR_FG')})` },
-              { key: 'TRANSFER_MKT', label: `Kirim Cabang (${getCount('TRANSFER_MKT')})` },
-              { key: 'SALES_OUT', label: `Terjual (${getCount('SALES_OUT')})` },
+              { key: '', label: 'All' },
+              { key: 'GR_PO', label: `PO receipt (${getCount('GR_PO')})` },
+              { key: 'GI_SPK', label: `SPK issue (${getCount('GI_SPK')})` },
+              { key: 'GR_FG', label: `Finished goods (${getCount('GR_FG')})` },
+              { key: 'TRANSFER_MKT', label: `Branch transfer (${getCount('TRANSFER_MKT')})` },
+              { key: 'SALES_OUT', label: `Sold (${getCount('SALES_OUT')})` },
             ].map((item) => (
               <button
                 key={item.key || 'ALL'}
                 type="button"
-                onClick={() => setMovementType(item.key)}
+                aria-pressed={movementType === item.key} onClick={() => setMovementType(item.key)}
                 className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all duration-150 active:scale-[0.97] ${
                   movementType === item.key
                     ? 'border-[#0F172A] bg-[#0F172A] text-white shadow-xs'
@@ -69,29 +74,29 @@ export default function StockMovementsMB51({ onNotify, refreshKey }) {
           </div>
         </div>
 
-        <span className="font-mono text-xs text-[#475569]">{movements.length} catatan</span>
+
       </div>
 
       <div className="card-panel overflow-hidden">
-        <div className="overflow-x-auto">
+        <div className="mm-table" tabIndex={0} role="region" aria-label="Stock movements table">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-[#DCE1E8] bg-[#EEF0F4] text-xs font-bold uppercase tracking-wide text-[#475569]">
               <tr>
-                <th className="px-5 py-3.5">Dokumen</th>
-                <th className="px-3 py-3.5">Waktu</th>
-                <th className="px-3 py-3.5">Jenis</th>
-                <th className="px-3 py-3.5">Kode Lot</th>
-                <th className="px-4 py-3.5">Nama Barang</th>
-                <th className="px-3 py-3.5 text-right">Jumlah</th>
-                <th className="px-4 py-3.5">Perpindahan</th>
-                <th className="px-5 py-3.5">Referensi</th>
+                <th className="px-5 py-3.5">Document</th>
+                <th className="px-3 py-3.5">Date and time</th>
+                <th className="px-3 py-3.5">Type</th>
+                <th className="px-3 py-3.5">Lot ID</th>
+                <th className="px-4 py-3.5">Material name</th>
+                <th className="px-3 py-3.5 text-right">Quantity</th>
+                <th className="px-4 py-3.5">Movement</th>
+                <th className="px-5 py-3.5">Reference</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#DCE1E8]/60">
               {movements.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="px-5 py-10 text-center text-sm text-[#475569]">
-                    {loading ? 'Memuat data...' : 'Belum ada riwayat perpindahan stok'}
+                    {loading ? 'Loading…' : 'No matching stock movements'}
                   </td>
                 </tr>
               ) : (
@@ -125,7 +130,7 @@ export default function StockMovementsMB51({ onNotify, refreshKey }) {
                       </span>
                       {Number(mv.shrinkage_gram) > 0 && (
                         <span
-                          title="Susut emas produksi"
+                          title="Production gold loss"
                           className="ml-2 inline-flex items-center gap-0.5 rounded-md border border-[#F59E0B]/50 bg-[#FEF3C7] px-1.5 py-0.5 text-[11px] font-semibold text-[#92400E]"
                         >
                           <Scale className="h-3 w-3" />-{formatFixed(mv.shrinkage_gram, 2)}g
@@ -152,3 +157,4 @@ export default function StockMovementsMB51({ onNotify, refreshKey }) {
     </div>
   );
 }
+

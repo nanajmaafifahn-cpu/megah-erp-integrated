@@ -1,3 +1,4 @@
+import MaterialsHeader from '../components/MaterialsHeader';
 import React, { useEffect, useState, useCallback } from 'react';
 import { Plus, Search, Pencil, X, ArrowLeftRight } from 'lucide-react';
 import { api, formatNum, formatFixed } from '../services/api';
@@ -39,7 +40,7 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
       setMaterials(res.materials || []);
       setGroups(res.similarityGroups || []);
     } catch (err) {
-      onNotify?.('error', err.message || 'Gagal memuat daftar barang');
+      onNotify?.('error', err.message || 'Could not load materials');
     } finally {
       setLoading(false);
     }
@@ -117,32 +118,41 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
       };
       if (editingId) {
         await api.updateMaterial(editingId, payload);
-        onNotify?.('success', `Berhasil! Data ${payload.name} sudah diperbarui`);
+        onNotify?.('success', `Updated ${payload.name}`);
       } else {
         await api.createMaterial(payload);
-        onNotify?.('success', `Berhasil! ${payload.name} sudah ditambahkan`);
+        onNotify?.('success', `Added ${payload.name}`);
       }
       setModalOpen(false);
       fetchMaterials();
     } catch (err) {
-      onNotify?.('error', err.message || 'Gagal menyimpan data barang');
+      onNotify?.('error', err.message || 'Could not save material');
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <div className="space-y-4">
+    <div className="mm-page space-y-5">
+      <MaterialsHeader title="Material master"
+        description="Manage material codes, units and minimum stock levels."
+        count={materials.length} loading={loading}
+        onReset={(category || simGroup || search) ? () => { setCategory(''); setSimGroup(''); setSearch(''); } : undefined}>
+        <button type="button" onClick={openCreate} className="btn-primary h-9 px-4 text-xs">
+          <Plus className="h-4 w-4" />
+          <span>Add material</span>
+        </button>
+      </MaterialsHeader>
       {/* Compact Toolbar */}
       <div className="card-panel flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="relative">
+          <div className="mm-search relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#475569]" />
             <input
               type="text"
-              value={search}
+              aria-label="Search material master" value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari kode atau nama barang..."
+              placeholder="Search code or name"
               className="input-field h-9 w-56 pl-9 text-xs"
             />
           </div>
@@ -152,24 +162,24 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
               <button
                 key={cat || 'ALL'}
                 type="button"
-                onClick={() => setCategory(cat)}
+                aria-pressed={category === cat} onClick={() => setCategory(cat)}
                 className={`rounded-lg px-3 py-1.5 font-semibold transition ${
                   category === cat
                     ? 'bg-[#0F172A] text-white'
                     : 'text-[#475569] hover:text-[#0F172A]'
                 }`}
               >
-                {cat || 'Semua'}
+                {cat || 'All'}
               </button>
             ))}
           </div>
 
           <select
-            value={simGroup}
+            aria-label="Material group" value={simGroup}
             onChange={(e) => setSimGroup(e.target.value)}
             className="input-field h-9 w-48 py-0 text-xs"
           >
-            <option value="">Semua Kelompok</option>
+            <option value="">All groups</option>
             {groups.map((g) => (
               <option key={g.similarity_group} value={g.similarity_group}>
                 {g.similarity_group} ({g.item_count})
@@ -178,33 +188,30 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
           </select>
         </div>
 
-        <button type="button" onClick={openCreate} className="btn-primary h-9 px-4 text-xs">
-          <Plus className="h-4 w-4" />
-          <span>Tambah Barang</span>
-        </button>
+        
       </div>
 
       {/* Table */}
       <div className="card-panel overflow-hidden">
-        <div className="overflow-x-auto">
+        <div className="mm-table" tabIndex={0} role="region" aria-label="Material master table">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-[#DCE1E8] bg-[#EEF0F4] text-xs font-bold uppercase tracking-wide text-[#475569]">
               <tr>
-                <th className="px-5 py-3.5">Kode</th>
-                <th className="px-4 py-3.5">Nama Barang</th>
-                <th className="px-3 py-3.5">Kategori</th>
-                <th className="px-3 py-3.5">Kelompok</th>
-                <th className="px-3 py-3.5">Kadar</th>
-                <th className="px-4 py-3.5">Satuan Otomatis</th>
-                <th className="px-4 py-3.5 text-right">Stok Saat Ini</th>
-                <th className="px-5 py-3.5 text-center">Aksi</th>
+                <th className="px-5 py-3.5">Code</th>
+                <th className="px-4 py-3.5">Material name</th>
+                <th className="px-3 py-3.5">Category</th>
+                <th className="px-3 py-3.5">Group</th>
+                <th className="px-3 py-3.5">Purity</th>
+                <th className="px-4 py-3.5">Converted quantity</th>
+                <th className="px-4 py-3.5 text-right">Current stock</th>
+                <th className="px-5 py-3.5 text-center">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#DCE1E8]/60">
               {materials.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="px-5 py-10 text-center text-sm text-[#475569]">
-                    {loading ? 'Memuat data...' : 'Tidak ada barang ditemukan'}
+                    {loading ? 'Loading…' : 'No matching materials'}
                   </td>
                 </tr>
               ) : (
@@ -240,7 +247,7 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
                         className="btn-secondary h-8 px-3 text-xs"
                       >
                         <Pencil className="h-3.5 w-3.5 text-[#475569]" />
-                        <span>Ubah</span>
+                        <span>Edit</span>
                       </button>
                     </td>
                   </tr>
@@ -258,15 +265,15 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
           onClick={() => setModalOpen(false)}
         >
           <div
-            className="w-full max-w-lg rounded-2xl border border-[#DCE1E8] bg-[#FDFCFA] shadow-xl"
+            role="dialog" aria-label="Material details" className="mm-dialog flex flex-col overflow-hidden w-full max-w-lg rounded-2xl border border-[#DCE1E8] bg-[#FDFCFA] shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-[#DCE1E8] px-6 py-4">
               <h3 className="text-sm font-bold text-[#0F172A]">
-                {editingId ? 'Ubah Data Barang' : 'Tambah Barang Baru'}
+                {editingId ? 'Edit material' : 'New material'}
               </h3>
               <button
-                type="button"
+                aria-label="Close dialog" type="button"
                 onClick={() => setModalOpen(false)}
                 className="rounded-lg p-1.5 text-[#475569] hover:bg-[#EEF0F4]/75 hover:text-[#0F172A]"
               >
@@ -275,112 +282,112 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4 p-6">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[#475569]">Kode Barang</label>
+                  <label htmlFor="material-material_code" className="mb-1 block text-xs font-medium text-[#475569]">Material code</label>
                   <input
                     required
-                    value={form.material_code}
+                    id="material-material_code" value={form.material_code}
                     onChange={(e) => setForm({ ...form, material_code: e.target.value.toUpperCase() })}
                     placeholder="RM-AU24-009"
                     className="input-field font-mono"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[#475569]">Kategori</label>
+                  <label htmlFor="material-category" className="mb-1 block text-xs font-medium text-[#475569]">Category</label>
                   <select
-                    value={form.category}
+                    id="material-category" value={form.category}
                     onChange={(e) => setForm({ ...form, category: e.target.value })}
                     className="input-field"
                   >
-                    <option value="RM">RM · Bahan Baku</option>
-                    <option value="SC">SC · Komponen</option>
-                    <option value="FG">FG · Barang Jadi</option>
+                    <option value="RM">RM · Raw material</option>
+                    <option value="SC">SC · Component</option>
+                    <option value="FG">FG · Finished goods</option>
                   </select>
                 </div>
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-[#475569]">Nama Barang</label>
+                <label htmlFor="material-name" className="mb-1 block text-xs font-medium text-[#475569]">Material name</label>
                 <input
                   required
-                  value={form.name}
+                  id="material-name" value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  placeholder="Contoh: Emas Batangan 24K"
+                  placeholder="Example: 24K gold bar"
                   className="input-field"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[#475569]">Kelompok Barang</label>
+                  <label htmlFor="material-similarity_group" className="mb-1 block text-xs font-medium text-[#475569]">Material group</label>
                   <input
                     required
-                    value={form.similarity_group}
+                    id="material-similarity_group" value={form.similarity_group}
                     onChange={(e) => setForm({ ...form, similarity_group: e.target.value })}
-                    placeholder="Logam Mulia / Batu Permata"
+                    placeholder="Precious metals / Gemstones"
                     className="input-field"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[#475569]">Kadar</label>
+                  <label htmlFor="material-karat_spec" className="mb-1 block text-xs font-medium text-[#475569]">Purity</label>
                   <input
                     required
-                    value={form.karat_spec}
+                    id="material-karat_spec" value={form.karat_spec}
                     onChange={(e) => setForm({ ...form, karat_spec: e.target.value })}
-                    placeholder="24K / 18K / Perak 925"
+                    placeholder="24K / 18K / 925 silver"
                     className="input-field"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[#475569]">Satuan Utama</label>
+                  <label htmlFor="material-base_uom" className="mb-1 block text-xs font-medium text-[#475569]">Base unit</label>
                   <input
                     required
-                    value={form.base_uom}
+                    id="material-base_uom" value={form.base_uom}
                     onChange={(e) => setForm({ ...form, base_uom: e.target.value })}
                     placeholder="Gram / Carat / ml"
                     className="input-field"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[#475569]">Satuan Alternatif</label>
+                  <label htmlFor="material-alt_uom" className="mb-1 block text-xs font-medium text-[#475569]">Alternative unit</label>
                   <input
                     required
-                    value={form.alt_uom}
+                    id="material-alt_uom" value={form.alt_uom}
                     onChange={(e) => setForm({ ...form, alt_uom: e.target.value })}
-                    placeholder="Pcs / Batang / Gram"
+                    placeholder="Pieces / Bars / Grams"
                     className="input-field"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <div className="mb-1 flex items-center gap-1 text-xs font-medium text-[#475569]">
-                    <span>Rasio Satuan</span>
-                    <InfoTip text="1 Satuan Alternatif setara berapa Satuan Utama (contoh: 1 Pcs = 0.5 Carat)." />
+                    <span>Conversion ratio</span>
+                    <InfoTip text="Base units per alternative unit, for example 1 piece = 0.5 carat." />
                   </div>
                   <input
                     required
                     type="number"
                     step="any"
                     min="0.0001"
-                    value={form.conversion_rate}
+                    aria-label="Conversion ratio" value={form.conversion_rate}
                     onChange={(e) => handleRateChange(e.target.value)}
-                    placeholder="Rasio"
+                    placeholder="Ratio"
                     className="input-field font-mono"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[#475569]">Stok Minimum</label>
+                  <label htmlFor="material-min_stock" className="mb-1 block text-xs font-medium text-[#475569]">Minimum stock</label>
                   <input
                     type="number"
                     step="any"
                     min="0"
-                    value={form.min_stock}
+                    id="material-min_stock" value={form.min_stock}
                     onChange={(e) => setForm({ ...form, min_stock: e.target.value })}
                     placeholder="10"
                     className="input-field font-mono"
@@ -388,17 +395,17 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
                 </div>
               </div>
 
-              {/* Simulasi Satuan Otomatis */}
+              {/* Simulasi Converted quantity */}
               <div className="space-y-1.5 rounded-xl bg-[#EEF0F4]/75 p-3.5 ring-1 ring-[#DCE1E8]">
                 <span className="text-[11px] font-semibold text-[#475569]">
-                  Uji Hitung Satuan Otomatis
+                  Preview unit conversion
                 </span>
                 <div className="flex items-center gap-2">
                   <div className="relative flex-1">
                     <input
                       type="number"
                       step="any"
-                      value={calcBase}
+                      aria-label="Base quantity preview" value={calcBase}
                       onChange={(e) => handleCalcBaseChange(e.target.value)}
                       className="input-field h-9 pr-14 font-mono text-xs"
                     />
@@ -411,7 +418,7 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
                     <input
                       type="number"
                       step="any"
-                      value={calcAlt}
+                      aria-label="Alternative quantity preview" value={calcAlt}
                       onChange={(e) => handleCalcAltChange(e.target.value)}
                       className="input-field h-9 pr-14 font-mono text-xs"
                     />
@@ -424,10 +431,10 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
 
               <div className="flex justify-end gap-2 pt-2">
                 <button type="button" onClick={() => setModalOpen(false)} className="btn-secondary">
-                  Batal
+                  Cancel
                 </button>
                 <button type="submit" disabled={saving} className="btn-primary">
-                  {saving ? 'Menyimpan...' : 'Simpan'}
+                  {saving ? 'Saving…' : 'Save'}
                 </button>
               </div>
             </form>
@@ -437,3 +444,4 @@ export default function MasterMaterialMM01({ onNotify, refreshKey }) {
     </div>
   );
 }
+

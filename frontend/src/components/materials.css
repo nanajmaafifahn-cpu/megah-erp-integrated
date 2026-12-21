@@ -1,0 +1,102 @@
+.mm-page .card-panel {
+  background: white;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 5px #0f172a05;
+  min-width: 0;
+}
+.mm-page .step-badge {
+  color: #f3d27a;
+  background: #142843;
+  border-radius: 9px;
+}
+.mm-page .btn-primary, .mm-page .btn-gold {
+  background: #142843;
+  color: white;
+  border-color: #142843;
+  min-height: 40px;
+}
+.mm-page :is(.btn-primary,.btn-gold):enabled:hover {
+  box-shadow: 0 0 0 2px #d8b76b;
+}
+.mm-page button:focus-visible, .mm-page .input-field:focus-visible {
+  outline: 2px solid #926412;
+  outline-offset: 2px;
+}
+.mm-page :is(button, select, input) { min-width: 0; }
+.mm-page :is(select, input) { max-width: 100%; }
+.mm-page .input-field { border-radius: 10px; }
+.mm-page .mm-search { display: flex; align-items: center; }
+.mm-page .mm-search input { padding-left: 2.4rem; height: 40px; }
+.mm-page .mm-table { max-height: 64vh; overflow: auto; }
+.mm-page .mm-table table { min-width: 870px; }
+.mm-page th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background-color: #eef2f7;
+  white-space: nowrap;
+  font-size: 11px;
+  letter-spacing: .05em;
+  color: #475569;
+  box-shadow: inset 0 -1px #dce1e8;
+}
+.mm-page td { font-size: 13px; font-variant-numeric: tabular-nums; }
+.mm-page td button { white-space: nowrap; }
+.mm-page tbody tr:hover { background-color: #f8fafc; }
+.mm-page .inventory-kpis .card-panel:first-child {
+  background: linear-gradient(120deg, #0b1221, #203856);
+  border-color: #203856;
+}
+.mm-page .inventory-kpis .card-panel:first-child span { color: white; }
+.mm-page .mm-tabs { display: flex; flex-wrap: wrap; gap: 4px; background: white; }
+.mm-page .mm-tabs button { min-height: 40px; }
+.mm-page .mm-dialog { background: white; max-height: 88dvh; }
+.mm-page .mm-dialog > div:first-child { background: #142843; color: white; }
+.mm-page .mm-dialog > div:first-child :is(h3, button) { color: white; }
+.mm-page .mm-dialog > div:first-child button:hover { background: #334155; }
+.mm-page .mm-dialog > div:first-child span { background: #263c57; color: #f3d27a; }
+.mm-page .mm-dialog form { overflow-y: auto; overscroll-behavior: contain; }
+.mm-page .mm-dialog form > div:last-child {
+  position: sticky;
+  bottom: -1.5rem;
+  padding-block: .75rem;
+  background: white;
+  border-top: 1px solid #e2e8f0;
+}
+@media (max-width: 640px) {
+  .mm-page .card-panel:not(.overflow-hidden) { padding: 1rem; }
+  .mm-page .mm-tabs { width: 100%; }
+  .mm-page .mm-tabs button { flex: 1 1 auto; justify-content: center; padding: .5rem; }
+  .mm-page .mm-search, .mm-page .mm-search input { width: 100%; }
+  .mm-page .mm-dialog form { padding-inline: 1rem; }
+  .mm-page .mm-table { max-height: 58dvh; }
+  .mm-page .mm-table table { min-width: 800px; }
+  .mm-page .mm-table td, .mm-page .mm-table th { padding: .75rem; }
+  .mm-page .mm-table tr > :first-child:not([colspan]) {
+    position: sticky;
+    left: 0;
+    background: #f8fafc;
+    box-shadow: 1px 0 #e2e8f0;
+    max-width: 30vw;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .mm-page .mm-table th:first-child { z-index: 2; }
+  .mm-page .mm-steps { grid-template-columns: 1fr 1fr; }
+  .mm-page.mm-warehouse :is(.flex, .grid) > div { min-width: 0; }
+}
+
+/* Keep dialog controls above the sticky application header. */
+main:has(.mm-page .mm-dialog) { z-index: 40; }
+.mm-page .mm-dialog > div:first-child { flex-shrink: 0; }
+@media (min-width: 641px) {
+  .mm-page .mm-table tbody td:first-child:not([colspan]) { white-space: nowrap; }
+}
+.mm-page .mm-table :is(th, td):first-child { border-right: 1px solid #e2e8f0; }
+.mm-page .mm-table :is(th, td):first-child span { white-space: inherit; }
+.mm-page .mm-table td button { min-height: 32px; }
+.mm-page .mm-table tbody td:first-child { font-variant-numeric: tabular-nums; }
+.mm-page .mm-tabs { scroll-margin-top: 8rem; }
+.mm-page .mm-tabs button { scroll-margin-top: 8rem; }
+.mm-page .mm-dialog form { scroll-padding-bottom: 5rem; }
+.mm-page .inventory-kpis .flex.items-baseline { flex-wrap: wrap; }

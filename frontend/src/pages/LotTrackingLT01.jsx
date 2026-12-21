@@ -1,3 +1,4 @@
+import MaterialsHeader from '../components/MaterialsHeader';
 import React, { useEffect, useState, useCallback } from 'react';
 import {
   Search,
@@ -69,7 +70,7 @@ export default function LotTrackingLT01({ onNotify, refreshKey, initialTab, navN
       setLots(res.lots || []);
       if (res.tabCounts) setTabCounts(res.tabCounts);
     } catch (err) {
-      onNotify?.('error', err.message || 'Gagal memuat daftar lot');
+      onNotify?.('error', err.message || 'Could not load lots');
     } finally {
       setLoading(false);
     }
@@ -87,10 +88,10 @@ export default function LotTrackingLT01({ onNotify, refreshKey, initialTab, navN
         lot.id,
         `Cek fisik gudang sesuai (${formatFixed(lot.qty_base)} ${lot.base_uom})`
       );
-      onNotify?.('success', `Berhasil! Lot ${lot.serial_number} sudah ditandai dicek`);
+      onNotify?.('success', `Lot ${lot.serial_number} marked as checked`);
       await fetchLots();
     } catch (err) {
-      onNotify?.('error', err.message || 'Gagal memperbarui status pengecekan');
+      onNotify?.('error', err.message || 'Could not update check status');
     } finally {
       setSurveyingId(null);
     }
@@ -103,7 +104,7 @@ export default function LotTrackingLT01({ onNotify, refreshKey, initialTab, navN
       const res = await api.getLotHistory(serial);
       setHistoryData(res);
     } catch (err) {
-      onNotify?.('error', err.message || 'Gagal memuat jejak barang');
+      onNotify?.('error', err.message || 'Could not load lot history');
     } finally {
       setLoadingHistory(false);
     }
@@ -118,13 +119,13 @@ export default function LotTrackingLT01({ onNotify, refreshKey, initialTab, navN
         active: Boolean(lot.po_number || movements.some((m) => m.movement_type === 'GR_PO')),
       },
       {
-        label: 'Gudang',
+        label: 'Warehouse',
         active: Boolean(
           lot.location === 'GUDANG_UTAMA' ||
             movements.some((m) => m.to_location === 'GUDANG_UTAMA' || m.from_location === 'GUDANG_UTAMA')
         ),
       },
-      { label: 'Dicek', active: lot.survey_status === 'SURVEYED' },
+      { label: 'Checked', active: lot.survey_status === 'SURVEYED' },
       {
         label: 'SPK',
         active: Boolean(
@@ -133,28 +134,32 @@ export default function LotTrackingLT01({ onNotify, refreshKey, initialTab, navN
             movements.some((m) => m.movement_type === 'GI_SPK' || m.movement_type === 'GR_FG')
         ),
       },
-      { label: 'Siap Jual', active: lot.category === 'FG' || lot.lot_status === 'READY_TO_SELL' },
+      { label: 'Ready for sale', active: lot.category === 'FG' || lot.lot_status === 'READY_TO_SELL' },
     ];
   };
 
   return (
-    <div className="space-y-4">
+    <div className="mm-page space-y-5">
+      <MaterialsHeader title="Lot tracking"
+        description="Check physical stock and trace each lot from receipt to issue."
+        count={lots.length} loading={loading}
+        onReset={(categoryFilter || search || activeTab !== 'WAREHOUSE_UNSURVEYED') ? () => { setCategoryFilter(''); setSearch(''); setActiveTab('WAREHOUSE_UNSURVEYED'); } : undefined} />
       {/* Friendly Filter Tabs */}
       <div className="card-panel flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
         <div className="flex flex-wrap items-center gap-1.5">
           {[
-            { key: 'WAREHOUSE_UNSURVEYED', label: 'Belum Dicek', count: tabCounts.warehouse_unsurveyed },
-            { key: 'WAREHOUSE_SURVEYED', label: 'Sudah Dicek', count: tabCounts.warehouse_surveyed },
-            { key: 'IN_SPK', label: 'Di Produksi (SPK)', count: tabCounts.in_spk },
-            { key: 'READY_TO_SELL', label: 'Siap Jual', count: tabCounts.ready_to_sell },
-            { key: 'ALL', label: 'Semua', count: null },
+            { key: 'WAREHOUSE_UNSURVEYED', label: 'Unchecked', count: tabCounts.warehouse_unsurveyed },
+            { key: 'WAREHOUSE_SURVEYED', label: 'Checked', count: tabCounts.warehouse_surveyed },
+            { key: 'IN_SPK', label: 'In production (SPK)', count: tabCounts.in_spk },
+            { key: 'READY_TO_SELL', label: 'Ready for sale', count: tabCounts.ready_to_sell },
+            { key: 'ALL', label: 'All', count: null },
           ].map((tab) => {
             const active = activeTab === tab.key;
             return (
               <button
                 key={tab.key}
                 type="button"
-                onClick={() => setActiveTab(tab.key)}
+                aria-pressed={active} onClick={() => setActiveTab(tab.key)}
                 className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all duration-150 active:scale-[0.97] ${
                   active
                     ? 'border-[#0F172A] bg-[#0F172A] text-white shadow-xs'
@@ -177,13 +182,13 @@ export default function LotTrackingLT01({ onNotify, refreshKey, initialTab, navN
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="relative">
+          <div className="mm-search relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#475569]" />
             <input
               type="text"
-              value={search}
+              aria-label="Search lot tracking" value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari kode lot / SPK..."
+              placeholder="Search lot or SPK"
               className="input-field h-9 w-48 pl-9 text-xs"
             />
           </div>
@@ -193,12 +198,12 @@ export default function LotTrackingLT01({ onNotify, refreshKey, initialTab, navN
               <button
                 key={cat || 'ALL'}
                 type="button"
-                onClick={() => setCategoryFilter(cat)}
+                aria-pressed={categoryFilter === cat} onClick={() => setCategoryFilter(cat)}
                 className={`rounded-lg px-2.5 py-1.5 font-semibold transition ${
                   categoryFilter === cat ? 'bg-[#0F172A] text-white' : 'text-[#475569]'
                 }`}
               >
-                {cat || 'Semua'}
+                {cat || 'All'}
               </button>
             ))}
           </div>
@@ -207,24 +212,24 @@ export default function LotTrackingLT01({ onNotify, refreshKey, initialTab, navN
 
       {/* Lots Table */}
       <div className="card-panel overflow-hidden">
-        <div className="overflow-x-auto">
+        <div className="mm-table" tabIndex={0} role="region" aria-label="Lot tracking table">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-[#DCE1E8] bg-[#EEF0F4] text-xs font-bold uppercase tracking-wide text-[#475569]">
               <tr>
-                <th className="px-5 py-3.5">Kode Lot</th>
-                <th className="px-4 py-3.5">Nama Barang</th>
-                <th className="px-4 py-3.5 text-right">Jumlah</th>
-                <th className="px-3 py-3.5">Lokasi</th>
+                <th className="px-5 py-3.5">Lot ID</th>
+                <th className="px-4 py-3.5">Material name</th>
+                <th className="px-4 py-3.5 text-right">Quantity</th>
+                <th className="px-3 py-3.5">Location</th>
                 <th className="px-3 py-3.5">Status</th>
-                <th className="px-3 py-3.5">Referensi</th>
-                <th className="px-5 py-3.5 text-right">Aksi</th>
+                <th className="px-3 py-3.5">Reference</th>
+                <th className="px-5 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#DCE1E8]/60">
               {lots.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-5 py-10 text-center text-sm text-[#475569]">
-                    {loading ? 'Memuat data...' : 'Tidak ada barang pada kategori ini'}
+                    {loading ? 'Loading…' : 'No matching lots'}
                   </td>
                 </tr>
               ) : (
@@ -283,7 +288,7 @@ export default function LotTrackingLT01({ onNotify, refreshKey, initialTab, navN
                             className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F172A] px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition-all duration-150 hover:bg-[#1E293B] hover:-translate-y-0.5 active:scale-[0.96] active:ring-2 active:ring-[#0F172A]/30 disabled:opacity-50"
                           >
                             <Check className="h-3.5 w-3.5" />
-                            <span>{surveyingId === lot.id ? '...' : 'Tandai Dicek'}</span>
+                            <span>{surveyingId === lot.id ? '...' : 'Mark checked'}</span>
                           </button>
                         )}
                         <button
@@ -295,7 +300,7 @@ export default function LotTrackingLT01({ onNotify, refreshKey, initialTab, navN
                           className="btn-secondary h-8 px-3 text-xs"
                         >
                           <Eye className="h-3.5 w-3.5 text-[#475569]" />
-                          <span>Lihat Jejak</span>
+                          <span>View history</span>
                         </button>
                       </div>
                     </td>
@@ -317,18 +322,18 @@ export default function LotTrackingLT01({ onNotify, refreshKey, initialTab, navN
           }}
         >
           <div
-            className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[#DCE1E8] bg-[#FDFCFA] shadow-xl"
+            role="dialog" aria-label="Lot history" className="mm-dialog flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[#DCE1E8] bg-[#FDFCFA] shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-[#DCE1E8] px-5 py-4">
               <div className="flex items-center gap-2.5">
-                <h3 className="text-sm font-bold text-[#0F172A]">Jejak Barang</h3>
+                <h3 className="text-sm font-bold text-[#0F172A]">Lot history</h3>
                 <span className="rounded-lg bg-[#E8EEF6] px-2 py-0.5 font-mono text-xs font-semibold text-[#1E3A5F]">
                   {selectedSerial}
                 </span>
               </div>
               <button
-                type="button"
+                aria-label="Close dialog" type="button"
                 onClick={() => {
                   setSelectedSerial(null);
                   setHistoryData(null);
@@ -341,10 +346,10 @@ export default function LotTrackingLT01({ onNotify, refreshKey, initialTab, navN
 
             <div className="flex-1 space-y-4 overflow-y-auto p-5">
               {loadingHistory || !historyData ? (
-                <div className="py-12 text-center text-sm text-[#475569]">Memuat jejak...</div>
+                <div className="py-12 text-center text-sm text-[#475569]">Loading history…</div>
               ) : (
                 <>
-                  <div className="grid grid-cols-5 gap-2 rounded-xl bg-[#EEF0F4]/75 p-3.5 ring-1 ring-[#DCE1E8]">
+                  <div className="mm-steps grid grid-cols-5 gap-2 rounded-xl bg-[#EEF0F4]/75 p-3.5 ring-1 ring-[#DCE1E8]">
                     {getTraceSteps(historyData).map((step) => (
                       <div key={step.label} className="flex flex-col items-center text-center">
                         <div
@@ -372,7 +377,7 @@ export default function LotTrackingLT01({ onNotify, refreshKey, initialTab, navN
 
                     <div className="space-y-2.5 rounded-xl bg-[#EEF0F4]/75 p-4 text-xs ring-1 ring-[#DCE1E8]">
                       <div className="flex items-center justify-between">
-                        <span className="text-[#475569]">Lokasi</span>
+                        <span className="text-[#475569]">Location</span>
                         <LocationBadge location={historyData.lot.location} />
                       </div>
                       <div className="flex items-center justify-between">
@@ -380,7 +385,7 @@ export default function LotTrackingLT01({ onNotify, refreshKey, initialTab, navN
                         <LotStatusBadge status={historyData.lot.lot_status} />
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-[#475569]">Cek Fisik</span>
+                        <span className="text-[#475569]">Physical check</span>
                         <SurveyStatusBadge status={historyData.lot.survey_status} />
                       </div>
                       {historyData.lot.last_surveyed_at && (
@@ -475,3 +480,4 @@ export default function LotTrackingLT01({ onNotify, refreshKey, initialTab, navN
     </div>
   );
 }
+

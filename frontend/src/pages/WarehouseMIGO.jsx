@@ -1,3 +1,4 @@
+import MaterialsHeader from '../components/MaterialsHeader';
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import {
   PackagePlus,
@@ -97,7 +98,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
         if (!batchSpk) setBatchSpk(activeSpk.spk_number);
       }
     } catch (err) {
-      onNotify?.('error', err.message || 'Gagal memuat data referensi');
+      onNotify?.('error', err.message || 'Could not load reference data');
     }
   }, [onNotify, selectedPo, selectedSpkForGr, targetSpk, batchSpk]);
 
@@ -124,7 +125,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
     if (!clean) return;
 
     if (batchCart.some((item) => item.lot.serial_number === clean)) {
-      onNotify?.('info', `Barang ${clean} sudah ada di daftar`);
+      onNotify?.('info', `Lot ${clean} is already in the list`);
       setFastScanCode('');
       setQuickPickSerial('');
       fastScanInputRef.current?.focus();
@@ -136,7 +137,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
       const res = await api.getLotBySerial(clean);
       const lot = res.lot;
       if (lot.location !== 'GUDANG_UTAMA') {
-        onNotify?.('error', `Barang ${clean} sedang tidak berada di Gudang Utama`);
+        onNotify?.('error', `Lot ${clean} is not in the main warehouse`);
         return;
       }
       setBatchCart((prev) => [
@@ -147,7 +148,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
       setQuickPickSerial('');
       setTimeout(() => fastScanInputRef.current?.focus(), 40);
     } catch (err) {
-      onNotify?.('error', err.message || 'Kode barang tidak ditemukan');
+      onNotify?.('error', err.message || 'Material code not found');
     } finally {
       setAddingToCart(false);
     }
@@ -203,7 +204,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
   const handleProcessBatchSpk = useCallback(async () => {
     if (!batchSpk || batchCart.length === 0 || submittingBatch) return;
     if (hasOverdrawItem) {
-      onNotify?.('error', 'Stok tidak cukup, periksa jumlah yang dimasukkan');
+      onNotify?.('error', 'Insufficient stock. Check the quantities.');
       return;
     }
 
@@ -217,11 +218,11 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
         })),
       });
       setBatchCart([]);
-      onNotify?.('success', `Berhasil! ${res.processed_count || 'Stok'} item sudah dipindahkan ke ${batchSpk}`);
+      onNotify?.('success', `Stock issued to ${batchSpk} (${res.processed_count || batchCart.length} items)`);
       await loadData();
       setTimeout(() => fastScanInputRef.current?.focus(), 60);
     } catch (err) {
-      onNotify?.('error', err.message || 'Stok tidak cukup, periksa jumlah yang dimasukkan');
+      onNotify?.('error', err.message || 'Insufficient stock. Check the quantities.');
     } finally {
       setSubmittingBatch(false);
     }
@@ -324,10 +325,10 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
       });
       setGeneratedResult({ lot: res.lot, docNumber: res.doc_number });
       setGrShrinkage('0');
-      onNotify?.('success', `Berhasil! Barang masuk dicatat dengan kode ${res.lot.serial_number}`);
+      onNotify?.('success', `Goods received under lot ${res.lot.serial_number}`);
       await loadData();
     } catch (err) {
-      onNotify?.('error', err.message || 'Gagal mencatat barang masuk');
+      onNotify?.('error', err.message || 'Could not record receipt');
     } finally {
       setSubmittingGr(false);
     }
@@ -347,7 +348,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
       );
     } catch (err) {
       setScannedLot(null);
-      onNotify?.('error', err.message || 'Kode barcode tidak ditemukan');
+      onNotify?.('error', err.message || 'Barcode not found');
     } finally {
       setScanning(false);
     }
@@ -373,15 +374,15 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
         spk_number: targetType === 'SPK' ? targetSpk : null,
         shrinkage_gram: Number(giShrinkage || 0),
       });
-      const destLabel = targetType === 'SPK' ? targetSpk : 'Cabang Marketing';
-      onNotify?.('success', `Berhasil! ${scannedLot.serial_number} sudah dipindahkan ke ${destLabel}`);
+      const destLabel = targetType === 'SPK' ? targetSpk : 'Sales branch';
+      onNotify?.('success', `Moved ${scannedLot.serial_number} to ${destLabel}`);
       setScannedLot(null);
       setScanCode('');
       setGiShrinkage('0');
       await loadData();
       setTimeout(() => scanInputRef.current?.focus(), 80);
     } catch (err) {
-      onNotify?.('error', err.message || 'Gagal memindahkan barang');
+      onNotify?.('error', err.message || 'Could not transfer lot');
     } finally {
       setSubmittingGi(false);
     }
@@ -391,13 +392,15 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
   const scannedKaratVault = scannedLot ? getVaultBalanceForKarat(scannedLot.karat_spec) : null;
 
   return (
-    <div className="space-y-5">
+    <div className="mm-page space-y-5 mm-warehouse">
+      <MaterialsHeader title="Warehouse transactions"
+        description="Receive materials, issue stock to production or transfer a lot." />
       {/* Tab Bar + Saldo Brankas Strip */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-2xl border border-[#DCE1E8] bg-[#FDFCFA] p-1 shadow-xs">
+        <div className="mm-tabs rounded-2xl border border-[#DCE1E8] bg-[#FDFCFA] p-1 shadow-xs">
           <button
             type="button"
-            onClick={() => setActiveTab('FAST_SPK')}
+            aria-pressed={activeTab === 'FAST_SPK'} onClick={() => setActiveTab('FAST_SPK')}
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all duration-150 ${
               activeTab === 'FAST_SPK'
                 ? 'bg-[#0F172A] text-white shadow-xs'
@@ -405,7 +408,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
             }`}
           >
             <Send className="h-3.5 w-3.5" />
-            <span>Keluarkan ke SPK</span>
+            <span>Issue to SPK</span>
             {batchCart.length > 0 && (
               <span
                 className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] font-bold ${
@@ -421,7 +424,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
 
           <button
             type="button"
-            onClick={() => setActiveTab('GR')}
+            aria-pressed={activeTab === 'GR'} onClick={() => setActiveTab('GR')}
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all duration-150 ${
               activeTab === 'GR'
                 ? 'bg-[#0F172A] text-white shadow-xs'
@@ -429,12 +432,12 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
             }`}
           >
             <PackagePlus className="h-3.5 w-3.5" />
-            <span>Barang Masuk (PO / FG)</span>
+            <span>Goods receipt</span>
           </button>
 
           <button
             type="button"
-            onClick={() => setActiveTab('GI')}
+            aria-pressed={activeTab === 'GI'} onClick={() => setActiveTab('GI')}
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all duration-150 ${
               activeTab === 'GI'
                 ? 'bg-[#0F172A] text-white shadow-xs'
@@ -442,7 +445,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
             }`}
           >
             <Store className="h-3.5 w-3.5" />
-            <span>Kirim ke Cabang</span>
+            <span>Transfer lot</span>
           </button>
         </div>
 
@@ -467,17 +470,17 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
       {activeTab === 'FAST_SPK' && (
         <div className="space-y-4">
           <div className="card-panel p-5">
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
               {/* Step 1 */}
               <div className="space-y-2.5">
                 <div className="flex items-center gap-2">
                   <span className="step-badge">1</span>
-                  <span className="text-sm font-bold text-[#0F172A]">Pilih Nomor SPK</span>
+                  <span className="text-sm font-bold text-[#0F172A]">Select production order (SPK)</span>
                 </div>
                 <select
                   value={batchSpk}
                   onChange={(e) => setBatchSpk(e.target.value)}
-                  aria-label="Pilih Nomor SPK"
+                  aria-label="Select production order (SPK)"
                   className="input-field h-11 border-[#F59E0B]/50 bg-[#FEF3C7]/60 font-mono text-xs font-semibold text-[#0F172A]"
                 >
                   {(activeSpkOptions.length > 0 ? activeSpkOptions : spkOrders).map((spk) => (
@@ -492,17 +495,17 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
               <div className="space-y-2.5">
                 <div className="flex items-center gap-2">
                   <span className="step-badge">2</span>
-                  <span className="text-sm font-bold text-[#0F172A]">Scan / Pilih Barang</span>
+                  <span className="text-sm font-bold text-[#0F172A]">Scan or select a lot</span>
                 </div>
-                <form onSubmit={handleFastScanSubmit} className="flex flex-wrap gap-2 sm:flex-nowrap">
-                  <div className="relative flex-1">
+                <form onSubmit={handleFastScanSubmit} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+                  <div className="relative min-w-0 flex-1">
                     <ScanBarcode className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#1E3A5F]" />
                     <input
                       ref={fastScanInputRef}
                       type="text"
-                      value={fastScanCode}
+                      aria-label="Scan barcode" value={fastScanCode}
                       onChange={(e) => setFastScanCode(e.target.value.toUpperCase())}
-                      placeholder="Scan barcode lalu Enter..."
+                      placeholder="Scan barcode and press Enter"
                       className="input-field h-11 border-[#CBD5E1] bg-[#EEF0F4]/60 pl-9 font-mono text-xs font-semibold focus:bg-white"
                     />
                   </div>
@@ -514,10 +517,10 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
                       setQuickPickSerial(val);
                       if (val) addLotToCartBySerial(val);
                     }}
-                    aria-label="Pilih Barang dari Gudang"
-                    className="input-field h-11 w-full font-mono text-xs sm:w-52"
+                    aria-label="Select a warehouse lot"
+                    className="input-field col-span-2 row-start-2 h-11 w-full font-mono text-xs"
                   >
-                    <option value="">Pilih Cepat ({warehouseLots.length} lot)</option>
+                    <option value="">Quick pick ({warehouseLots.length} lots)</option>
                     {warehouseLots.map((lot) => (
                       <option key={lot.serial_number} value={lot.serial_number}>
                         {lot.serial_number} · {lot.material_name} ({formatFixed(lot.qty_base)} {lot.base_uom})
@@ -528,7 +531,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
                   <button
                     type="submit"
                     disabled={addingToCart}
-                    title="Tambah ke daftar"
+                    title="Add to list"
                     className="btn-primary h-11 w-11 shrink-0 p-0"
                   >
                     <Plus className="h-4 w-4" />
@@ -538,35 +541,35 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
             </div>
           </div>
 
-          {/* Step 3: Daftar & Simpan */}
+          {/* Step 3: Daftar & Save */}
           <div className="card-panel overflow-hidden">
             <div className="flex items-center justify-between border-b border-[#DCE1E8] px-5 py-3.5">
               <div className="flex items-center gap-2">
                 <span className="step-badge">3</span>
-                <span className="text-sm font-bold text-[#0F172A]">Daftar &amp; Simpan Pengeluaran</span>
-                <InfoTip text="Periksa jumlah barang lalu klik Simpan Pengeluaran atau tekan Ctrl + Enter." />
+                <span className="text-sm font-bold text-[#0F172A]">Review and post issue</span>
+                <InfoTip text="Review the quantities, then select Post issue or press Ctrl + Enter." />
               </div>
               <span className="rounded-full bg-[#EEF0F4]/75 px-2.5 py-0.5 font-mono text-xs font-semibold text-[#475569]">
-                {batchCart.length} barang
+                {batchCart.length} {batchCart.length === 1 ? 'item' : 'items'}
               </span>
             </div>
 
             {batchCart.length === 0 ? (
               <div className="flex items-center justify-center gap-2 py-12 text-sm text-[#475569]">
                 <ScanBarcode className="h-4 w-4 text-[#475569]" />
-                <span>Scan barcode atau pilih barang di langkah 2</span>
+                <span>Scan or select a lot in step 2 to begin</span>
               </div>
             ) : (
-              <div className="overflow-x-auto">
+              <div className="mm-table" tabIndex={0} role="region" aria-label="Warehouse transactions table">
                 <table className="w-full text-left text-sm">
                   <thead className="border-b border-[#DCE1E8] bg-[#EEF0F4] text-xs font-bold uppercase tracking-wide text-[#475569]">
                     <tr>
-                      <th className="px-5 py-3">Kode Lot</th>
-                      <th className="px-4 py-3">Nama Barang</th>
-                      <th className="px-3 py-3 text-right">Stok Tersedia</th>
-                      <th className="px-3 py-3">Jumlah Utama</th>
-                      <th className="px-3 py-3">Satuan Otomatis</th>
-                      <th className="px-5 py-3 text-center">Hapus</th>
+                      <th className="px-5 py-3">Lot ID</th>
+                      <th className="px-4 py-3">Material name</th>
+                      <th className="px-3 py-3 text-right">Available</th>
+                      <th className="px-3 py-3">Base quantity</th>
+                      <th className="px-3 py-3">Converted quantity</th>
+                      <th className="px-5 py-3 text-center">Remove</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#DCE1E8]/60">
@@ -596,7 +599,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
                                 step="any"
                                 min="0.01"
                                 max={item.lot.qty_base}
-                                value={item.qty_base}
+                                aria-label="Base quantity" value={item.qty_base}
                                 onChange={(e) => updateCartItemBase(item.lot.serial_number, e.target.value)}
                                 className={`input-field h-9 pr-14 font-mono text-xs font-semibold ${
                                   isOver ? 'border-[#DC2626]' : ''
@@ -609,7 +612,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
                             {isOver && (
                               <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[#991B1B]">
                                 <AlertTriangle className="h-3 w-3" />
-                                Melebihi stok
+                                Exceeds stock
                               </span>
                             )}
                           </td>
@@ -619,7 +622,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
                                 type="number"
                                 step="any"
                                 min="0.01"
-                                value={item.qty_alt}
+                                aria-label="Alternative quantity" value={item.qty_alt}
                                 onChange={(e) => updateCartItemAlt(item.lot.serial_number, e.target.value)}
                                 className="input-field h-9 pr-14 font-mono text-xs font-semibold"
                               />
@@ -632,7 +635,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
                             <button
                               type="button"
                               onClick={() => removeCartItem(item.lot.serial_number)}
-                              title="Hapus dari daftar"
+                              title="Remove from list"
                               className="rounded-lg p-1.5 text-[#475569] transition hover:bg-[#FEE2E2] hover:text-[#991B1B]"
                             >
                               <Trash2 className="h-4 w-4" />
@@ -648,7 +651,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#DCE1E8] bg-[#EEF0F4]/75 px-5 py-3.5">
               <span className="text-xs font-medium text-[#475569]">
-                Tujuan: <strong className="font-mono text-[#0F172A]">{batchSpk || '-'}</strong>
+                Destination: <strong className="font-mono text-[#0F172A]">{batchSpk || '-'}</strong>
               </span>
 
               <button
@@ -658,7 +661,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
                 className="btn-gold px-5"
               >
                 <Check className="h-4 w-4" />
-                <span>{submittingBatch ? 'Menyimpan...' : 'Simpan Pengeluaran'}</span>
+                <span>{submittingBatch ? 'Saving…' : 'Post issue'}</span>
                 <kbd className="ml-1 hidden rounded bg-white/20 px-1.5 py-0.5 font-mono text-[10px] text-white sm:inline">
                   Ctrl+↵
                 </kbd>
@@ -672,19 +675,19 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
       {/* TAB 2: BARANG MASUK (PO / FG) (1-2-3)     */}
       {/* ========================================= */}
       {activeTab === 'GR' && (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
           <form onSubmit={handleSubmitGr} className="card-panel space-y-5 p-6">
             {/* Step 1: Sumber Barang */}
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span className="step-badge">1</span>
-                  <span className="text-sm font-bold text-[#0F172A]">Pilih Sumber Barang</span>
+                  <span className="text-sm font-bold text-[#0F172A]">Select receipt source</span>
                 </div>
 
                 {activeMaterial && isPreciousMetal(activeMaterial.karat_spec) && (
                   <span className="rounded-lg border border-[#F59E0B]/50 bg-[#FEF3C7] px-2.5 py-1 font-mono text-xs font-semibold text-[#92400E]">
-                    Saldo {activeMaterial.karat_spec}:{' '}
+                    Balance {activeMaterial.karat_spec}:{' '}
                     {formatFixed(activeKaratVault?.vault_gram ?? activeMaterial.vault_qty_base)}g
                   </span>
                 )}
@@ -700,7 +703,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
                       : 'text-[#475569] hover:text-[#0F172A]'
                   }`}
                 >
-                  Dari Pemasok (PO)
+                  Supplier (PO)
                 </button>
                 <button
                   type="button"
@@ -711,14 +714,14 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
                       : 'text-[#475569] hover:text-[#0F172A]'
                   }`}
                 >
-                  Hasil Produksi (SPK)
+                  Production (SPK)
                 </button>
               </div>
 
               {receiptType === 'GR_PO' ? (
                 <select
                   required
-                  value={selectedPo}
+                  aria-label="Purchase order" value={selectedPo}
                   onChange={(e) => handleSelectPo(e.target.value)}
                   className="input-field h-11 font-mono text-xs"
                 >
@@ -732,7 +735,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <select
                     required
-                    value={selectedSpkForGr}
+                    aria-label="Production order" value={selectedSpkForGr}
                     onChange={(e) => handleSelectSpkForGr(e.target.value)}
                     className="input-field h-11 font-mono text-xs"
                   >
@@ -744,7 +747,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
                   </select>
                   <select
                     required
-                    value={grMaterialId}
+                    aria-label="Finished material" value={grMaterialId}
                     onChange={(e) => setGrMaterialId(e.target.value)}
                     className="input-field h-11 text-xs"
                   >
@@ -771,24 +774,24 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
               )}
             </div>
 
-            {/* Step 2: Jumlah & Satuan Otomatis */}
+            {/* Step 2: Quantity & Converted quantity */}
             <div className="space-y-3 border-t border-[#DCE1E8] pt-4">
               <div className="flex items-center gap-2">
                 <span className="step-badge">2</span>
-                <span className="text-sm font-bold text-[#0F172A]">Jumlah &amp; Satuan Otomatis</span>
-                <InfoTip text="Isi salah satu kolom, satuan pasangannya otomatis terhitung." />
+                <span className="text-sm font-bold text-[#0F172A]">Quantity and conversion</span>
+                <InfoTip text="Enter either quantity to calculate the other." />
               </div>
 
               <div className="flex items-center gap-2.5">
-                <div className="relative flex-1">
+                <div className="relative min-w-0 flex-1">
                   <input
                     required
                     type="number"
                     step="any"
                     min="0.01"
-                    value={qtyBase}
+                    aria-label="Base quantity" value={qtyBase}
                     onChange={(e) => handleQtyBaseChange(e.target.value)}
-                    placeholder={`Jumlah (${activeMaterial?.base_uom || 'Utama'})`}
+                    placeholder={`Quantity (${activeMaterial?.base_uom || 'Utama'})`}
                     className="input-field h-11 pr-16 font-mono font-semibold"
                   />
                   <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-[#475569]">
@@ -796,15 +799,15 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
                   </span>
                 </div>
                 <ArrowLeftRight className="h-4 w-4 shrink-0 text-[#1E3A5F]" />
-                <div className="relative flex-1">
+                <div className="relative min-w-0 flex-1">
                   <input
                     required
                     type="number"
                     step="any"
                     min="0.01"
-                    value={qtyAlt}
+                    aria-label="Alternative quantity" value={qtyAlt}
                     onChange={(e) => handleQtyAltChange(e.target.value)}
-                    placeholder={`Jumlah (${activeMaterial?.alt_uom || 'Alternatif'})`}
+                    placeholder={`Quantity (${activeMaterial?.alt_uom || 'Alternatif'})`}
                     className="input-field h-11 pr-16 font-mono font-semibold"
                   />
                   <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-[#475569]">
@@ -817,13 +820,13 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
                 <div className="flex items-center justify-between rounded-xl border border-[#F59E0B]/50 bg-[#FEF3C7] px-4 py-2.5">
                   <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#92400E]">
                     <Scale className="h-4 w-4" />
-                    Susut Emas (Gram)
+                    Gold loss (g)
                   </span>
                   <input
                     type="number"
                     step="0.01"
                     min="0"
-                    value={grShrinkage}
+                    aria-label="Gold loss" value={grShrinkage}
                     onChange={(e) => setGrShrinkage(e.target.value)}
                     placeholder="0.00"
                     className="input-field h-9 w-28 font-mono text-xs font-semibold"
@@ -832,7 +835,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
               )}
             </div>
 
-            {/* Step 3: Simpan */}
+            {/* Step 3: Save */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#DCE1E8] pt-4">
               <div className="flex items-center gap-2">
                 <span className="step-badge">3</span>
@@ -843,13 +846,13 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
                     onChange={(e) => setMarkDone(e.target.checked)}
                     className="h-4 w-4 rounded border-[#CBD5E1] accent-[#0F766E]"
                   />
-                  <span>{receiptType === 'GR_PO' ? 'Tandai PO Selesai' : 'Tandai SPK Selesai'}</span>
+                  <span>{receiptType === 'GR_PO' ? 'Mark PO complete' : 'Mark SPK complete'}</span>
                 </label>
               </div>
 
               <button type="submit" disabled={submittingGr} className="btn-primary px-5">
                 <Sparkles className="h-4 w-4" />
-                <span>{submittingGr ? 'Menyimpan...' : 'Simpan & Buat Barcode'}</span>
+                <span>{submittingGr ? 'Saving…' : 'Save and generate barcode'}</span>
               </button>
             </div>
           </form>
@@ -860,7 +863,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
             ) : (
               <div className="card-panel flex h-full min-h-[280px] items-center justify-center gap-2.5 text-sm text-[#475569]">
                 <ScanBarcode className="h-5 w-5 text-[#475569]" />
-                <span>Label barcode muncul otomatis setelah disimpan</span>
+                <span>The barcode label will appear here after saving.</span>
               </div>
             )}
           </div>
@@ -871,37 +874,37 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
       {/* TAB 3: KIRIM KE CABANG (1-2-3 FLOW)       */}
       {/* ========================================= */}
       {activeTab === 'GI' && (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
           <div className="card-panel space-y-4 p-6">
             <div className="flex items-center gap-2">
               <span className="step-badge">1</span>
-              <span className="text-sm font-bold text-[#0F172A]">Scan / Pilih Barcode Lot</span>
+              <span className="text-sm font-bold text-[#0F172A]">Scan or select a lot</span>
             </div>
 
             <form onSubmit={handleScanSubmit} className="flex gap-2">
-              <div className="relative flex-1">
+              <div className="relative min-w-0 flex-1">
                 <ScanBarcode className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#1E3A5F]" />
                 <input
-                  ref={scanInputRef}
+                  aria-label="Scan lot ID" ref={scanInputRef}
                   type="text"
                   value={scanCode}
                   onChange={(e) => setScanCode(e.target.value.toUpperCase())}
-                  placeholder="Scan kode lot lalu Enter..."
+                  placeholder="Scan lot ID and press Enter"
                   className="input-field h-11 border-[#CBD5E1] bg-[#EEF0F4]/60 pl-9 font-mono text-xs font-semibold focus:bg-white"
                 />
               </div>
               <button type="submit" disabled={scanning} className="btn-primary h-11 px-4 text-xs">
-                {scanning ? '...' : 'Cari'}
+                {scanning ? '...' : 'Find'}
               </button>
             </form>
 
             <select
               value={scanCode}
               onChange={(e) => handleSimulateScan(e.target.value)}
-              aria-label="Pilih Lot Tersedia"
+              aria-label="Select available lot"
               className="input-field h-11 font-mono text-xs"
             >
-              <option value="">Pilih Cepat Lot ({availableLots.length} tersedia)</option>
+              <option value="">Available lots ({availableLots.length} available)</option>
               {availableLots.map((lot) => (
                 <option key={lot.serial_number} value={lot.serial_number}>
                   {lot.serial_number} · {lot.material_name} ({formatFixed(lot.qty_base)} {lot.base_uom})
@@ -955,9 +958,9 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
 
                 {isPreciousMetal(scannedLot.karat_spec) && (
                   <div className="flex items-center justify-between rounded-xl border border-[#F59E0B]/50 bg-[#FEF3C7] px-3.5 py-2 text-xs">
-                    <span className="font-semibold text-[#92400E]">Saldo {scannedLot.karat_spec}</span>
+                    <span className="font-semibold text-[#92400E]">Balance {scannedLot.karat_spec}</span>
                     <span className="font-mono font-semibold text-[#0F172A] tabular-nums">
-                      Gudang {formatFixed(scannedKaratVault?.vault_gram ?? scannedLot.material_vault_qty)}g · SPK{' '}
+                      Warehouse {formatFixed(scannedKaratVault?.vault_gram ?? scannedLot.material_vault_qty)}g · SPK{' '}
                       {formatFixed(scannedKaratVault?.spk_gram ?? scannedLot.material_spk_qty)}g
                     </span>
                   </div>
@@ -966,7 +969,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
                 <div className="space-y-2.5 border-t border-[#DCE1E8] pt-3">
                   <div className="flex items-center gap-2">
                     <span className="step-badge">2</span>
-                    <span className="text-sm font-bold text-[#0F172A]">Pilih Tujuan</span>
+                    <span className="text-sm font-bold text-[#0F172A]">Select destination</span>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
@@ -980,7 +983,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
                       }`}
                     >
                       <Store className="h-4 w-4" />
-                      <span>Cabang Marketing</span>
+                      <span>Sales branch</span>
                     </button>
 
                     <button
@@ -994,13 +997,13 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
                       }`}
                     >
                       <Factory className="h-4 w-4" />
-                      <span>Produksi (SPK)</span>
+                      <span>Production (SPK)</span>
                     </button>
                   </div>
 
                   {targetType === 'SPK' && (
                     <select
-                      value={targetSpk}
+                      aria-label="Destination SPK" value={targetSpk}
                       onChange={(e) => setTargetSpk(e.target.value)}
                       className="input-field h-10 font-mono text-xs"
                     >
@@ -1014,12 +1017,12 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
 
                   {isPreciousMetal(scannedLot.karat_spec) && scannedLot.location === 'PRODUKSI_SPK' && (
                     <div className="flex items-center justify-between rounded-xl border border-[#F59E0B]/50 bg-[#FEF3C7] px-3.5 py-2 text-xs">
-                      <span className="font-semibold text-[#92400E]">Susut Emas (Gram)</span>
+                      <span className="font-semibold text-[#92400E]">Gold loss (g)</span>
                       <input
                         type="number"
                         step="0.01"
                         min="0"
-                        value={giShrinkage}
+                        aria-label="Gold loss" value={giShrinkage}
                         onChange={(e) => setGiShrinkage(e.target.value)}
                         className="input-field h-8 w-24 font-mono text-xs"
                       />
@@ -1037,10 +1040,10 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
                   >
                     <span>
                       {submittingGi
-                        ? 'Memproses...'
+                        ? 'Processing…'
                         : targetType === 'SPK'
-                        ? `Keluarkan ke ${targetSpk}`
-                        : 'Kirim ke Cabang Marketing'}
+                        ? `Issue to ${targetSpk}`
+                        : 'Transfer to branch'}
                     </span>
                     <ArrowRight className="h-4 w-4" />
                   </button>
@@ -1049,7 +1052,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
             ) : (
               <div className="card-panel flex h-full min-h-[260px] items-center justify-center gap-2.5 text-sm text-[#475569]">
                 <ScanBarcode className="h-5 w-5 text-[#475569]" />
-                <span>Scan atau pilih lot di langkah 1</span>
+                <span>Select a lot in step 1 to see its details.</span>
               </div>
             )}
           </div>
@@ -1058,3 +1061,4 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
     </div>
   );
 }
+
