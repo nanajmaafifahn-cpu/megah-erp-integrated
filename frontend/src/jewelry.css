@@ -355,35 +355,6 @@
   #root .brand-panel > div:last-child p:last-child {
     color: #f5ede5;
   }
-  #root .brand-panel + section > div {
-    max-width: 410px;
-  }
-  #root .brand-panel + section h1 {
-    font-size: 62px;
-  }
-  #root .brand-panel + section form label {
-    font-size: 12px;
-    letter-spacing: 0.6px;
-  }
-  #root .brand-panel + section form input {
-    height: 50px;
-  }
-  #root .brand-panel + section button[type="submit"] {
-    height: 52px;
-    margin-top: 28px;
-  }
-  #root
-    .brand-panel
-    + section
-    button:not([type="submit"], [aria-pressed="true"]) {
-    color: #534537;
-    border-color: #ded6ca;
-  }
-  #root .brand-panel + section form + div {
-    border-color: #e6ded5;
-    margin-top: 36px;
-    padding-top: 22px;
-  }
   #root .brand-panel:first-child {
     margin-bottom: 0;
   }
@@ -583,13 +554,6 @@
   #root .erp-navigation > div:last-child button:hover {
     background: var(--paper);
   }
-  #root .brand-panel + section button[aria-pressed="true"] {
-    background: var(--ink);
-    color: #fff;
-  }
-  #root .brand-panel + section button[aria-pressed="false"]:hover {
-    background: #f4eee4;
-  }
   #root .mm-warehouse button:disabled {
     opacity: 0.5;
   }
@@ -667,8 +631,8 @@
     #root .brand-panel > div:first-child {
       font-size: 24px;
     }
-    #root .brand-panel + section h1 {
-      font-size: 44px;
+    #root .login-min h1 {
+      font-size: 46px;
     }
     #root main section h2 {
       font-size: 34px;
@@ -778,3 +742,149 @@ dialog .megah-logo img {width:38px}
 .megah-logo img {height:auto; width:38px}
 #root .brand-panel .megah-logo span {display:none}
 #root .brand-panel .megah-logo img {width:clamp(36px,3.6vw,52px)}
+
+/* Sign in: minimal, no boxes; hairline fields and text links */
+@media screen {
+  #root .login-min {
+    background: #fbf9f5;
+  }
+  #root .login-min > div {
+    max-width: 360px;
+  }
+  #root .login-min h1 {
+    font: 500 60px/1 var(--serif);
+    letter-spacing: -1px;
+    margin: 0;
+  }
+  #root .login-min .lm-sub {
+    margin: 14px 0 52px;
+    font-size: 14px;
+    color: #8a7d70;
+  }
+  #root .login-min .lm-error {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: -28px 0 28px;
+    font-size: 13px;
+    color: #a3352b;
+  }
+  #root .login-min .lm-field {
+    position: relative;
+    margin-bottom: 34px;
+  }
+  #root .login-min .lm-field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2.2px;
+    text-transform: uppercase;
+    color: #8a7d70;
+  }
+  #root .login-min .lm-field input {
+    display: block;
+    width: 100%;
+    height: 42px;
+    padding: 0 56px 0 0;
+    border: 0;
+    border-bottom: 1px solid #d8cfc3;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+    font-size: 16px;
+    color: var(--ink);
+    transition: border-color 0.2s;
+  }
+  #root .login-min .lm-field input:focus {
+    border-bottom-color: var(--ink);
+  }
+  #root .login-min .lm-field input:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 40px #fbf9f5 inset;
+  }
+  #root .login-min .lm-reveal {
+    position: absolute;
+    right: 0;
+    bottom: 10px;
+    padding: 2px 0;
+    background: none;
+    border: 0;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: #8a7d70;
+  }
+  #root .login-min .lm-reveal:hover,
+  #root .login-min .lm-reveal:focus-visible {
+    color: var(--ink);
+  }
+  #root .login-min .lm-note {
+    margin: -22px 0 22px;
+    font-size: 12px;
+    color: #94631f;
+  }
+  #root .login-min .lm-submit {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 50px;
+    margin-top: 8px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 0;
+    background: var(--ink);
+    color: #fbf9f5;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2.6px;
+    text-transform: uppercase;
+    transition: background 0.2s;
+  }
+  #root .login-min .lm-submit:hover {
+    background: #4a3d31;
+  }
+  #root .login-min .lm-submit:disabled {
+    opacity: 0.6;
+  }
+  #root .login-min .lm-submit svg {
+    transition: transform 0.2s;
+  }
+  #root .login-min .lm-submit:hover svg {
+    transform: translateX(4px);
+  }
+  #root .login-min .lm-demo {
+    margin-top: 56px;
+  }
+  #root .login-min .lm-demo p {
+    margin: 0 0 12px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2.2px;
+    text-transform: uppercase;
+    color: #a89b8d;
+  }
+  #root .login-min .lm-demo div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+  }
+  #root .login-min .lm-demo button {
+    padding: 2px 0;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    border-radius: 0;
+    font-size: 14px;
+    color: #5f5346;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  #root .login-min .lm-demo button:hover {
+    color: var(--ink);
+  }
+  #root .login-min .lm-demo button[aria-pressed="true"] {
+    color: var(--gold);
+    border-bottom-color: currentColor;
+  }
+}
