@@ -332,7 +332,7 @@
   #root .brand-panel {
     background-image:
       linear-gradient(#1c120d88, transparent 38%, transparent 57%, #150f0bbc),
-      url("/images/megah-rings.webp");
+      url("/images/megah-ingots.webp");
     background-position: center;
   }
   #root .brand-panel > div:first-child {
@@ -650,7 +650,7 @@
       min-height: 28vh;
       padding: 22px;
       background-image:
-        linear-gradient(#170c06cb, transparent), url("/images/megah-rings.webp");
+        linear-gradient(#170c06cb, transparent), url("/images/megah-ingots.webp");
       background-position: 50% 45%;
     }
     #root .brand-panel > div:first-child {
@@ -742,8 +742,8 @@
 }
 .megah-logo strong {
   display: block;
-  font: 800 21px/1.2 Manrope, Inter, sans-serif;
-  letter-spacing: -.85px;
+  font: 700 22px/1.1 var(--serif);
+  letter-spacing: -.35px;
   white-space: nowrap;
 }
 .megah-logo span {
@@ -757,10 +757,13 @@
 #root .brand-panel .megah-logo {color: white; gap: 15px}
 .brand-panel .megah-logo strong {font-size:clamp(23px,2.2vw,34px)}
 .brand-panel .megah-logo span {color:#ffe2ac;letter-spacing:3.5px}
-.brand-panel .megah-logo img {width:55px}
+.brand-panel .megah-logo img {width:48px}
 .erp-rail .megah-logo {margin:0 0 16px}
 .erp-rail .megah-logo img {width:36px}
 #root dialog .erp-navigation > div:first-child {padding-inline:12px}
 dialog .megah-logo strong {font-size:18px}
 dialog .megah-logo img {width:38px}
 #root main:has(iframe) {padding-bottom:0}
+.megah-logo img {height:auto; width:38px}
+#root .brand-panel .megah-logo span {display:none}
+#root .brand-panel .megah-logo img {width:clamp(36px,3.6vw,52px)}
