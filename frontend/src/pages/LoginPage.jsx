@@ -4,12 +4,11 @@ import { Eye, EyeOff, LogIn, AlertCircle, Lock, User } from 'lucide-react';
 import { api } from '../services/api';
 
 const DEMO_ACCOUNTS = [
-  { label: 'Admin', username: 'admin', password: '123' },
-  { label: 'Warehouse', username: 'gudang', password: '123' },
-  { label: 'Production', username: 'produksi', password: '123' },
-  { label: 'Sales', username: 'sales', password: '123' },
+  { label: 'MM · Warehouse', username: 'gudang', password: '123' },
+  { label: 'SOM · Sales', username: 'sales', password: '123' },
+  { label: 'PP · Production', username: 'produksi', password: '123' },
+  { label: 'FI · Finance', username: 'finance', password: '123' },
   { label: 'Supervisor', username: 'supervisor', password: '123' },
-  { label: 'Finance', username: 'finance', password: '123' },
 ];
 
 export default function LoginPage({ onLoginSuccess }) {
@@ -128,7 +127,7 @@ export default function LoginPage({ onLoginSuccess }) {
                     aria-pressed={selected}
                     type="button"
                     onClick={() => handleQuickFill(acc)}
-                    className={`rounded-lg border px-2 py-3 text-xs font-semibold transition-all duration-150 active:scale-[0.96] ${
+                    className={`last:col-span-2 sm:last:col-span-1 rounded-lg border px-2 py-3 text-xs font-semibold transition-all duration-150 active:scale-[0.96] ${
                       selected
                         ? 'border-[#0F172A] bg-[#0F172A] text-[#F3D27A]'
                         : 'border-[#CBD5E1] bg-white text-[#0F172A] hover:border-[#0F172A] hover:bg-[#EEF0F4]'

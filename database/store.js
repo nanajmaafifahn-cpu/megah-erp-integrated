@@ -30,7 +30,7 @@ function dateOffsetYmd(daysDelta) {
 // ---------------------------------------------------------------------------
 // SOM sign-ins added to the shared user list (the SOM pages open inside this shell)
 const SOM_USERS = [
-  { username: 'supervisor', password: '123', full_name: 'Sales Supervisor', role: 'SALES_SUPERVISOR' },
+  { username: 'supervisor', password: '123', full_name: 'Supervisor ERP', role: 'SALES_SUPERVISOR' },
   { username: 'finance', password: '123', full_name: 'Staff Finance', role: 'FINANCE' },
 ];
 
@@ -468,6 +468,13 @@ function ensureMigration(state) {
       state.users.push({ id: nextUserId, ...u, created_at: nowSql() });
       changed = true;
     }
+  }
+
+  // The supervisor oversees every module (was a sales-only supervisor)
+  const sup = state.users.find((x) => x.username === 'supervisor' && x.full_name === 'Sales Supervisor');
+  if (sup) {
+    sup.full_name = 'Supervisor ERP';
+    changed = true;
   }
 
   // Ensure making_fee exists on FG materials

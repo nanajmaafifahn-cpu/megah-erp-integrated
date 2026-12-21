@@ -101,7 +101,14 @@ const SOM_ACCESS = {
   gudang: ['deliveries', 'gis'],
   fin: ['payments', 'invoices', 'memos', 'journal', 'ledger', 'aging', 'orders', 'posorders', 'customers', 'salesrep', 'org'],
 };
-const somRoleFor = (item, userRole) => (item.module === 'FI' && FI_ROLE[userRole]) || SOM_ROLE[userRole];
+// The supervisor sees every SOM/FI page: each page opens with the SOM role that owns it
+const SUPERVISOR_SOM_ROLES = { SALES: ['sup', 'fin', 'gudang'], FI: ['fin', 'sup'] };
+const somRoleFor = (item, userRole) => {
+  if (userRole === 'SALES_SUPERVISOR') {
+    return SUPERVISOR_SOM_ROLES[item.module].find((r) => SOM_ACCESS[r].includes(item.view)) || 'sup';
+  }
+  return (item.module === 'FI' && FI_ROLE[userRole]) || SOM_ROLE[userRole];
+};
 const somAllowed = (item, userRole) => (SOM_ACCESS[somRoleFor(item, userRole)] || []).includes(item.view);
 const FRAME_ITEMS = [...SALES_ITEMS, ...FI_ITEMS];
 
@@ -109,10 +116,10 @@ const ALL_ITEMS = [...MM_ITEMS, ...FRAME_ITEMS];
 
 const MM_ALLOWED_TCODES = {
   ADMIN: MM_ITEMS.map((i) => i.tcode),
-  WAREHOUSE: ['MMBE', 'MIGO', 'LT01', 'MB51', 'MC.9'],
+  WAREHOUSE: MM_ITEMS.map((i) => i.tcode),
   PRODUCTION: ['MMBE', 'LT01', 'MB51', 'MC.9'],
   SALES: ['MMBE', 'LT01'],
-  SALES_SUPERVISOR: ['MMBE', 'LT01'],
+  SALES_SUPERVISOR: MM_ITEMS.map((i) => i.tcode),
   FINANCE: [],
 };
 
@@ -143,7 +150,7 @@ const ROLE_LABELS = {
   WAREHOUSE: 'Warehouse',
   PRODUCTION: 'Production',
   SALES: 'Sales',
-  SALES_SUPERVISOR: 'Sales Supervisor',
+  SALES_SUPERVISOR: 'Supervisor',
   FINANCE: 'Finance',
 };
 
@@ -286,7 +293,7 @@ export default function App() {
     const home = ROLE_DEFAULT_HOME[authData.user.role] || 'MMBE';
     setActiveTcode(home);
     setOpenModules({
-      MM: ['ADMIN', 'WAREHOUSE', 'PRODUCTION'].includes(authData.user.role),
+      MM: ['ADMIN', 'WAREHOUSE', 'PRODUCTION', 'SALES_SUPERVISOR'].includes(authData.user.role),
       SALES: true,
       FI: true,
     });

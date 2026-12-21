@@ -43,6 +43,7 @@ Two things leave SOM in this version, because they belong to modules owned by te
   - PostgreSQL storage (`DATABASE_URL`), with the JSON file as fallback;
   - SOM product range added as MM FG materials with opening lots;
   - SOM users (`supervisor`, `finance`).
+  - Demo accounts, one per module: `gudang` (MM, all MM menus), `sales` (SOM), `produksi` (PP; MM view until the PP module arrives), `finance` (FI), `supervisor` (sees every module and approves). The MM `admin` account still signs in when typed, but has no demo button.
 - `frontend/src/modules/som/SomFrame.jsx`, `frontend/src/App.jsx` — SOM and FI menus in the shell. Each item opens the matching SOM page.
 
 ## API

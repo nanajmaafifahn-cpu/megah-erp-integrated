@@ -3,7 +3,8 @@ const store = require('../config/db');
 
 const ROLE_ACCESS = {
   ADMIN: ['MMBE', 'MM01', 'MIGO', 'LT01', 'MB51', 'MC.9'],
-  WAREHOUSE: ['MMBE', 'MIGO', 'LT01', 'MB51', 'MC.9'],
+  WAREHOUSE: ['MMBE', 'MM01', 'MIGO', 'LT01', 'MB51', 'MC.9'],
+  SALES_SUPERVISOR: ['MMBE', 'MM01', 'MIGO', 'LT01', 'MB51', 'MC.9'],
   PRODUCTION: ['MMBE', 'LT01', 'MB51', 'MC.9'],
 };
 
