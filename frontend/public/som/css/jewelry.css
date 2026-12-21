@@ -1,0 +1,419 @@
+/* Screen-only styling shared by Sales and Finance. Printed documents keep their own styles. */
+:root {
+  --bg: light-dark(#faf9f6, #191613);
+  --card: light-dark(white, #25211e);
+  --ink: light-dark(#29231e, #f9f3eb);
+  --mut: light-dark(#70675e, #c6bdb4);
+  --line: light-dark(#e3ddd4, #494037);
+  --soft: light-dark(#f4efe7, #352f28);
+  --gold: #bb935a;
+  --gold2: light-dark(#795328, #efd29a);
+  --goldsoft: light-dark(#faf4ea, #423625);
+  --top: #302721;
+  --side: linear-gradient(#302721, #221a15);
+  --mint2: light-dark(#246252, #99d5bf);
+  --sh1: none;
+  --sh2: 0 6px 18px #3927100d;
+  --display: "Cormorant Garamond", Georgia, serif;
+}
+html.embed {
+  color-scheme: light;
+}
+html.embed main {
+  padding: 0 1px 24px;
+}
+html.embed footer {
+  padding: 0 2px 24px;
+}
+body {
+  font:
+    14px/1.52 Inter,
+    system-ui,
+    sans-serif;
+}
+.cp {
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.crumb {
+  font: 700 46px/1.1 var(--display);
+  letter-spacing: -1.5px;
+  overflow-wrap: anywhere;
+}
+.crumb a {
+  font:
+    600 15px Manrope,
+    sans-serif;
+  letter-spacing: 0;
+}
+.crumb a:hover {
+  text-decoration: underline;
+}
+.card,
+.modal .box,
+.prod,
+.prod .pic,
+.alert,
+.smart button,
+.btn,
+.btn.sm,
+.pay button,
+.status,
+.status span,
+.search,
+.scan input,
+.inp,
+.f input,
+.f select,
+td input,
+td select,
+#tip,
+#toast {
+  border-radius: 4px;
+}
+.card {
+  padding: 20px;
+}
+.card h3,
+.modal .box h3,
+.vh h3 {
+  font: 700 24px/1.17 var(--display);
+  color: var(--ink);
+}
+.card h3[style*="font-size:16px"] {
+  font-size: 23px !important;
+}
+.cp .search {
+  width: min(280px, 100%);
+  min-height: 42px;
+}
+.btn {
+  min-height: 40px;
+  font-weight: 600;
+  font-size: 13px;
+}
+.btn.sm,
+td .btn {
+  min-height: 32px;
+}
+html.embed .btn.p,
+.pay button.on,
+.status span.on {
+  background: #29211d;
+  color: white;
+  border-color: #29211d;
+}
+.btn.g {
+  background: #225e50;
+  border-color: #225e50;
+}
+.btn.g:enabled:hover {
+  background: #19463c;
+}
+.btn:enabled:hover,
+.smart button:hover,
+.prod:hover {
+  border-color: var(--gold);
+}
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: #845e32;
+}
+input:not([type="checkbox"], [type="radio"]),
+select,
+textarea {
+  max-width: 100%;
+}
+.card .scroll {
+  overscroll-behavior-x: contain;
+}
+table {
+  font:
+    13px/1.55 Inter,
+    system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+th,
+th:first-child,
+th:last-child {
+  border-radius: 0;
+  background: var(--soft);
+  color: var(--gold2);
+  font-size: 10.5px;
+  letter-spacing: 0.085em;
+  padding: 13px 12px;
+}
+td {
+  padding: 14px 12px;
+}
+td:first-child b,
+tr.click td:first-child {
+  color: var(--gold2);
+}
+td.r {
+  font-variant-numeric: tabular-nums;
+}
+tr.click:hover td {
+  background: var(--goldsoft);
+}
+tr:has(> td[colspan="3"]:first-child) td.r {
+  background: var(--soft);
+}
+.tag {
+  font-size: 11.5px;
+  font-weight: 600;
+  gap: 5px;
+  padding: 4px 9px;
+}
+.tag.i {
+  color: light-dark(#305951, #ade0ce);
+  background: light-dark(#eaf3f1, #18352f);
+}
+.tag.ok {
+  background: light-dark(#e2f4eb, #113627);
+}
+.tag.w {
+  background: light-dark(#fbefdc, #442c12);
+}
+/* The same KPI band is used for the sales dashboard and receivables aging. */
+.grid:has(> .kpi) {
+  background: #302721;
+  border-radius: 5px;
+  gap: 0;
+  overflow: hidden;
+}
+.grid > .card.kpi {
+  background: transparent;
+  color: #efdfc8;
+  border: 0;
+  border-radius: 0;
+  padding: 21px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.grid > .kpi + .kpi {
+  border-left: 1px solid #ffffff35;
+}
+.grid > .kpi .mut {
+  color: #efdfc8;
+}
+.grid > .kpi > .small:first-child {
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  font:
+    600 10.5px/1.55 Inter,
+    sans-serif;
+}
+.grid > .kpi .n {
+  font: 400 clamp(25px, 2.5vw, 37px)/1.2 var(--display);
+  color: #fff;
+  font-variant-numeric: lining-nums;
+  margin: 8px 0;
+  letter-spacing: -0.035em;
+}
+.grid > .kpi[data-go]:hover {
+  background: #47372d;
+  transform: none;
+}
+.viz,
+#tip .sw {
+  --s1: light-dark(#3d332a, #dbc39e);
+  --s2: #c6a164;
+  --gl: var(--line);
+  --ax: var(--mut);
+}
+.viz .hbr .ht i,
+.bar .t i {
+  background: #71938b;
+}
+.viz .hbr .hv {
+  color: var(--gold2);
+}
+.viz summary {
+  color: var(--gold2);
+  font-weight: 600;
+}
+.docno {
+  font: 700 32px/1.2 var(--display);
+  color: var(--gold2);
+  overflow-wrap: anywhere;
+}
+.f label {
+  font:
+    700 13px Manrope,
+    Inter,
+    sans-serif;
+}
+.status {
+  background: var(--soft);
+  padding: 4px;
+}
+.smart button b {
+  color: var(--gold2);
+  font-variant-numeric: tabular-nums;
+}
+.tl li {
+  padding: 9px 0;
+}
+.tot .big {
+  font:
+    700 19px Manrope,
+    Inter,
+    sans-serif;
+  color: var(--gold2);
+}
+.tot div {
+  grid-template-columns: minmax(0, 160px) minmax(0, 150px);
+  gap: 6px;
+}
+.modal {
+  background: #251a1359;
+}
+.modal .box {
+  border: 0;
+  padding: 24px;
+}
+.modal .box > h3:first-child {
+  background: #302721;
+  color: white;
+  margin: -24px -24px 20px;
+  padding: 19px 24px;
+}
+.prod .pic {
+  background: var(--soft);
+  color: var(--gold2);
+  font:
+    700 16px Manrope,
+    sans-serif;
+}
+.prod:hover {
+  transform: none;
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+.prod .pic,
+.scan input {
+  border-color: var(--line);
+}
+#toast {
+  font-size: 13px;
+}
+.brand i,
+.lmark {
+  background: transparent url("/images/megah-mark.svg") center/contain no-repeat;
+  box-shadow: none;
+  color: transparent;
+}
+.brand i:after {
+  content: none;
+}
+.brand,
+.lword b {
+  font-family: Manrope, sans-serif;
+  font-weight: 800;
+}
+@media (max-width: 960px) {
+  .crumb {
+    font-size: 37px;
+  }
+  .grid:has(> .kpi) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid > .card.kpi {
+    padding: 16px;
+  }
+  .cp .crumb {
+    flex-basis: 100%;
+  }
+  .cp .search {
+    flex: 1 1 200px;
+  }
+  .f {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+@media (max-width: 640px) {
+  .crumb {
+    font-size: 33px;
+  }
+  .cp {
+    margin-bottom: 16px;
+    gap: 8px;
+  }
+  .card {
+    padding: 13px;
+  }
+  .card h3 {
+    font-size: 22px;
+  }
+  .grid > .card.kpi {
+    padding: 14px;
+  }
+  .grid > .kpi .n {
+    font-size: 25px;
+  }
+  .grid > .kpi .small {
+    font-size: 12px;
+  }
+  .grid > .kpi > .small:first-child {
+    letter-spacing: 0.6px;
+  }
+  .card:not(.kpi),
+  .modal .box,
+  .bar2 {
+    overflow-wrap: anywhere;
+  }
+  .smart {
+    justify-content: flex-start;
+  }
+  .bar2 .acts,
+  .bar2 .status,
+  .acts {
+    max-width: 100%;
+  }
+  .btn:not(td .btn) {
+    max-width: 100%;
+    white-space: normal;
+    height: auto;
+  }
+  .tot {
+    justify-content: stretch;
+  }
+  .tot div {
+    grid-template-columns: 1fr 1fr;
+  }
+  .scroll {
+    overflow-wrap: normal;
+  }
+  .scroll table {
+    width: max-content;
+    min-width: 100%;
+  }
+  .scroll td {
+    max-width: 260px;
+  }
+  .prods {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 130px), 1fr));
+  }
+  .modal {
+    padding: 10px;
+  }
+}
+@media (max-width: 460px) {
+  .grid:has(> .kpi) {
+    grid-template-columns: 1fr;
+  }
+  .grid > .kpi + .kpi {
+    border-top: 1px solid #ffffff35;
+    border-left: none;
+  }
+  .cp .search {
+    flex-basis: 100%;
+  }
+}
+#app a:not(.btn), .modal a:not(.btn){color:var(--gold2);text-underline-offset:3px}

@@ -1,5 +1,6 @@
+import MegahLogo from '../components/MegahLogo';
 import React, { useState } from 'react';
-import { Gem, Eye, EyeOff, LogIn, AlertCircle, Lock, User } from 'lucide-react';
+import { Eye, EyeOff, LogIn, AlertCircle, Lock, User } from 'lucide-react';
 import { api } from '../services/api';
 
 const DEMO_ACCOUNTS = [
@@ -43,9 +44,7 @@ export default function LoginPage({ onLoginSuccess }) {
   return (
     <main className="grid min-h-screen bg-white text-navy-900 lg:grid-cols-2">
       <section className="brand-panel flex flex-col justify-between bg-navy-950 p-6 text-white lg:p-14">
-        <div className="flex items-center gap-3 text-lg font-bold">
-          <Gem className="text-gold-champagne" /> PT Megah Abadi
-        </div>
+        <MegahLogo />
         <div className="hidden lg:block">
           <p className="mb-4 text-xs font-bold uppercase tracking-[.25em] text-gold-champagne">Integrated ERP</p>
           <p className="text-5xl font-semibold leading-tight tracking-tight">Jewelry operations</p>

@@ -99,11 +99,6 @@
     stroke-width: 1;
     color: var(--gold);
   }
-  #root .erp-navigation > div:first-child > div > div:first-child {
-    font: 700 23px var(--serif);
-    color: var(--ink);
-  }
-  #root .erp-navigation > div:first-child > div > div:last-child,
   #root .erp-navigation nav > div:first-child {
     font: 600 10px Inter;
     letter-spacing: 2px;
@@ -735,3 +730,37 @@
     right: auto;
   }
 }
+
+/* One lockup for the sign-in page, sidebar, drawer and compact rail. */
+#root .erp-navigation > div:first-child { padding: 25px 18px; gap: 6px; }
+#root .megah-logo {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 10px;
+  color: #241b14;
+}
+.megah-logo strong {
+  display: block;
+  font: 800 21px/1.2 Manrope, Inter, sans-serif;
+  letter-spacing: -.85px;
+  white-space: nowrap;
+}
+.megah-logo span {
+  display: block;
+  margin-top: 5px;
+  font: 700 10px/1.2 Inter, sans-serif;
+  letter-spacing: 2.7px;
+  color: #775428;
+  text-transform: uppercase;
+}
+#root .brand-panel .megah-logo {color: white; gap: 15px}
+.brand-panel .megah-logo strong {font-size:clamp(23px,2.2vw,34px)}
+.brand-panel .megah-logo span {color:#ffe2ac;letter-spacing:3.5px}
+.brand-panel .megah-logo img {width:55px}
+.erp-rail .megah-logo {margin:0 0 16px}
+.erp-rail .megah-logo img {width:36px}
+#root dialog .erp-navigation > div:first-child {padding-inline:12px}
+dialog .megah-logo strong {font-size:18px}
+dialog .megah-logo img {width:38px}
+#root main:has(iframe) {padding-bottom:0}
