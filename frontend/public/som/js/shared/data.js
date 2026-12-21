@@ -1,7 +1,8 @@
 /* Shared: roles, master data, data store (shared backend, see integration/mm-bridge.js) and cross-module helpers */
 const ROLES = [
   {id: 'sales', name: 'Sales', branch: 'HO', u: 'sales', pw: 'sales123'},
-  {id: 'sup', name: 'Sales Supervisor', branch: 'HO', u: 'supervisor', pw: 'super123'},
+  {id: 'sup', name: 'Supervisor', branch: 'HO', u: 'supervisor', pw: 'super123'},
+  {id: 'ppic', name: 'Production Planning', branch: 'HO', u: 'ppic', pw: 'ppic123'},
   {id: 'gudang', name: 'Inventory', branch: 'HO', u: 'inventory', pw: 'inventory123'},
   {id: 'fin', name: 'Finance', branch: 'HO', u: 'finance', pw: 'finance123'},
 ];

@@ -43,7 +43,7 @@ Two things leave SOM in this version, because they belong to modules owned by te
   - PostgreSQL storage (`DATABASE_URL`), with the JSON file as fallback;
   - SOM product range added as MM FG materials with opening lots;
   - SOM users (`supervisor`, `finance`).
-  - Demo accounts, one per module: `gudang` (MM, all MM menus), `sales` (SOM), `produksi` (PP; MM view until the PP module arrives), `finance` (FI), `supervisor` (sees every module and approves). The MM `admin` account still signs in when typed, but has no demo button.
+  - Demo accounts, one per module: `gudang` (MM, all MM menus), `sales` (SOM), `produksi` (PP: the original Production Planning pages plus an MM view), `finance` (FI), `supervisor` (sees every module and approves). The MM `admin` account still signs in when typed, but has no demo button.
 - `frontend/src/modules/som/SomFrame.jsx`, `frontend/src/App.jsx` — SOM and FI menus in the shell. Each item opens the matching SOM page.
 
 ## API
@@ -59,3 +59,7 @@ Two things leave SOM in this version, because they belong to modules owned by te
 
 - **PP:** replace `reorderCheck` in `mm-bridge.js` with a call to the PP API. The SOM call sites already exist (sales order confirmation, POS).
 - **FI:** the FI pages here (incoming payments, journal, trial balance, AR aging) come from the SOM application. When the teammate's FI module arrives, move the menu items in `FI_ITEMS` (`App.jsx`) to their pages. SOM's invoices, payments and journals are in `state.som` (`invoices`, `payments`, `journals`).
+
+## Production Planning (temporary, until the teammate PP module arrives)
+
+The original PP pages (Stock Replenishment, Work Orders/SPK) run inside the SOM application again, like FI. When PP completes a production request, the server receives it into MM as a new FG lot in GUDANG_UTAMA (movement GR_FG, MM SPK record COMPLETED), and its pcs become sellable serials in SOM. The supervisor sees the PP pages read-only. When the teammate PP module arrives, it replaces these pages.

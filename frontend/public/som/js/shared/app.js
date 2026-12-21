@@ -156,6 +156,12 @@ document.addEventListener('click', e => {
   // billing
   if (['do-bill', 'bill-sel', 'bill-all', 'inv-cm', 'inv-cm-ok', 'inv-dm', 'inv-dm-ok', 'inv-cancel'].includes(a) && !sells()) return toast('Billing is done by Sales (Sales Order Management)', true);
   if (a === 'do-bill') { const inv = createInvoice([D.dos.find(x => x.id === state.id)]); return go('inv', inv.id); }
+  if (a.startsWith('prod-') && state.role !== 'ppic') return toast('Only Production Planning can plan production', true);
+  if (a === 'prod-new') { const p = createProdReq(d.it, $('#pq' + d.k).value, 'Manual (PPIC)'); toast(`${p.id} created: ${p.qty} × ${item(p.item).name}`); return render(); }
+  if (a === 'prod-plan') { const ps = D.items.map(it => reorderCheck(it.id)).filter(Boolean); toast(ps.length ? `${ps.length} production request(s) created` : 'All products are at or above minimum (or already planned)'); return render(); }
+  if (a === 'prod-start') { const p = D.prs.find(x => x.id === d.id); startProduction(p); toast(`${p.spk} issued`); return render(); }
+  if (a === 'prod-cancel') { const p = D.prs.find(x => x.id === d.id); p.state = 'Cancelled'; log(p.id, 'Cancelled by PPIC'); toast(`${p.id} cancelled`); return render(); }
+  if (a === 'prod-done') { const p = D.prs.find(x => x.id === d.id); finishProduction(p); toast(`${p.qty} FG of ${item(p.item).name} received into the warehouse: now available for sale`); return render(); }
   if (a === 'bill-sel' || a === 'bill-all') {
     const due = D.dos.filter(x => x.type === 'Standard' && x.state === 'Goods Issued' && !x.inv);
     const ids = a === 'bill-all' ? due.map(x => x.id) : [...document.querySelectorAll('.bsel:checked')].map(x => x.value);

@@ -45,6 +45,8 @@ async function push(body) {
   try {
     const j = await api('PUT', '/state', `{"rev":${SYNC.rev},"som":${body}}`);
     SYNC.rev = j.rev; SYNC.last = body;
+    // production was received into MM: take the server's data, which now holds the new FG pcs
+    if (j.som) { adopt(j); render(); }
   } catch (e) {
     toast(e.code === 409 ? `${e.message} The latest data has been loaded.` : `Not saved: ${e.message}`, true);
     if (e.code === 409) { await refresh(); render(); }
@@ -52,12 +54,7 @@ async function push(body) {
 }
 async function saveNow() { save(); while (SYNC.busy) await SYNC.busy; }
 
-// FG stock levels (the minimum stock comes from the MM material master)
-const availQty = it => D.serials.filter(s => s.item === it && s.status === 'Available').length;
-const minOf = it => +(item(it).min ?? 4);
-const belowMin = it => availQty(it) < minOf(it);
-// Production Planning is a teammate module that has not been connected yet: SOM sends no replenishment request
-function reorderCheck() { return null; }
+// FG stock levels and replenishment: see modules/pp/logic.js (the minimum stock comes from the MM material master)
 // POS sells from the marketing stock of its branch; MM keeps one marketing location (CABANG_MARKETING) for all branches
 const posLoc = b => D.locations.find(x => x.branch === b && x.type === 'Marketing') || D.locations.find(x => x.type === 'Marketing' && x.branch === '*');
 
