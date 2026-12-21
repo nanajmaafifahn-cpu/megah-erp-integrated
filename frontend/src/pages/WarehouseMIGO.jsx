@@ -684,7 +684,7 @@ export default function WarehouseMIGO({ onNotify, refreshKey, initialTab, navNon
                 </div>
 
                 {activeMaterial && isPreciousMetal(activeMaterial.karat_spec) && (
-                  <span className="rounded-lg border border-[#F59E0B]/50 bg-[#FEF3C7] px-2.5 py-1 font-mono text-xs font-semibold text-[#92400E]">
+                  <span className="metal-amount">
                     Balance {activeMaterial.karat_spec}:{' '}
                     {formatFixed(activeKaratVault?.vault_gram ?? activeMaterial.vault_qty_base)}g
                   </span>

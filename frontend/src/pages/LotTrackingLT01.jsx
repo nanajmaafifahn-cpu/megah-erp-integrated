@@ -462,7 +462,7 @@ export default function LotTrackingLT01({ onNotify, refreshKey, initialTab, navN
                             {mv.alt_uom}
                           </span>
                           {Number(mv.shrinkage_gram) > 0 && (
-                            <span className="inline-flex items-center gap-0.5 rounded-md border border-[#F59E0B]/50 bg-[#FEF3C7] px-1.5 py-0.5 text-[#92400E]">
+                            <span className="metal-amount">
                               <Scale className="h-3 w-3" />-{formatFixed(mv.shrinkage_gram, 2)}g
                             </span>
                           )}

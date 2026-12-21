@@ -164,22 +164,19 @@ tr.click:hover td {
 tr:has(> td[colspan="3"]:first-child) td.r {
   background: var(--soft);
 }
-.tag {
-  font-size: 11.5px;
-  font-weight: 600;
-  gap: 5px;
-  padding: 4px 9px;
+.tag, .tag:is(.ok, .i, .w, .b) {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font: 500 12px/1.5 Inter, sans-serif;
+  color: light-dark(#332f2b, #f4eee8);
+  white-space: nowrap;
 }
-.tag.i {
-  color: light-dark(#305951, #ade0ce);
-  background: light-dark(#eaf3f1, #18352f);
-}
-.tag.ok {
-  background: light-dark(#e2f4eb, #113627);
-}
-.tag.w {
-  background: light-dark(#fbefdc, #442c12);
-}
+.tag::before { opacity: 1; width: 7px; height: 7px; background: var(--signal, #918982); }
+.tag.ok { --signal: light-dark(#28704e, #84d2ae); }
+.tag.i { --signal: light-dark(#436579, #9fcadd); }
+.tag.w { --signal: light-dark(#b57815, #efc378); }
+.tag.b { --signal: light-dark(#892d43, #f89ca9); }
 /* The same KPI band is used for the sales dashboard and receivables aging. */
 .grid:has(> .kpi) {
   background: #302721;

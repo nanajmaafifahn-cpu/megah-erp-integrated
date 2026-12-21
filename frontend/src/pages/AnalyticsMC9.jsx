@@ -238,14 +238,12 @@ export default function AnalyticsMC9({ onNotify, refreshKey }) {
                               ? `Suggested order +${formatFixed(g.suggested_order_base)} ${g.base_uom}`
                               : ''
                           }
-                          className="inline-flex items-center gap-1 rounded-full border border-[#EF4444]/40 bg-[#FEE2E2] px-2.5 py-0.5 text-xs font-semibold text-[#991B1B] whitespace-nowrap"
+                          className="record-status pending"
                         >
-                          <AlertTriangle className="h-3.5 w-3.5" />
                           Reorder
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-[#10B981]/40 bg-[#D1FAE5] px-2.5 py-0.5 text-xs font-semibold text-[#065F46] whitespace-nowrap">
-                          <CheckCircle2 className="h-3.5 w-3.5" />
+                        <span className="record-status positive">
                           Sufficient
                         </span>
                       )}

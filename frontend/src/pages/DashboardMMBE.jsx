@@ -234,8 +234,8 @@ export default function DashboardMMBE({
           ))}
 
           {Number(kpis.total_shrinkage_gram) > 0 && (
-            <span className="rounded-xl border border-[#F97316]/40 bg-[#FFEDD5] px-3 py-1.5 font-mono text-xs font-bold text-[#9A3412] tabular-nums">
-              Loss {formatFixed(kpis.total_shrinkage_gram, 2)}g
+            <span className="metal-amount">
+              Loss <strong>{formatFixed(kpis.total_shrinkage_gram, 2)}g</strong>
             </span>
           )}
         </div>
@@ -438,12 +438,11 @@ export default function DashboardMMBE({
                     </td>
                     <td className="px-5 py-3.5 text-center">
                       {item.below_min_stock ? (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-[#EF4444]/40 bg-[#FEE2E2] px-2.5 py-0.5 text-xs font-semibold text-[#991B1B]">
-                          <AlertTriangle className="h-3.5 w-3.5" />
+                        <span className="record-status pending">
                           Low stock
                         </span>
                       ) : (
-                        <span className="inline-flex items-center rounded-full border border-[#10B981]/40 bg-[#D1FAE5] px-2.5 py-0.5 text-xs font-semibold text-[#065F46]">
+                        <span className="record-status positive">
                           In stock
                         </span>
                       )}

@@ -477,19 +477,30 @@
   #root .mm-page .inventory-kpis .card-panel div span.text-2xl {
     color: white;
   }
-  #root .mm-page .mm-table td .rounded-full {
-    border-radius: 15px;
+  #root :is(.material-type, .material-label, .record-status, .metal-amount) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    font: 500 12px/1.5 Inter, sans-serif;
+    color: #332f2b;
   }
-  #root .mm-page .mm-table td span[class*="FEF3C7"]:not(.metal) {
-    color: #805520;
-    background: #f8f0df;
-    border-color: #eee1cc;
+  #root .material-type { font-weight: 600; letter-spacing: .05em; }
+  #root .material-type[data-type="SC"] { color: #736154; }
+  #root .material-type[data-type="FG"] { color: #805713; }
+  #root .metal-amount { color: #82481f; font-variant-numeric: tabular-nums; gap: 4px; }
+  #root .metal-amount strong { font-weight: 600; }
+  .record-status::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--signal, #77716c);
   }
-  #root .mm-page .mm-table td span[class*="E8EEF6"] {
-    color: #385953;
-    background: #eef5f3;
-    border-color: #d5e6e1;
-  }
+  .record-status.positive { --signal: #28704e; }
+  .record-status.pending { --signal: #b57815; }
+  .record-status.negative { --signal: #892d43; }
+  .record-status.info { --signal: #436579; }
 
   #root .vault-balances {
     display: flex;
