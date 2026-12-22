@@ -172,7 +172,8 @@ function bookProduction(draft, prev, next) {
     const now = store.nowSql();
     const prefix = `MA-FG-${now.slice(0, 10).replace(/-/g, '')}-`;
     const seq = draft.serial_lots.reduce((mx, l) => (String(l.serial_number).startsWith(prefix) ? Math.max(mx, parseInt(l.serial_number.split('-').pop(), 10) || 0) : mx), 0);
-    const qtyBase = round2(Number(p.qty) * gpp);
+    // production orders send the weighed output (grams) and the confirmed shrinkage; older requests use the standard weight
+    const qtyBase = Number(p.grams) > 0 ? round2(p.grams) : round2(Number(p.qty) * gpp);
     let spk = draft.mock_spk_orders.find((s) => s.spk_number === p.spk);
     if (!spk) {
       spk = {
@@ -191,12 +192,51 @@ function bookProduction(draft, prev, next) {
     draft.stock_movements.push({
       id: store.nextId(draft, 'stock_movements'), doc_number: docNumber(draft, now.slice(0, 10)), movement_type: 'GR_FG',
       serial_number: lot.serial_number, material_id: m.id, qty_base: qtyBase, qty_alt: lot.qty_alt,
-      from_location: 'PRODUKSI_SPK', to_location: 'GUDANG_UTAMA', reference_doc: p.spk, shrinkage_gram: 0, created_at: now,
+      from_location: 'PRODUKSI_SPK', to_location: 'GUDANG_UTAMA', reference_doc: p.spk, shrinkage_gram: round2(p.susut || 0), created_at: now,
     });
     p.lot = lot.serial_number;
     booked = true;
   }
   return booked;
+}
+
+// Production Planning -> MM: a released production order creates its SPK in MM (status OPEN, so the warehouse can issue
+// materials to it in MIGO); a purchase requisition sent by MRP becomes an open MM purchase order (goods receipt in MIGO).
+function bookPlanning(draft, next) {
+  const pp = next.pp;
+  if (!pp) return false;
+  let changed = false;
+  const now = store.nowSql();
+  for (const o of pp.orders || []) {
+    if (o.mmSpk || ['CRTD'].includes(o.status)) continue;
+    const m = draft.materials.find((x) => x.material_code === o.item && x.category === 'FG');
+    if (!m) throw conflict(`Product ${o.item} is not in the MM material master.`);
+    if (!draft.mock_spk_orders.some((s) => s.spk_number === o.spk)) {
+      draft.mock_spk_orders.push({
+        id: store.nextId(draft, 'mock_spk_orders'), spk_number: o.spk, product_target: `${m.name} (PP order ${o.id}, ${o.qty} pcs)`,
+        material_id: m.id, target_qty: round2(Number(o.qty) * (Number(m.conversion_rate) || 0)), status: 'OPEN', created_at: now,
+      });
+    }
+    o.mmSpk = true;
+    changed = true;
+  }
+  for (const r of pp.preqs || []) {
+    if (r.state !== 'Sent to MM' || r.po) continue;
+    const m = draft.materials.find((x) => x.material_code === r.mat);
+    if (!m) throw conflict(`Material ${r.mat} is not in the MM material master.`);
+    const last = [...draft.mock_purchase_orders].reverse().find((p) => p.material_id === m.id);
+    const year = now.slice(0, 4);
+    const seq = draft.mock_purchase_orders.reduce((mx, p) => (String(p.po_number).startsWith(`PO-${year}-`) ? Math.max(mx, parseInt(p.po_number.split('-').pop(), 10) || 0) : mx), 0);
+    const po = {
+      id: store.nextId(draft, 'mock_purchase_orders'), po_number: `PO-${year}-${String(seq + 1).padStart(3, '0')}`,
+      vendor_name: last ? last.vendor_name : 'Vendor to be selected', material_id: m.id, order_qty_base: round2(r.qty), status: 'OPEN', created_at: now,
+    };
+    draft.mock_purchase_orders.push(po);
+    r.po = po.po_number;
+    r.state = 'PO created';
+    changed = true;
+  }
+  return changed;
 }
 
 // after the FG serials are synced: link each received production request to the pcs of its lot
@@ -259,12 +299,13 @@ function saveState(req, res) {
       if (Number(rev) !== Number(draft.som_rev || 0)) throw conflict('Another user has just changed the sales data.');
       bookGoodsMovements(draft, draft.som, som);
       const produced = bookProduction(draft, draft.som, som);
+      const planned = bookPlanning(draft, som);
       syncFromMm(draft, som);
       if (produced) linkProductionSerials(som);
       draft.som = som;
       draft.som_rev = (draft.som_rev || 0) + 1;
       // new FG pcs from production: send the data back so the page shows them right away
-      return produced ? { rev: draft.som_rev, som } : { rev: draft.som_rev };
+      return produced || planned ? { rev: draft.som_rev, som } : { rev: draft.som_rev };
     });
     res.json(result);
   } catch (err) {
@@ -282,4 +323,4 @@ function resetState(req, res) {
   }
 }
 
-module.exports = { getState, initState, saveState, resetState, syncFromMm, bookGoodsMovements, bookProduction };
+module.exports = { getState, initState, saveState, resetState, syncFromMm, bookGoodsMovements, bookProduction, bookPlanning };

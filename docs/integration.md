@@ -22,7 +22,7 @@ Two things leave SOM in this version, because they belong to modules owned by te
 | Reservation (SO confirmed) | serial Reserved | serial Reserved; the lot gets `reserved_pcs` |
 | Goods issue (DO picking → PGI, or POS) | serial Sold | serial Sold; MM lot −1 pcs and its grams, movement **SALES_OUT** (shown in MB51 as "Terjual") |
 | Return on credit memo | serial back in stock | lot +1 pcs, movement **SALES_RETURN** |
-| Replenishment below minimum | PP production request | none until the teammate's PP module is connected (`reorderCheck` in `mm-bridge.js`) |
+| Replenishment below minimum | PP production request | PP module: MRP plans below-minimum and forecast requirements (see `docs/production-planning.md`) |
 | Login | SOM login page | ERP shell login (React). The shell passes the SOM role |
 
 `sales-deduct` from the teammate's API is not called. SOM books the same movement type (`SALES_OUT`) at goods issue, so the delivery, picking and goods issue steps stay in place.
@@ -55,11 +55,17 @@ Two things leave SOM in this version, because they belong to modules owned by te
 | PUT | `/api/som/state` | save `{rev, som}`. Goods issues and returns are booked on the MM lots in the same transaction |
 | POST | `/api/som/reset` | reset the shared database (MM seed). SOM then rebuilds its starting data |
 
-## Next: PP and FI from teammates
+## Next: FI from a teammate
 
-- **PP:** replace `reorderCheck` in `mm-bridge.js` with a call to the PP API. The SOM call sites already exist (sales order confirmation, POS).
+- **PP:** done, see the Production Planning section below.
 - **FI:** the FI pages here (incoming payments, journal, trial balance, AR aging) come from the SOM application. When the teammate's FI module arrives, move the menu items in `FI_ITEMS` (`App.jsx`) to their pages. SOM's invoices, payments and journals are in `state.som` (`invoices`, `payments`, `journals`).
 
-## Production Planning (temporary, until the teammate PP module arrives)
+## Production Planning
 
-The original PP pages (Stock Replenishment, Work Orders/SPK) run inside the SOM application again, like FI. When PP completes a production request, the server receives it into MM as a new FG lot in GUDANG_UTAMA (movement GR_FG, MM SPK record COMPLETED), and its pcs become sellable serials in SOM. The supervisor sees the PP pages read-only. When the teammate PP module arrives, it replaces these pages.
+The PP module runs inside the SOM application (`frontend/public/som/js/modules/pp`), like FI, and stores its data in `state.som.pp`. It is connected to MM in both directions:
+
+- **PP → MM:** releasing a production order creates its SPK in MM (`mock_spk_orders`, status OPEN), so the warehouse issues raw materials to it in MIGO. A purchase requisition from MRP that PPIC sends to MM becomes an open MM purchase order (goods receipt in MIGO).
+- **MM → PP:** MRP and the missing-parts check read the MM raw-material stock and open purchase orders; the production order shows the goods issues (GI_SPK) booked on its SPK.
+- **PP → MM → SOM:** the goods receipt of a production order is booked as a new FG lot in GUDANG_UTAMA (movement GR_FG, with the weighed output and the shrinkage), the SPK is set to COMPLETED, and the pcs become sellable serials in SOM.
+
+Details: [production-planning.md](production-planning.md).

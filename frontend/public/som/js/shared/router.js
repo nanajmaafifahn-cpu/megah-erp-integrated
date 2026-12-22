@@ -2,7 +2,7 @@
 const state = {role: 'sales', view: 'dashboard', id: null, q: '', draft: null, pos: null};
 const MENUS = [
   {id: 'som', label: 'Sales Order Management', sub: [['dashboard', 'Dashboard'], ['inquiries', 'Inquiries'], ['quotations', 'Quotations'], ['orders', 'Sales Orders'], ['approvals', 'Approvals'], ['duelist', 'Delivery Due List'], ['deliveries', 'Outbound Deliveries'], ['gis', 'Goods Issues'], ['billing', 'Billing Due List'], ['invoices', 'Invoices'], ['memos', 'Credit & Debit Memos'], ['customers', 'Customers'], ['pos', 'POS Cashier'], ['sessions', 'Cashier Sessions'], ['posorders', 'POS Transactions'], ['salesrep', 'Sales Analysis'], ['pricelist', 'Pricelist'], ['rules', 'Sales Rules'], ['org', 'Organization Structure']]},
-  {id: 'pp', label: 'Production Planning', sub: [['replen', 'Stock Replenishment (MTS)'], ['spk', 'Work Orders (SPK)']]},
+  {id: 'pp', label: 'Production Planning', sub: [['mrp', 'MRP Run & Results'], ['demand', 'Demand Management'], ['bom', 'Bill of Materials'], ['routing', 'Routings & Work Centers'], ['capacity', 'Capacity Planning'], ['schedule', 'Production Scheduling'], ['porders', 'Production Orders'], ['replen', 'Stock Replenishment (MTS)'], ['spk', 'Work Orders (SPK)']]},
   {id: 'fi', label: 'Financial Accounting', sub: [['payments', 'Incoming Payments'], ['journal', 'Journal Entries'], ['ledger', 'Trial Balance'], ['aging', 'AR Aging']]}];
 const VMAP = {so: 'som', do: 'som', inv: 'som'};
 const VSUB = {so: 'orders', do: 'deliveries', inv: 'invoices'};
@@ -16,12 +16,12 @@ const VIEWS_OK = new Set(['dashboard', 'so', 'do', 'inv', ...MENUS.flatMap(m => 
 // which features each stakeholder sees; document detail pages (so/do/inv) open from links for everyone
 const ACCESS = {
   sales: ['dashboard', 'inquiries', 'quotations', 'orders', 'duelist', 'billing', 'invoices', 'memos', 'customers', 'pos', 'sessions', 'posorders', 'salesrep', 'org', 'deliveries'],
-  sup: ['dashboard', 'inquiries', 'quotations', 'orders', 'approvals', 'duelist', 'billing', 'invoices', 'memos', 'customers', 'pos', 'sessions', 'posorders', 'salesrep', 'pricelist', 'rules', 'org', 'deliveries', 'aging', 'replen', 'spk'],
-  ppic: ['replen', 'spk'],
+  sup: ['dashboard', 'inquiries', 'quotations', 'orders', 'approvals', 'duelist', 'billing', 'invoices', 'memos', 'customers', 'pos', 'sessions', 'posorders', 'salesrep', 'pricelist', 'rules', 'org', 'deliveries', 'aging', 'mrp', 'demand', 'bom', 'routing', 'capacity', 'schedule', 'porders', 'replen', 'spk'],
+  ppic: ['mrp', 'demand', 'bom', 'routing', 'capacity', 'schedule', 'porders', 'replen', 'spk'],
   gudang: ['deliveries', 'gis'],
   fin: ['payments', 'invoices', 'memos', 'journal', 'ledger', 'aging', 'orders', 'posorders', 'customers', 'salesrep', 'org']};
 // Material Management is the teammate module (React pages); Production Planning and Financial Accounting are the original SOM-project pages until the teammate modules arrive (see docs/integration.md)
-const HOME = {sales: 'dashboard', sup: 'approvals', ppic: 'replen', gudang: 'deliveries', fin: 'payments'};
+const HOME = {sales: 'dashboard', sup: 'approvals', ppic: 'mrp', gudang: 'deliveries', fin: 'payments'};
 const can = v => ['so', 'do', 'inv'].includes(v) || (ACCESS[state.role] || []).includes(v);
 const visMenus = () => MENUS.map(m => ({...m, sub: (m.sub || []).filter(([v]) => can(v))})).filter(m => m.sub.length);
 const sells = () => ['sales', 'sup'].includes(state.role);

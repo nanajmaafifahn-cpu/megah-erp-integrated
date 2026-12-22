@@ -43,10 +43,10 @@ export default function SomFrame({ view, role, refreshKey, onViewChange }) {
       {busy && (
         <div className="absolute inset-0 z-10 flex items-center justify-center gap-2 bg-white text-sm font-medium text-[#475569]">
           <RefreshCw className="h-4 w-4 animate-spin" />
-          {role === 'fin' ? 'Loading financial records…' : 'Loading sales records…'}
+          {role === 'fin' ? 'Loading financial records…' : role === 'ppic' ? 'Loading production planning…' : 'Loading sales records…'}
         </div>
       )}
-      <iframe ref={frame} src={src} title={role === 'fin' ? 'Financial Accounting' : 'Sales Order Management'} className="h-full w-full border-0" />
+      <iframe ref={frame} src={src} title={role === 'fin' ? 'Financial Accounting' : role === 'ppic' ? 'Production Planning' : 'Sales Order Management'} className="h-full w-full border-0" />
     </div>
   );
 }

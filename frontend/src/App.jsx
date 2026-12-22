@@ -39,6 +39,12 @@ import {
   Landmark,
   Factory,
   ClipboardList,
+  Calculator,
+  CalendarRange,
+  Gauge,
+  Layers,
+  Workflow,
+  Hammer,
 } from 'lucide-react';
 import DashboardMMBE from './pages/DashboardMMBE';
 import MasterMaterialMM01 from './pages/MasterMaterialMM01';
@@ -86,8 +92,15 @@ const SALES_ITEMS = [
   { tcode: 'ORG', view: 'org', title: 'Organization Structure', icon: Building2, module: 'SALES' },
 ];
 
-// Production Planning pages of the SOM application, kept until the teammate PP module is connected
+// Production Planning module (frontend/public/som/js/modules/pp): BOM, routing, demand, MRP, capacity, scheduling and production orders
 const PP_ITEMS = [
+  { tcode: 'MD01', view: 'mrp', title: 'MRP Run & Results', icon: Calculator, module: 'PP' },
+  { tcode: 'MD61', view: 'demand', title: 'Demand Management', icon: TrendingUp, module: 'PP' },
+  { tcode: 'CS03', view: 'bom', title: 'Bill of Materials', icon: Layers, module: 'PP' },
+  { tcode: 'CA03', view: 'routing', title: 'Routings & Work Centers', icon: Workflow, module: 'PP' },
+  { tcode: 'CM01', view: 'capacity', title: 'Capacity Planning', icon: Gauge, module: 'PP' },
+  { tcode: 'CM25', view: 'schedule', title: 'Production Scheduling', icon: CalendarRange, module: 'PP' },
+  { tcode: 'CO02', view: 'porders', title: 'Production Orders', icon: Hammer, module: 'PP' },
   { tcode: 'MD04', view: 'replen', title: 'Stock Replenishment', icon: Factory, module: 'PP' },
   { tcode: 'CO03', view: 'spk', title: 'Work Orders (SPK)', icon: ClipboardList, module: 'PP' },
 ];
@@ -105,8 +118,8 @@ const SOM_ROLE = { ADMIN: 'sup', SALES: 'sales', SALES_SUPERVISOR: 'sup', PRODUC
 const FI_ROLE = { ADMIN: 'fin' };
 const SOM_ACCESS = {
   sales: ['dashboard', 'inquiries', 'quotations', 'orders', 'duelist', 'billing', 'invoices', 'memos', 'customers', 'pos', 'sessions', 'posorders', 'salesrep', 'org', 'deliveries'],
-  sup: ['dashboard', 'inquiries', 'quotations', 'orders', 'approvals', 'duelist', 'billing', 'invoices', 'memos', 'customers', 'pos', 'sessions', 'posorders', 'salesrep', 'pricelist', 'rules', 'org', 'deliveries', 'aging', 'replen', 'spk'],
-  ppic: ['replen', 'spk'],
+  sup: ['dashboard', 'inquiries', 'quotations', 'orders', 'approvals', 'duelist', 'billing', 'invoices', 'memos', 'customers', 'pos', 'sessions', 'posorders', 'salesrep', 'pricelist', 'rules', 'org', 'deliveries', 'aging', 'mrp', 'demand', 'bom', 'routing', 'capacity', 'schedule', 'porders', 'replen', 'spk'],
+  ppic: ['mrp', 'demand', 'bom', 'routing', 'capacity', 'schedule', 'porders', 'replen', 'spk'],
   gudang: ['deliveries', 'gis'],
   fin: ['payments', 'invoices', 'memos', 'journal', 'ledger', 'aging', 'orders', 'posorders', 'customers', 'salesrep', 'org'],
 };
@@ -139,7 +152,7 @@ const ROLE_ALLOWED_TCODES = Object.fromEntries(
 const ROLE_DEFAULT_HOME = {
   ADMIN: 'MMBE',
   WAREHOUSE: 'MMBE',
-  PRODUCTION: 'MD04',
+  PRODUCTION: 'MD01',
   SALES: 'SO01',
   SALES_SUPERVISOR: 'VKM3',
   FINANCE: 'F-28',
