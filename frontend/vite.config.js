@@ -6,8 +6,11 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
+      // Procurement module (Python backend, run with: uvicorn on port 8001 from api/)
+      '/api/proc': { target: 'http://localhost:8001', changeOrigin: true },
+      '/uploads': { target: 'http://localhost:8001', changeOrigin: true },
       '/api': {
-        target: 'http://localhost:5000',
+        target: `http://localhost:${process.env.API_PORT || 5000}`,
         changeOrigin: true,
       },
     },

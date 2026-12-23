@@ -2,14 +2,16 @@
   "version": 2,
   "buildCommand": "cd frontend && npm install && npm run build",
   "outputDirectory": "frontend/dist",
-  "rewrites": [
-    {
-      "source": "/api/(.*)",
-      "destination": "/api/index.js"
-    },
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
+  "functions": {
+    "api/proc.py": {
+      "maxDuration": 60,
+      "excludeFiles": "{frontend/**,backend/**,database/**,docs/**,node_modules/**,**/__pycache__/**}"
     }
+  },
+  "rewrites": [
+    { "source": "/api/proc/(.*)", "destination": "/api/proc" },
+    { "source": "/uploads/(.*)", "destination": "/api/proc" },
+    { "source": "/api/(.*)", "destination": "/api/index.js" },
+    { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

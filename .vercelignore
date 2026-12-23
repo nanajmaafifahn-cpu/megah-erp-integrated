@@ -5,3 +5,5 @@ frontend/dist
 .env*
 .git
 database/erp_data.json
+**/__pycache__
+**/*.db

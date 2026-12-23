@@ -9,3 +9,5 @@ frontend/dist/
 *.db-wal
 database/erp_data.json
 .vercel
+__pycache__/
+*.db

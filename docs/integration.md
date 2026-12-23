@@ -69,3 +69,18 @@ The PP module runs inside the SOM application (`frontend/public/som/js/modules/p
 - **PP → MM → SOM:** the goods receipt of a production order is booked as a new FG lot in GUDANG_UTAMA (movement GR_FG, with the weighed output and the shrinkage), the SPK is set to COMPLETED, and the pcs become sellable serials in SOM.
 
 Details: [production-planning.md](production-planning.md).
+
+## Procurement module (prototype, replaces the Financial Accounting menu)
+
+- Source: the teammate's `erp-procurement` app (repo `megah-erp-procurement`), kept feature-for-feature.
+- Backend: `procurement/app` (FastAPI, unchanged) runs as the Vercel Python function `api/proc.py`, under `/api/proc/...`
+  (mapped back to the module's own `/api/...` paths). Its tables live in the Postgres schema `procurement`.
+- Frontend: `frontend/src/modules/procurement` (the module's pages, drawn with the integrated design through the
+  `.proc-module` classes in `index.css`); `ProcurementWorkspace.tsx` replaces the module's own header and sidebar.
+- Sign-in: the integrated account `procurement` (and the supervisor) opens the Procurement menu; inside, the module's
+  own users sign in (akbarfrimasr, lano, bagas, arindo, ...). Admin adds users and sets their access in USR01.
+  The sidebar then lists only the pages that user may open.
+- T-codes: the module's MD01 (Master Data) is `PMD01` in the sidebar, because MD01 is the PP MRP run;
+  the launchpad is `PROC`. MR02/MR03, PR02/PR03 and PO02/PO03 still work in the search box.
+- Local run: `uvicorn api.proc:app --port 8001` from the repo root (Vite proxies `/api/proc` there).
+- Not yet linked: PP MRP shortages -> procurement PR, and procurement goods receipts -> MM stock.

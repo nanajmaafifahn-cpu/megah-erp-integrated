@@ -32,6 +32,8 @@ function dateOffsetYmd(daysDelta) {
 const SOM_USERS = [
   { username: 'supervisor', password: '123', full_name: 'Supervisor ERP', role: 'SALES_SUPERVISOR' },
   { username: 'finance', password: '123', full_name: 'Staff Finance', role: 'FINANCE' },
+  // Procurement module workspace (its internal users such as lano, bagas and arindo sign in inside the module)
+  { username: 'procurement', password: '123', full_name: 'Staff Procurement', role: 'PROCUREMENT' },
 ];
 
 // The SOM product range as MM finished-goods materials, with opening stock lots (warehouse + marketing)

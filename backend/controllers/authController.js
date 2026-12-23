@@ -6,6 +6,7 @@ const ROLE_ACCESS = {
   WAREHOUSE: ['MMBE', 'MM01', 'MIGO', 'LT01', 'MB51', 'MC.9'],
   SALES_SUPERVISOR: ['MMBE', 'MM01', 'MIGO', 'LT01', 'MB51', 'MC.9'],
   PRODUCTION: ['MMBE', 'LT01', 'MB51', 'MC.9'],
+  PROCUREMENT: [],
 };
 
 function login(req, res) {

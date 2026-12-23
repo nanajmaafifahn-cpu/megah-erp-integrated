@@ -32,11 +32,7 @@ import {
   Tags,
   SlidersHorizontal,
   Building2,
-  Wallet,
-  BookOpen,
   Scale,
-  Hourglass,
-  Landmark,
   Factory,
   ClipboardList,
   Calculator,
@@ -45,6 +41,15 @@ import {
   Layers,
   Workflow,
   Hammer,
+  Handshake,
+  House,
+  Activity,
+  FileSpreadsheet,
+  FileCheck2,
+  Database,
+  UserCog,
+  Settings,
+  ShieldAlert,
 } from 'lucide-react';
 import DashboardMMBE from './pages/DashboardMMBE';
 import MasterMaterialMM01 from './pages/MasterMaterialMM01';
@@ -54,6 +59,8 @@ import StockMovementsMB51 from './pages/StockMovementsMB51';
 import AnalyticsMC9 from './pages/AnalyticsMC9';
 import LoginPage from './pages/LoginPage';
 import SomFrame from './modules/som/SomFrame';
+import ProcurementWorkspace, { PROC_ALIASES } from './modules/procurement/ProcurementWorkspace';
+import { setToken as setProcToken } from './modules/procurement/api/client';
 import Toast from './components/Toast';
 import { api } from './services/api';
 
@@ -105,17 +112,30 @@ const PP_ITEMS = [
   { tcode: 'CO03', view: 'spk', title: 'Work Orders (SPK)', icon: ClipboardList, module: 'PP' },
 ];
 
-// Financial Accounting pages of the SOM application, kept until the teammate FI module is connected
-const FI_ITEMS = [
-  { tcode: 'F-28', view: 'payments', title: 'Incoming Payments', icon: Wallet, module: 'FI' },
-  { tcode: 'FB03', view: 'journal', title: 'Journal Entries', icon: BookOpen, module: 'FI' },
-  { tcode: 'F.01', view: 'ledger', title: 'Trial Balance', icon: Scale, module: 'FI' },
-  { tcode: 'FBL5N', view: 'aging', title: 'AR Aging', icon: Hourglass, module: 'FI' },
+// Procurement module (frontend/src/modules/procurement + procurement/ Python API), replacing the Financial Accounting menu.
+// The module signs in its own procurement users; the sidebar then lists only the pages that user may open.
+const PROC_ITEMS = [
+  { tcode: 'PROC', title: 'Launchpad', icon: House, module: 'PROC' },
+  { tcode: 'DB01', title: 'Dashboard', icon: BarChart3, module: 'PROC' },
+  { tcode: 'MRP01', title: 'MRP', icon: FileSpreadsheet, module: 'PROC' },
+  { tcode: 'MR01', title: 'Material Request', icon: ClipboardList, module: 'PROC' },
+  { tcode: 'PR01', title: 'Purchase Requisition', icon: FileCheck2, module: 'PROC' },
+  { tcode: 'SUP01', title: 'Supplier', icon: Users, module: 'PROC' },
+  { tcode: 'RFQ01', title: 'RFQ & Evaluasi', icon: Scale, module: 'PROC' },
+  { tcode: 'PO01', title: 'Purchase Order', icon: ShoppingCart, module: 'PROC' },
+  { tcode: 'MO01', title: 'PO Monitoring', icon: Activity, module: 'PROC' },
+  { tcode: 'GR01', title: 'Goods Receipt', icon: PackageCheck, module: 'PROC' },
+  { tcode: 'INV01', title: 'Inventory & Barcode', icon: Boxes, module: 'PROC' },
+  { tcode: 'PMD01', title: 'Master Data', icon: Database, module: 'PROC' },
+  { tcode: 'INVF01', title: 'Verifikasi Invoice', icon: ReceiptText, module: 'PROC' },
+  { tcode: 'USR01', title: 'Manajemen User', icon: UserCog, module: 'PROC' },
+  { tcode: 'CFG01', title: 'Konfigurasi Sistem', icon: Settings, module: 'PROC' },
+  { tcode: 'AUD01', title: 'Audit Log', icon: ShieldAlert, module: 'PROC' },
 ];
+const PROC_ROLES = ['PROCUREMENT', 'SALES_SUPERVISOR'];
 
 // shell role -> SOM role (Sales, Sales Supervisor, Inventory/warehouse, Finance)
 const SOM_ROLE = { ADMIN: 'sup', SALES: 'sales', SALES_SUPERVISOR: 'sup', PRODUCTION: 'ppic', WAREHOUSE: 'gudang', FINANCE: 'fin' };
-const FI_ROLE = { ADMIN: 'fin' };
 const SOM_ACCESS = {
   sales: ['dashboard', 'inquiries', 'quotations', 'orders', 'duelist', 'billing', 'invoices', 'memos', 'customers', 'pos', 'sessions', 'posorders', 'salesrep', 'org', 'deliveries'],
   sup: ['dashboard', 'inquiries', 'quotations', 'orders', 'approvals', 'duelist', 'billing', 'invoices', 'memos', 'customers', 'pos', 'sessions', 'posorders', 'salesrep', 'pricelist', 'rules', 'org', 'deliveries', 'aging', 'mrp', 'demand', 'bom', 'routing', 'capacity', 'schedule', 'porders', 'replen', 'spk'],
@@ -123,18 +143,18 @@ const SOM_ACCESS = {
   gudang: ['deliveries', 'gis'],
   fin: ['payments', 'invoices', 'memos', 'journal', 'ledger', 'aging', 'orders', 'posorders', 'customers', 'salesrep', 'org'],
 };
-// The supervisor sees every SOM/FI page: each page opens with the SOM role that owns it
-const SUPERVISOR_SOM_ROLES = { SALES: ['sup', 'fin', 'gudang'], PP: ['sup'], FI: ['fin', 'sup'] };
+// The supervisor sees every SOM page: each page opens with the SOM role that owns it
+const SUPERVISOR_SOM_ROLES = { SALES: ['sup', 'fin', 'gudang'], PP: ['sup'] };
 const somRoleFor = (item, userRole) => {
   if (userRole === 'SALES_SUPERVISOR') {
     return SUPERVISOR_SOM_ROLES[item.module].find((r) => SOM_ACCESS[r].includes(item.view)) || 'sup';
   }
-  return (item.module === 'FI' && FI_ROLE[userRole]) || SOM_ROLE[userRole];
+  return SOM_ROLE[userRole];
 };
 const somAllowed = (item, userRole) => (SOM_ACCESS[somRoleFor(item, userRole)] || []).includes(item.view);
-const FRAME_ITEMS = [...SALES_ITEMS, ...PP_ITEMS, ...FI_ITEMS];
+const FRAME_ITEMS = [...SALES_ITEMS, ...PP_ITEMS];
 
-const ALL_ITEMS = [...MM_ITEMS, ...FRAME_ITEMS];
+const ALL_ITEMS = [...MM_ITEMS, ...FRAME_ITEMS, ...PROC_ITEMS];
 
 const MM_ALLOWED_TCODES = {
   ADMIN: MM_ITEMS.map((i) => i.tcode),
@@ -143,10 +163,15 @@ const MM_ALLOWED_TCODES = {
   SALES: ['MMBE', 'LT01'],
   SALES_SUPERVISOR: MM_ITEMS.map((i) => i.tcode),
   FINANCE: [],
+  PROCUREMENT: [],
 };
 
 const ROLE_ALLOWED_TCODES = Object.fromEntries(
-  Object.entries(MM_ALLOWED_TCODES).map(([r, mm]) => [r, [...mm, ...FRAME_ITEMS.filter((i) => somAllowed(i, r)).map((i) => i.tcode)]])
+  Object.entries(MM_ALLOWED_TCODES).map(([r, mm]) => [r, [
+    ...mm,
+    ...FRAME_ITEMS.filter((i) => somAllowed(i, r)).map((i) => i.tcode),
+    ...(PROC_ROLES.includes(r) ? PROC_ITEMS.map((i) => i.tcode) : []),
+  ]])
 );
 
 const ROLE_DEFAULT_HOME = {
@@ -155,7 +180,8 @@ const ROLE_DEFAULT_HOME = {
   PRODUCTION: 'MD01',
   SALES: 'SO01',
   SALES_SUPERVISOR: 'VKM3',
-  FINANCE: 'F-28',
+  FINANCE: 'VF03',
+  PROCUREMENT: 'PROC',
 };
 
 const ROLE_PILL_STYLES = {
@@ -165,6 +191,7 @@ const ROLE_PILL_STYLES = {
   SALES: 'bg-[#FEF3C7] text-[#92400E] border-[#F59E0B]/50',
   SALES_SUPERVISOR: 'bg-[#FEF3C7] text-[#92400E] border-[#F59E0B]/50',
   FINANCE: 'bg-[#E0E7FF] text-[#3730A3] border-[#6366F1]/40',
+  PROCUREMENT: 'bg-[#CCFBF1] text-[#115E59] border-[#14B8A6]/40',
 };
 
 const ROLE_LABELS = {
@@ -174,6 +201,7 @@ const ROLE_LABELS = {
   SALES: 'Sales',
   SALES_SUPERVISOR: 'Supervisor',
   FINANCE: 'Finance',
+  PROCUREMENT: 'Procurement',
 };
 
 function loadSavedSession() {
@@ -196,7 +224,7 @@ export default function App() {
     const s = loadSavedSession();
     return s?.user?.role ? ROLE_DEFAULT_HOME[s.user.role] || 'MMBE' : 'MMBE';
   });
-  const [openModules, setOpenModules] = useState({ MM: true, SALES: true, PP: true, FI: true });
+  const [openModules, setOpenModules] = useState({ MM: true, SALES: true, PP: true, PROC: true });
   const [navIntent, setNavIntent] = useState({ tab: null, nonce: 0 });
   const [tcodeInput, setTcodeInput] = useState('');
   const [tcodeFocused, setTcodeFocused] = useState(false);
@@ -242,14 +270,16 @@ export default function App() {
     [allowedTcodes]
   );
 
-  const visibleFiItems = useMemo(
-    () => FI_ITEMS.filter((i) => allowedTcodes.includes(i.tcode)),
-    [allowedTcodes]
+  // pages the signed-in procurement user may open (reported by the module)
+  const [procAccess, setProcAccess] = useState(['PROC']);
+  const visibleProcItems = useMemo(
+    () => PROC_ITEMS.filter((i) => allowedTcodes.includes(i.tcode) && procAccess.includes(i.tcode)),
+    [allowedTcodes, procAccess]
   );
 
   const visibleAllItems = useMemo(
-    () => [...visibleMmItems, ...visibleSalesItems, ...visiblePpItems, ...visibleFiItems],
-    [visibleMmItems, visibleSalesItems, visiblePpItems, visibleFiItems]
+    () => [...visibleMmItems, ...visibleSalesItems, ...visiblePpItems, ...visibleProcItems],
+    [visibleMmItems, visibleSalesItems, visiblePpItems, visibleProcItems]
   );
 
   // a link opened inside SOM selects the matching sidebar item
@@ -323,7 +353,7 @@ export default function App() {
       MM: ['ADMIN', 'WAREHOUSE', 'PRODUCTION', 'SALES_SUPERVISOR'].includes(authData.user.role),
       SALES: true,
       PP: true,
-      FI: true,
+      PROC: true,
     });
     setTcodeInput('');
     window.history.pushState(null, '', '/');
@@ -332,6 +362,8 @@ export default function App() {
 
   const handleLogout = () => {
     localStorage.removeItem(SESSION_STORAGE_KEY);
+    setProcToken(null);
+    setProcAccess(['PROC']);
     setTcodeFocused(false);
     setSession(null);
     setActiveTcode('MMBE');
@@ -344,7 +376,9 @@ export default function App() {
     return <LoginPage onLoginSuccess={handleLoginSuccess} />;
   }
 
-  const query = tcodeInput.trim().toUpperCase();
+  const typed = tcodeInput.trim().toUpperCase();
+  // the Procurement module's own aliases (MR02, PR03, PO02, ...)
+  const query = PROC_ALIASES[typed] && allowedTcodes.includes('PROC') ? PROC_ALIASES[typed] : typed;
   const matches = visibleAllItems.filter(({ tcode, title }) =>
     tcode.includes(query) || title.toUpperCase().includes(query)
   );
@@ -383,7 +417,20 @@ export default function App() {
       return <DashboardMMBE {...dashboardProps} />;
     }
 
-    // Sales Order Management + temporary Financial Accounting: the original SOM application
+    // Procurement module
+    if (PROC_ITEMS.some((i) => i.tcode === activeTcode)) {
+      return (
+        <ProcurementWorkspace
+          tcode={activeTcode}
+          refreshKey={refreshKey}
+          onNavigate={setActiveTcode}
+          onAccess={setProcAccess}
+          onNotify={notify}
+        />
+      );
+    }
+
+    // Sales Order Management and Production Planning: the original SOM application
     const frameItem = FRAME_ITEMS.find((i) => i.tcode === activeTcode);
     if (frameItem) {
       return (
@@ -558,10 +605,10 @@ export default function App() {
           })}
 
           {renderModuleAccordion({
-            modKey: 'FI',
-            label: 'Financial Accounting',
-            Icon: Landmark,
-            items: visibleFiItems,
+            modKey: 'PROC',
+            label: 'Procurement',
+            Icon: Handshake,
+            items: visibleProcItems,
           })}
         </nav>
 
@@ -617,7 +664,7 @@ export default function App() {
           <button aria-label="Open navigation" className="rounded-lg p-2 hover:bg-slate-100 lg:hidden" onClick={() => drawer.current.showModal()}><Menu size={20} /></button>
           <button aria-label="Toggle sidebar" aria-expanded={!compact} className="hidden rounded-lg p-2 hover:bg-slate-100 lg:block" onClick={() => setCompact(!compact)}><PanelLeft size={19} /></button>
           <div className="flex min-w-0 flex-1 items-center gap-2 text-sm">
-            <span className="hidden text-slate-500 xl:inline">{{ MM: 'Materials', SALES: 'Sales', PP: 'Production', FI: 'Finance' }[activeModule]}</span>
+            <span className="hidden text-slate-500 xl:inline">{{ MM: 'Materials', SALES: 'Sales', PP: 'Production', PROC: 'Procurement' }[activeModule]}</span>
             <ChevronRight size={14} className="hidden text-slate-400 xl:block" />
             <h1 className="truncate font-bold">{activeMeta?.title}</h1>
             <span className="rounded bg-slate-100 px-2 py-1 font-mono text-xs">{activeTcode}</span>

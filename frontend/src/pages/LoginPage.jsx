@@ -8,6 +8,7 @@ const DEMO_ACCOUNTS = [
   { label: 'Sales', username: 'sales', password: '123' },
   { label: 'Production', username: 'produksi', password: '123' },
   { label: 'Finance', username: 'finance', password: '123' },
+  { label: 'Procurement', username: 'procurement', password: '123' },
   { label: 'Supervisor', username: 'supervisor', password: '123' },
 ];
 
