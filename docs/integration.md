@@ -70,7 +70,7 @@ The PP module runs inside the SOM application (`frontend/public/som/js/modules/p
 
 Details: [production-planning.md](production-planning.md).
 
-## Procurement module (prototype, replaces the Financial Accounting menu)
+## Procurement module (added next to the other modules; Financial Accounting stays)
 
 - Source: the teammate's `erp-procurement` app (repo `megah-erp-procurement`), kept feature-for-feature.
 - Backend: `procurement/app` (FastAPI, unchanged) runs as the Vercel Python function `api/proc.py`, under `/api/proc/...`
